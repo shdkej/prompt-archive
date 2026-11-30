@@ -35,7 +35,7 @@
 | 작업 | 관리 문서 |
 | --- | --- |
 | 에이전트 작업 시작과 운영 판단 | [LLM 시작 지침](LLM.md) · [운영 기준](OPERATING_REFERENCE.md) |
-| 사용자 보고·에이전트 인계를 짧고 읽기 쉽게 쓰기 | [채팅 가이드](CHAT.md) |
+| 사용자 보고·에이전트 인계를 짧고 읽기 쉽게 쓰기 | [AGENT DAILY 채팅 가이드](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#채팅보고인계-가이드) |
 | Intent 접수·상태 확인 | [Infinity](INFINITY.md) |
 | 로컬 Claude 출퇴근 회고 | [Daily Feedback System](DAILY_FEEDBACK_SYSTEM.md) |
 | 구현 구조와 테스트 순서 결정 | [코드 아키텍처](TECH_SPEC.md) · [TDD](TDD.md) |
