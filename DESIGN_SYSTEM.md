@@ -52,28 +52,17 @@ Hallmark는 새 디자인 정체성을 만들거나 화면을 자동 생성하�
 
 ## Spatial Type
 
-화면 방향은 [DESIGN.md의 Spatial Type](DESIGN.md#spatial-type)을 따른다. 구현에서는 아래 레이어·객체 역할·상태를 사용한다.
-
-Layer 0의 빛·질감·추상 배경은 공간 상태를 만든다. 사용자가 판단하거나 다루는 사진·영상·그래프·메모는 `ContextObject`로 분리하고 필요할 때 호출한다.
+화면 방향은 [DESIGN.md의 Spatial Type](DESIGN.md#spatial-type)을 따른다. 빛·질감·추상 배경은 Canvas에 두고, 사용자가 살펴보거나 조작하는 콘텐츠는 `ContextObject`로 분리해 필요할 때 불러낸다.
 
 ### 레이어 모델
 
-```text
-Layer 0 Canvas
-  warm white base + lemon atmosphere + ambient light + spatial depth
-
-Layer 1 Typography Rail
-  상단 제목, 현재 상태, 날짜, 문장형 내비게이션, 다음 행동
-
-Layer 2 Focus Field
-  현재 작업이나 콘텐츠가 잠시 머무는 중심 영역
-
-Layer 3 Context Objects
-  사진, 영상, 차트, 메모, 링크, 진행 상태, 장소 정보
-
-Layer 4 Action Prompt
-  버튼보다 문장으로 다음 행동을 제안하는 영역
-```
+| 레이어 | 역할 |
+| --- | --- |
+| 0 · Canvas | 웜화이트 바탕에 옅은 레몬색과 주변광으로 공간의 깊이를 만든다. |
+| 1 · Typography Rail | 상단 제목, 현재 상태, 날짜, 문장형 내비게이션, 다음 행동을 표시한다. |
+| 2 · Focus Field | 현재 작업이나 콘텐츠가 잠시 머무는 중심 영역이다. |
+| 3 · Context Objects | 사진, 영상, 차트, 메모, 링크, 진행 상태, 장소 정보를 담는다. |
+| 4 · Action Prompt | 문장으로 다음 행동을 제안한다. |
 
 기본 장면:
 
@@ -87,7 +76,7 @@ Complete  객체가 사라지고 완료 문장과 다음 루프만 남음
 
 ### Spatial Type 컴포넌트 분류
 
-기본 설계는 Button, Card, Modal에서 시작하지 않는다. 아래 순서로 시작한다.
+Button, Card, Modal을 고르기 전에 텍스트, 공간, 맥락 객체, 상호작용 순서로 설계한다.
 
 **Text Components**
 
@@ -112,13 +101,7 @@ Complete  객체가 사라지고 완료 문장과 다음 루프만 남음
 
 **Context Object Components**
 
-- `ImageObject`
-- `VideoObject`
-- `MemoryObject`
-- `DataObject`
-- `QuoteObject`
-- `ReferenceObject`
-- `ProgressObject`
+`ImageObject`, `VideoObject`, `MemoryObject`, `DataObject`, `QuoteObject`, `ReferenceObject`, `ProgressObject`
 
 객체 계약 예시:
 
@@ -148,21 +131,10 @@ object:
 
 ### 투명 객체 규칙
 
-투명 객체는 glassmorphism이 아니다.
+반투명 카드, 둥근 사각형, blur, 그림자를 모든 요소에 일괄 적용하지 않는다.
 
-금지:
-
-- 모든 요소에 blur 적용
-- 모든 요소에 반투명 카드 적용
-- 모든 요소에 그림자 적용
-- 모든 요소를 둥근 사각형으로 감싸기
-
-권장:
-
-- 투명도는 정보의 중요도를 표현한다.
-- blur는 깊이 분리에만 사용한다.
-- border는 객체 형태보다 상태를 표시한다.
-- shadow는 떠 있음이 필요한 경우에만 사용한다.
+- 투명도는 정보의 중요도를, border는 객체의 상태를 나타낸다.
+- blur는 깊이를 구분할 때만, shadow는 떠 있는 상태를 보여줄 때만 쓴다.
 - surface는 콘텐츠가 나타나는 순간에만 생성한다.
 
 객체 상태:
