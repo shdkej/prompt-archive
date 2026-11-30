@@ -68,13 +68,13 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 ## 새 스킬 설치·추가
 
-새 스킬 제작 요청은 이 저장소의 `skills/custom/<스킬명>/SKILL.md`에서 시작한다. 스크립트와 참고 자료도 같은 스킬 폴더에 둔다. Codex의 `init_skill.py`를 사용할 때는 `--path <Prompt Archive checkout>/skills/custom`을 지정한다. 사용자가 별도 설치 위치를 지정하면 그 요청을 우선한다.
+새 스킬 제작 요청은 현재 작업 디렉터리에 관계없이 이 PC의 Prompt Archive checkout `skills/custom/<스킬명>/SKILL.md`에서 시작한다. 스크립트와 참고 자료도 같은 스킬 폴더에 둔다. Codex의 `init_skill.py`를 사용할 때는 `--path <Prompt Archive checkout>/skills/custom`을 지정한다. 설치기의 기본 목적지보다 이 사용자 지정 경로를 우선하며, 사용자가 별도 위치를 지정하면 그 요청을 따른다.
 
 1. `catalog.json`과 기존 파일에서 같은 이름·출처가 있는지 확인한다. 기존 항목의 업데이트인지 새 설치인지 구분하고, 이름만 같은 다른 변형을 덮어쓰지 않는다.
 2. 직접 제작 원본은 `skills/custom/<스킬명>`, 외부 원본은 `skills/external/<패키지명>`에 둔다. 역할 범위는 폴더가 아니라 카탈로그로 지정한다. 동명 스킬은 기존 내용과 비교해 통합 여부를 판단하고, 역할별 설치만을 이유로 원본을 복제하지 않는다. 원본 위치 통합을 설치 범위 확대로 해석하지 않는다.
 3. 설치기의 목적지 옵션을 명시한다. Codex `skill-installer`의 GitHub 다운로드 스크립트는 `--dest <이-PC의-prompt-archive>/skills/external`를 지원한다. 자체 위치에만 설치하는 도구는 설치 결과를 검토한 뒤 필요한 지원 파일·라이선스·출처 버전과 함께 공용 원본으로 편입한다. 공개 가능한 소스만 Git에 넣으며 인증·사용자 데이터·실행 산출물은 로컬에 둔다.
 4. `catalog.json`의 `packages`에 원본 `path`, 설치 `scope`, OpenClaw 연결 경로와 필요한 Codex/Claude 등록을 추가한다. `agent` 필드는 OpenClaw 역할 전용 연결에만 넣는다. 외부 패키지 출처와 고정 버전·커밋도 함께 기록한다. `codex` 목록은 Codex와 Claude 설치에 공통으로 사용한다.
-5. `scripts/setup.sh` 또는 `scripts/setup.ps1`로 필요한 도구만 미리보기·적용·`--check`한다. 기존 파일은 비교·백업 후 연결하며, 에이전트의 `codex-home/skills`도 새 복사본 대신 원본 링크를 사용한다.
+5. `scripts/setup.sh` 또는 `scripts/setup.ps1`로 필요한 도구만 미리보기·적용·`--check`한다. 기존 파일은 비교·백업 후 연결한다. `.openclaw/**/skills`·`codex-home/skills`·`.codex/skills`·`.agents/skills`에는 독립 복사본 대신 원본 링크를 사용하며, 도구가 관리하는 `.system`·번들·플러그인·캐시는 위 예외를 따른다.
 6. 대상 도구에서 새 스킬이 실제로 발견되는지 확인하고, 원본·목록·문서의 요청 변경만 main에 commit/push한다. 완료 보고에 원본 경로, 설치 범위, 발견 여부와 커밋을 남긴다. 다른 PC는 작업 시작 전에 같은 커밋을 받아 연결을 갱신한다.
 
 공용 스킬 한 개의 목록 예시는 다음과 같다. `<스킬명>`은 실제 `SKILL.md`의 `name`과 맞춘다. 같은 스킬을 여러 역할에 연결할 때는 동일한 원본 `path`를 사용한다. `codex[].name`과 실행 경로의 마지막 이름도 원래 스킬 이름을 유지한다.
@@ -122,7 +122,7 @@ Codex·Claude의 기본 프로필은 `shared`다. 특정 역할 스킬까지 쓰
 
 OpenClaw는 기존 `openclaw.json`의 다른 값을 보존하면서 `skills.load.extraDirs`의 옛 원본 `prompt-archive/skills/shared` 항목을 `<openclaw-state>/skills`로 교체하고, `allowSymlinkTargets`에 이 저장소의 `skills`를 등록한다. 공용 검색은 카탈로그에 등록된 런타임 연결만 읽는다. 통합 원본 루트 `prompt-archive/skills`를 `extraDirs`에 넣으면 역할 전용 스킬까지 전역 노출되므로 등록하지 않는다. 기존 워크스페이스와 native 경로는 `catalog.json`에 따라 연결한다. 역할별 연결은 해당 에이전트가 `agents.entries`에 등록된 경우에만 만든다. 현재 기본 워크스페이스 배치용 목록이며 사용자 지정 워크스페이스로 바꿀 때는 목록도 확인한다. `OPENCLAW_STATE_DIR` 또는 `--openclaw-dir`로 별도 state 위치를 선택할 수 있다. 설정 파일은 JSON 형식을 사용하며 JSON5를 자동 변환하지 않는다.
 
-Claude는 `--targets claude`로 선택한다. 기존 가이드 연결도 유지한다. Windows에서 Claude의 단일 파일 링크는 OS의 심볼릭 링크 권한이 추가로 필요할 수 있다. Codex 기본 설치는 디렉터리 junction만 사용한다.
+Claude는 `--targets claude`로 선택한다. 기존 `~/.claude/TDD.md`는 통합 정본 `TECH_SPEC.md`를 가리키는 호환 링크이며, 새 문서·워크플로우는 `TECH_SPEC.md`를 직접 참조한다. 이전 링크가 남은 PC에서는 설치 미리보기로 대상이 기존 Prompt Archive `TDD.md`인지 확인하고 `--apply --replace`로 백업·재연결한다. Windows에서 Claude의 단일 파일 링크는 OS의 심볼릭 링크 권한이 추가로 필요할 수 있다. Codex 기본 설치는 디렉터리 junction만 사용한다.
 
 ## 두 PC의 갱신
 

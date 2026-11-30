@@ -8,9 +8,6 @@
 2. [공통 사전 확인 원칙과 정본 연결](#2-공통-사전-확인-원칙과-정본-연결)
 3. [공통 행동·문서 작성 기준](#3-공통-행동문서-작성-기준)
 4. [구현 저장소와 배포 경계](#4-구현-저장소와-배포-경계)
-   - [정적 사이트](#정적-사이트)
-   - [Lambda](#lambda)
-   - [Next.js](#nextjs)
 5. [운영 기록과 완료 판정](#5-운영-기록과-완료-판정)
 
 ## 1. 문서 역할과 정본 우선순위
@@ -42,16 +39,11 @@
 - 도메인 워크플로우·스킬·설계 가이드: Prompt Archive의 관련 문서
 - 판단·실행·검증·도구별 기준: `DECISIONS.md`
 
-### 공용 스킬 위치
+### 공용 스킬
 
-- 스킬 원본은 이 저장소의 `skills/`입니다. 현재 서버에서는 `/home/ubuntu/workspace/prompt-archive/skills`, 다른 PC에서는 그 PC에 clone한 `prompt-archive/skills`를 사용합니다. 전체 목록·도구별 연결·에이전트 범위는 `skills/catalog.json`, 사용·설치 방법은 `skills/README.md`가 정본입니다.
-- 작업에 맞는 스킬을 먼저 이 목록에서 찾고 해당 `SKILL.md`와 필요한 참조 파일을 읽습니다. 직접 제작 스킬은 `skills/custom/<스킬명>/`, 외부 스킬은 `skills/external/<패키지명>/`에 두고, 실제 설치 범위는 카탈로그의 `scope`·`agent`로 구분합니다. 같은 스킬의 역할별 연결은 한 원본을 참조하며, 호출 이름과 역할 범위는 카탈로그에서 유지합니다. `frontend-design`도 공용·main이 같은 원본을 사용합니다. 회고 마감 기준은 [daily-review-closeout](skills/custom/daily-review-closeout/SKILL.md)에서 관리합니다.
-- **스킬 자동 선택은 직접 제작 스킬 우선입니다.** 현재 역할과 요청에 맞는 `skills/custom/` 후보와 해당 `SKILL.md`를 먼저 검토하고, 적합한 스킬을 사용합니다. 맞는 직접 제작 스킬이 없거나 필요한 기능이 부족할 때 `skills/external/` 및 도구 제공 스킬로 보완합니다. 사용자가 특정 스킬을 지명하면 그 선택을 따르며, 카탈로그의 역할·설치 범위를 넓히지 않습니다. 세부 기준은 `skills/README.md`의 스킬 선택 순서를 따릅니다.
-- **“스킬 만들어줘”라는 요청에는 현재 작업 디렉터리에 관계없이 이 PC의 Prompt Archive checkout에서 `skills/custom/<스킬명>/SKILL.md`와 지원 파일을 처음부터 작성합니다.** 사용자가 별도 위치를 지정하면 그 요청을 따릅니다. GitHub·ClawHub에서 가져온 외부 패키지는 `external/`에 설치합니다. 역할 전용도 같은 위치에 두고 카탈로그에 범위를 등록합니다. 기존 동명 스킬과 내용을 비교하고, 역할별 설치만을 이유로 원본 사본을 추가하지 않습니다. 설치기가 목적지 옵션을 제공하면 이 저장소 경로를 명시합니다. 내장 설치 스킬의 기본 목적지보다 이 사용자 지정 경로를 우선합니다.
-- 설치기가 자체 경로에 먼저 내려받아야 하면 지원 파일·라이선스를 포함한 원본을 공용 저장소에 편입하고, 기존 실행 경로를 링크로 연결합니다. `.openclaw/**/skills`·`codex-home/skills`·`.codex/skills`·`.agents/skills`에 독립 복사본을 남긴 채 설치 완료로 보고하지 않습니다. **Codex `.system`과 패키지 관리자가 소유한 번들·플러그인·설치 캐시는 예외**로 해당 도구가 관리합니다.
-- 새 설치·수정·업데이트는 `skills/README.md`의 신규 설치 절차를 따릅니다. 원본과 `catalog.json` 등록, 연결 적용, 대상 도구의 발견 여부, 요청 변경의 main 반영까지 확인합니다. 외부 설치기나 업데이트가 연결을 실파일로 바꾸었는지도 점검합니다. 다운로드 성공만으로 완료 처리하지 않습니다.
-- 다른 PC에서 작업하기 전 저장소의 미반영 변경을 확인하고 `git pull --ff-only` 후 설치기의 `--check`로 연결을 검증합니다. 작업 중에는 스킬 버전을 바꾸지 않습니다. API 키·로그인·대화 DB·캐시는 공용 저장소에 넣지 않습니다.
-- 스킬의 `/home/ubuntu/...` 예시는 현재 서버 경로입니다. 다른 PC에서는 해당 checkout과 실행 환경을 확인해 경로를 해석하고, Linux 전용 도구나 OpenClaw 연동이 필요한 절차를 Windows 네이티브에서 실행 가능한 것으로 가정하지 않습니다. Infinity·Knowledge Lab·운영 데이터의 소유 위치는 기존 정본을 유지합니다.
+- 원본은 이 PC의 Prompt Archive checkout `skills/`에 둡니다. 직접 제작은 `skills/custom/<스킬명>/`, 외부 패키지는 `skills/external/<패키지명>/`이며, 역할·설치 범위는 [카탈로그](skills/catalog.json)가 소유합니다.
+- 자동 선택은 요청과 역할에 맞는 직접 제작 스킬을 먼저 검토하고, 부족할 때 외부·도구 제공 스킬로 보완합니다. 사용자가 지명한 스킬을 우선하며, 선택한 `SKILL.md`를 실제로 읽습니다.
+- 새 제작·설치·갱신·다른 PC 연결 전에는 [스킬 안내](skills/README.md)를 읽고 해당 절차를 따릅니다. 사용자 지정 위치, 도구 관리 예외, 원본·라이선스 보존, 연결·발견·원격 반영 검증은 그 문서가 소유합니다.
 
 ## 3. 공통 행동·문서 작성 기준
 
@@ -83,21 +75,9 @@
 
 ## 4. 구현 저장소와 배포 경계
 
-이 절은 모든 에이전트의 보편 규칙이 아니라 **SAM이 관리하는 Space 배포 환경에 해당하는 작업을 맡았을 때만 적용하는 배포 계약**입니다. 다른 서비스·인프라 환경은 해당 서비스의 정본을 따릅니다. 이 환경에서는 구현 저장소와 배포 저장소의 책임을 분리하며, `Space`는 인프라·배포 선언·GitOps를 소유하고 서비스 코드의 임시 보관소로 쓰지 않습니다.
+SAM이 관리하는 Space 환경의 작업은 [Space README](https://github.com/shdkej/space/blob/main/README.md)를 먼저 읽습니다. 현재 서버 정본은 `/home/ubuntu/workspace/space/README.md`입니다. 정적 사이트·Lambda·Next.js의 소스 소유권, 배포·복구·검증 순서와 기존 코드 이전 기준은 해당 문서가 소유합니다. 다른 환경은 해당 서비스 정본을 따릅니다.
 
-### 정적 사이트
-
-`space/infra-aws-static-sites/sites/<app>/` 안에서 소스/정적 산출물과 AWS 배포를 함께 관리합니다. 기본 경로는 `registry.json` 등록 → Terraform 인프라 반영 → `dist/` 변경 push입니다. 기존 Space 서비스의 승인된 범위 안에서 안전한 배포를 고르고 실행하는 책임은 실행 오너에게 위임됩니다. 특히 공유 버킷의 전체 `sync --delete` 대신 변경 객체만 게시할 수 있으면 그 경로를 우선하고, 다른 작성자의 경로·데이터·API·타 사이트 보존을 확인합니다. 비용·권한 변경, 금지된 삭제나 새 서비스 공개까지 일임된 것은 아닙니다.
-
-### Lambda
-
-함수 코드와 테스트·패키징은 `/home/ubuntu/workspace/services/<service>/`의 **독립 Git 저장소**가 소유합니다. Space에는 그 배포에 필요한 IAM·Lambda·API Gateway/Function URL·CloudFront 연결 Terraform만 둡니다.
-
-### Next.js
-
-앱 코드, `package.json`, lockfile, `Dockerfile`, 테스트와 앱 README는 `/home/ubuntu/workspace/apps/<app>/`의 **독립 Git 저장소**가 소유합니다. Space에는 이미지 참조, Kubernetes `Deployment`/`Service`/`Ingress`, Argo CD 애플리케이션 같은 배포 선언만 둡니다.
-
-신규 Lambda·Next.js 작업 또는 기존 항목의 실질적 수정은 Space 안에 코드를 추가하는 것으로 끝내지 않는다. SAM은 먼저 독립 워크스페이스 폴더와 저장소를 만들고, 목적·로컬 실행·빌드·테스트·배포 계약을 담은 README 및 표준 실행 명령을 구성한 뒤 Space의 배포 선언을 연결할 책임이 있다. 현재 `space/infra-aws-static-sites/lambda/`와 `space/apps/`의 코드는 레거시 배치이므로, 새 항목의 본보기가 아니다. 해당 항목을 다음에 크게 수정할 때도 같은 경계로 이전한다.
+배포 실행은 승인된 범위에 한하며, Git 반영이 배포·외부 공개·비용·권한 변경의 승인을 대신하지 않습니다.
 
 ## 5. 운영 기록과 완료 판정
 
