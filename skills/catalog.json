@@ -708,6 +708,28 @@
       "agent": "genie"
     },
     {
+      "path": "skills/external/gemini-deep-research",
+      "scope": "genie",
+      "openclaw": [
+        "agents/genie/agent/codex-home/skills/gemini-deep-research",
+        "workspace-genie/skills/gemini-deep-research"
+      ],
+      "codex": [
+        {
+          "name": "gemini-deep-research",
+          "path": "skills/external/gemini-deep-research"
+        }
+      ],
+      "agent": "genie",
+      "upstream": {
+        "url": "https://github.com/google-gemini/demolab",
+        "revision": "6a5e364114af46a31afd64f833a41e3d83271da6",
+        "path": "skills/deep-research",
+        "license": "Apache-2.0",
+        "note": "Pio-only first research trial; frontmatter name aliased to avoid the existing deep-research. Workflow body unchanged."
+      }
+    },
+    {
       "path": "skills/external/canvas-design",
       "scope": "main",
       "openclaw": [
