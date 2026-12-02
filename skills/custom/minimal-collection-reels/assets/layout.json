@@ -34,7 +34,9 @@
     "lineHeight": 1.19
   },
   "divider": {
-    "top": 1421
+    "top": 1421,
+    "left": 152,
+    "width": 776
   },
   "series": {
     "top": 1450,

@@ -32,7 +32,7 @@ export function ReelFrame({title,caption,series,episode,total,children,fullBleed
     <div style={block({top:body.top,height:body.height},center)}>
       {!hideCaption&&<div data-critical="caption" style={{...lines,fontSize:body.size,fontWeight:400,letterSpacing:-.6,lineHeight:body.lineHeight}}>{caption}</div>}
     </div>
-    <div data-critical="divider" style={block({top:divider.top,height:1},{background:'linear-gradient(90deg,#666762,#444541 60%,#666762)'})}/>
+    <div data-critical="divider" style={block({...divider,height:1},{background:'linear-gradient(90deg,#666762,#444541 60%,#666762)'})}/>
     <div style={block({top:footer.top,height:footer.height},center)}>
       <div data-critical="series" style={{fontSize:footer.size,lineHeight:1.3,fontWeight:700,letterSpacing:-.35}}>{series} {episode}/{total}</div>
     </div>
