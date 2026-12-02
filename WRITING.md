@@ -352,7 +352,7 @@ Threads (가설)          블로그 (합)
 - 추상어, 격언, 자기계발서 표현은 실제 장면이나 발화로 바꾼다. “동작이 기대와 너무 달라서 새로 하는 게 낫다”는 말은 그 자체로 판단 근거가 된다.
 - 회고는 한 상황에서 내린 판단과 근거를 쓴다. 완료한 일을 나열하거나 속도를 자랑하지 않는다. 구축부터 배포까지 하루에 끝낸 일이 한 이야기라면 그 의미를 담는다.
 - 본인이 확인한 관찰과 판단까지만 쓴다. 댓글에서 상대가 말하지 않은 이유를 추측해 선택지를 늘어놓지 않는다. 궁금한 점 하나를 평소 대화처럼 짧게 묻는다.
-- 사용자 답변·Slack 보고·에이전트 업무 인계의 문장, 줄바꿈, 길이와 예시는 [AGENT DAILY 채팅 가이드](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#채팅보고인계-가이드)를 따른다. 채널 발송 기준은 Knowledge Lab의 `OPENCLAW_COMMON.md` §5가 소유한다.
+- 사용자 답변·Slack 보고·에이전트 업무 인계의 문장, 줄바꿈, 길이와 예시는 [AGENT DAILY 채팅 가이드](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#채팅보고인계-가이드)를 따른다. 채널 발송 기준은 AGENT DAILY의 「채널 발송과 결과 알림」이 소유한다.
 
 ### Threads 말투
 

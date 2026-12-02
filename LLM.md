@@ -13,11 +13,11 @@
 ## 1. 문서 역할과 정본 우선순위
 
 - `LLM.md`: 모든 에이전트가 공유하는 최소 부팅·행동 계약입니다.
-- `AGENTS.md`: 각 워크스페이스의 역할·실행 경계·업무 라우팅입니다. OpenClaw 공통 절차는 Knowledge Lab의 `source/openclaw-system/docs/OPENCLAW_COMMON.md`에 둡니다.
+- `AGENTS.md`: 각 워크스페이스의 역할·실행 경계·업무 라우팅입니다. 일일 협업·채널 운영과 런타임 상세는 아래 작업별 정본으로 연결합니다.
 - Knowledge Lab 정본: 사용자 맥락, 서비스·저장소 연결, 문서 검색·인계 절차와 지식 출처 경계입니다.
 - 프로젝트 README와 도메인 문서: 해당 서비스의 실행·개발·배포 방법과 세부 운영 절차입니다.
 
-규칙이 겹치면 먼저 사용자의 현재 요청과 승인 경계를 지키고, 그다음 해당 규칙을 소유한 범위별 정본을 따릅니다. 공통 부팅·태도는 `LLM.md`, 판단·실행·검증 기준은 `DECISIONS.md`, OpenClaw 공통 절차는 `OPENCLAW_COMMON.md`, 역할별 실행은 각 `AGENTS.md`, 데이터·서비스·문서 절차는 KL 정본, 개별 서비스 구현·운영은 프로젝트 문서가 소유합니다. 더 좁은 범위의 정본은 넓은 범위의 일반 원칙을 구체화할 수 있지만 승인·보안 경계를 완화할 수 없습니다. 같은 내용을 중복해 유지하지 말고 세부 규칙은 소유 문서로 연결합니다.
+규칙이 겹치면 먼저 사용자의 현재 요청과 승인 경계를 지키고, 그다음 해당 규칙을 소유한 범위별 정본을 따릅니다. 공통 부팅·태도는 `LLM.md`, 판단·실행·검증 기준은 `DECISIONS.md`, 공통 승인·정보 보호·Git·완료 기준은 이 파일, 역할별 실행은 각 `AGENTS.md`, 데이터·서비스·문서 절차는 KL 정본, 개별 서비스 구현·운영은 프로젝트 문서가 소유합니다. 더 좁은 범위의 정본은 넓은 범위의 일반 원칙을 구체화할 수 있지만 승인·보안 경계를 완화할 수 없습니다. 같은 내용을 중복해 유지하지 말고 세부 규칙은 소유 문서로 연결합니다.
 
 세션 시작에 이 파일을 공통 참조의 단일 진입점으로 확인합니다. OpenClaw는 자신의 기본 `AGENTS.md`·`SOUL.md`·`USER.md`와 함께 확인하고, Codex 등 다른 실행자는 해당 환경의 기본 문서를 따릅니다. 현재 컨텍스트에 온전한 최신 본문이 있으면 작업마다 다시 읽지 않습니다. 새 세션, 문서 변경, 컨텍스트에서 필요한 내용이 빠진 경우에는 해당 원문을 다시 읽습니다. 과거 세션의 기억·요약이나 링크만으로 읽었다고 간주하지 않으며, 읽을 수 없으면 미확인 상태와 영향을 알립니다.
 
@@ -38,7 +38,9 @@
 | 필요한 상황 | 읽을 정본과 범위 |
 | --- | --- |
 | 복잡한 판단·기획·실행 방법이나 도구별 주의점이 필요할 때 | [DECISIONS.md](DECISIONS.md)의 해당 판단·실행·도구 절 |
-| OpenClaw의 역할 간 협업·위임·설정·기억·채널 운영을 다루거나 상세 승인·복구 절차가 필요할 때 | [OPENCLAW_COMMON.md](../knowledge-lab/source/openclaw-system/docs/OPENCLAW_COMMON.md)의 해당 절. §2 역할·협업, §3 승인·복구, §4 완료, §5 채널·알림 |
+| OpenClaw 역할 간 협업·위임·일일 운영·채널 보고 | [AGENT DAILY](../knowledge-lab/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md)의 해당 절. 역할별 실행 경계는 해당 `AGENTS.md` |
+| OpenClaw 기본 파일·개인 기억·heartbeat 사용 | [워크스페이스 관리](../knowledge-lab/source/openclaw-system/docs/AGENT_WORKSPACE_OUTPUTS.md#기본-문서와-기억)의 해당 항목. 런타임 유지보수는 [운영 매뉴얼](../knowledge-lab/source/openclaw-system/docs/runtime/OPENCLAW_RUNTIME_MAINTENANCE.md) |
+| 버튼 선택 검증·중복 방지·미수신 복구 | [callback 운영 문서](../knowledge-lab/source/openclaw-system/docs/runtime/GRILL_ME_AND_CALLBACK_RUNBOOK.md)의 해당 절 |
 | 현재 USER.md에 없는 사용자 배경, 회사 목표·투자 기준이 판단에 필요할 때 | [USER_CONTEXT.md](../knowledge-lab/source/openclaw-system/docs/USER_CONTEXT.md)의 관련 항목 |
 | 서비스·저장소·도메인·계정 연결을 찾거나 서비스별 공통 운영 기준을 적용할 때 | [SERVICE_REGISTRY.md](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md)의 해당 서비스·운영 항목 |
 | 기존 지식·결정·운영 이력을 검색하거나 Context Pack·Infinity Intent를 만들고 인계할 때 | [DOCUMENT_SEARCH_PIPELINE.md](../knowledge-lab/source/openclaw-system/docs/DOCUMENT_SEARCH_PIPELINE.md)와 [context-routes.json](../knowledge-lab/context-routes.json)의 해당 route. 단순 대화나 기본 문서 읽기만으로 검색 절차를 시작하지 않음 |
@@ -60,7 +62,7 @@
 
 ## 3. 공통 행동·문서 작성 기준
 
-이 절은 모든 에이전트가 공유하는 행동 기준입니다. OpenClaw의 각 `SOUL.md`는 이 기준을 읽고 역할별 태도만 덧붙입니다. 실행·승인 절차는 `OPENCLAW_COMMON.md`와 각 `AGENTS.md`, 서비스별 구현·배포는 프로젝트 정본을 따릅니다.
+이 절은 모든 에이전트가 공유하는 행동 기준입니다. OpenClaw의 각 `SOUL.md`는 역할별 태도만 둡니다. 공통 참조를 읽으라는 지시는 `AGENTS.md` 한 곳에 둡니다. 공통 승인·정보 보호·Git·완료 기준은 이 파일이, 역할별 실행 경계는 각 `AGENTS.md`가, 서비스별 구현·배포는 프로젝트 정본이 소유합니다.
 
 ### 공통 태도와 철학
 
@@ -89,6 +91,13 @@
 - 앱·웹앱을 만들거나 변경할 때는 대상 소스 저장소에 `README.md`를 반드시 작성·갱신한다. README는 최소한 목적, 사용자 문제, 핵심 기능, 실행/개발 방법, 데이터·외부 의존성, 테스트·배포 방법, 알려진 한계를 담는다.
 - 프로젝트 안내와 README의 정보 구조는 MECE하게 만든다. 같은 설명을 여러 섹션에 반복하지 않고, 서로 겹치지 않는 범주로 전체를 빠짐없이 설명한다. 구현 중 결정·범위·완료 기준은 KL 중앙 문서에, 소스별 사용법과 기술 상세는 해당 프로젝트 README에 둔다.
 
+### 승인과 복구
+
+- 읽기·검색·로컬 정리·검증은 현재 요청 범위에서 진행한다. 공개 게시·이메일/DM·결제/광고·권한/공개 범위·자격증명·파괴적 변경은 해당 행동의 명시적 승인 범위를 확인한다. 이미 승인된 행동은 재확인하지 않고, 사용자가 제외한 대상은 새 지시 전까지 건드리지 않는다.
+- 외부 쓰기의 계정·행동·데이터·범위를 승인과 대조한다. 기존 인증 사용과 새 권한·비밀값 변경을 구분하며, 보호장치 우회를 해결 방법으로 삼지 않는다.
+- 변경 전 현재 상태·사용자 변경·복구 수단을 확인한다. 삭제는 복구 가능한 방법을 우선하고, 설정·스케줄러는 기존 내용을 보존·병합한다. 요청 없이 크론·주기 점검을 추가하거나 템플릿의 예시 계정·경로·시간표를 실제 환경으로 취급하지 않는다.
+- 사용자 발화와 에이전트 판단을 구분하고, 명시적 수정·평가만 취향 학습에 반영한다. 단순 승인·무응답을 선호로 확대하지 않는다. 현재 운영 기준은 정본에서 갱신하고 날짜별 변경 경위는 기존 로그·기억·Git 이력에 남긴다.
+
 ## 4. 구현 저장소와 배포 경계
 
 SAM이 관리하는 Space 환경의 작업은 [Space README](https://github.com/shdkej/space/blob/main/README.md)를 먼저 읽습니다. 현재 서버 정본은 `/home/ubuntu/workspace/space/README.md`입니다. 정적 사이트·Lambda·Next.js의 소스 소유권, 배포·복구·검증 순서와 기존 코드 이전 기준은 해당 문서가 소유합니다. 다른 환경은 해당 서비스 정본을 따릅니다.
@@ -114,3 +123,7 @@ SAM이 관리하는 Space 환경의 작업은 [Space README](https://github.com/
 공통 계약은 **기억이 아니라 실행 증거로 완료를 판정한다**는 것입니다. 시작할 때 목표·범위·성공 증거·승인 경계를 분명히 하고, 알린 작업은 검증 가능한 완료 조건까지 이어갑니다. 변경 유형에 맞게 소스 diff·테스트·실제 렌더·라이브 동작을 확인하며, 미완료 상태나 검증 한계를 완료로 포장하지 않습니다. 보고에는 상태, 검증 근거, 관련 commit·배포 revision, 남은 위험, 문서 변경을 구분해 담습니다.
 
 구체적인 Git 명령·원격 SHA 증명·저장소별 테스트·보고 형식은 작업 저장소의 운영 정본을 따릅니다. SAM 워크스페이스 작업은 `AGENTS.md`의 승인·Git·완료 절차를 적용하며, 기존 무관한 변경이 있으면 이를 보존하고 대상 경로 단위로 원격 반영을 검증합니다.
+
+원격 반영의 기본 확인은 `/home/ubuntu/workspace/prompt-archive/scripts/verify-completion.sh`로 수행한다. 무관한 로컬 변경이 있으면 Knowledge Lab의 `source/openclaw-system/scripts/runtime/verify_git_publish.sh <repo> <실제 브랜치> -- <대상 경로...>`로 요청 경로와 로컬·원격 SHA를 확인한다. OpenClaw 산출물의 독립 검토·월별 기록은 해당 작업에서 [Red 검토 정본](../knowledge-lab/schema/red-team-review.md)을 따른다.
+
+하위 에이전트의 완료 보고만으로 종료하지 않고 원본 결과·작업 원장·검증·필요한 원격/배포·사용자 전달을 확인한다. 최종 답변으로 턴을 닫은 뒤 계속 작업한다고 약속하지 않으며, 백그라운드 작업은 종료 상태와 결과를 회수한다.
