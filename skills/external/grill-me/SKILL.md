@@ -181,4 +181,4 @@ callback 수신은 이 스킬의 한 사이클이 끝났다는 뜻이 아니라,
 
 - 이 스킬은 실행을 늦추기 위한 절차가 아닙니다. 불확실성을 줄이면 바로 실행으로 전환합니다.
 - 사용자가 이미 명확한 실행을 요청했고 위험이 낮으면, grill-me 관점으로 판정만 하고 질문 없이 실행합니다.
-- 비가역 작업 승인 경계는 OpenClaw `AGENTS.md`와 `INFINITY_OPERATING_RULES.md`를 따릅니다.
+- 비가역 작업 승인 경계는 OpenClaw `AGENTS.md`와 [Infinity 운영 규칙](../../../../infinity/INFINITY_OPERATING_RULES.md)를 따릅니다.

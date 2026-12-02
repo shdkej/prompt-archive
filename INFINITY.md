@@ -7,7 +7,7 @@ description: 자유 형식 요청을 Infinity Intent로 접수하거나 /infinit
 
 사용자는 원하는 결과와 제약을 전달한다. 에이전트는 같은 Intent에 진행 상태와 완료 증거를 연결하고, 판단이 필요하면 대기 이유와 재개 조건을 남긴다.
 
-이 문서는 `/infinity` 명령 안내와 설계 배경을 찾는 참고 문서다. 현재 운영의 진입점은 [Infinity 운영 규칙](../knowledge-lab/source/openclaw-system/docs/INFINITY_OPERATING_RULES.md)이며, 접수·실행 전에 이 문서를 추가로 읽을 필요는 없다. 아래 표의 세부 절차는 각 연결 문서가 소유한다.
+이 문서는 `/infinity` 명령 안내와 설계 배경을 찾는 참고 문서다. 현재 운영의 진입점은 [Infinity 운영 규칙](../infinity/INFINITY_OPERATING_RULES.md)이며, 접수·실행 전에 이 문서를 추가로 읽을 필요는 없다. 아래 표의 세부 절차는 각 연결 문서가 소유한다.
 
 **목차** · [스킬 동작](#스킬-동작) · [설계 원칙](#설계-원칙) · [레퍼런스](#레퍼런스)
 
@@ -15,7 +15,7 @@ description: 자유 형식 요청을 Infinity Intent로 접수하거나 /infinit
 
 | 요청 | 확인할 대상과 행동 |
 | --- | --- |
-| `/infinity <요청>` | 기존 Intent와 중복되는지 확인한다. 새 요청은 목표와 완료 기준을 정리해 현재 YAML 원장의 Inbox에 접수한다. [접수·라우팅 기준](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/INFINITY_OPERATING_RULES.md) |
+| `/infinity <요청>` | 기존 Intent와 중복되는지 확인한다. 새 요청은 목표와 완료 기준을 정리해 현재 YAML 원장의 Inbox에 접수한다. [접수·라우팅 기준](https://github.com/shdkej/infinity/blob/main/INFINITY_OPERATING_RULES.md) |
 | `/infinity status` | [현재 원장](https://github.com/shdkej/infinity/blob/main/INTENTS.yaml)의 `lanes`에서 상태와 다음 행동을 읽는다. Waiting은 대기 담당과 재개 조건을 함께 확인한다. |
 | `/infinity 승인`, `/infinity approve` | 대상 Intent와 [승인 항목](https://github.com/shdkej/infinity/blob/main/GATES.md)을 특정하고, [권한 기준](https://github.com/shdkej/infinity/blob/main/PERMISSIONS.md)에 따라 승인 주체와 범위를 확인한다. |
 | `/infinity run` | [Heartbeat](https://github.com/shdkej/infinity/blob/main/heartbeat.md)에서 실행 선행 조건을 확인하고 [명령 실행 절차](https://github.com/shdkej/infinity/blob/main/docs/command-execution.md)를 따른다. |

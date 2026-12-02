@@ -9,7 +9,7 @@ description: Register an Infinity intent only after its scoped files are committ
 
 Use this skill before returning an Infinity intent ID or saying that an Infinity task has been accepted.
 
-This skill owns the registration commands and evidence checks. Routing, approval, duplicate reuse, and follow-up policy belong to [Infinity operating rules](/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/docs/INFINITY_OPERATING_RULES.md#routing-and-ownership). Git preservation and publication follow [LLM §5](../../../LLM.md#5-운영-기록과-완료-판정). Read only the relevant sections; later execution and Archive use the [Infinity runbooks](/home/ubuntu/workspace/infinity/README.md#작업별-읽을-문서).
+This skill owns the registration commands and evidence checks. Routing, approval, duplicate reuse, and follow-up policy belong to [Infinity operating rules](/home/ubuntu/workspace/infinity/INFINITY_OPERATING_RULES.md#routing-and-ownership). Git preservation and publication follow [LLM §5](../../../LLM.md#5-운영-기록과-완료-판정). Read only the relevant sections; later execution and Archive use the [Infinity runbooks](/home/ubuntu/workspace/infinity/README.md#작업별-읽을-문서).
 
 ## Required gate
 

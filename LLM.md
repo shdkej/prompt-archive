@@ -49,7 +49,7 @@
 | 소재·글·댓글·회고·말투·발행 전 검수 | [WRITING.md](WRITING.md)의 해당 작업 기준 |
 | 첫 이미지·회고 카드·설명 영상 제작 | [VISUAL_MEDIA.md](VISUAL_MEDIA.md)의 해당 제작 기준 |
 | 브랜드·웹·앱·대시보드·제품 시각 디자인 | [BRAND.md](BRAND.md), [DESIGN.md](DESIGN.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)의 해당 기준 |
-| Infinity 접수·상태·실행·완료 처리 | [Infinity 운영 규칙의 작업별 연결](../knowledge-lab/source/openclaw-system/docs/INFINITY_OPERATING_RULES.md#linked-runbooks)에서 접수·실행·산출물의 해당 정본으로 이동 |
+| Infinity 접수·상태·실행·완료 처리 | [Infinity 운영 규칙의 작업별 연결](../infinity/INFINITY_OPERATING_RULES.md#linked-runbooks)에서 접수·실행·산출물의 해당 정본으로 이동 |
 | 프로젝트 구현·구조·테스트·배포 | 해당 저장소의 `AGENTS.md`·README. 구현 설계는 [TECH_SPEC.md](TECH_SPEC.md), 등록 프로젝트의 담당·이력 연결은 `/home/ubuntu/workspace/projects/PROJECTS.md`에서 해당 프로젝트 문서로 이동 |
 | 사용자 보고·에이전트 인계의 상세 형식이나 일일 운영 절차를 다룰 때 | [AGENT DAILY](../knowledge-lab/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md)의 해당 절. 일반 답변은 이 파일의 응답 기준으로 시작 |
 
