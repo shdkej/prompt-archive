@@ -7,6 +7,8 @@ description: 자유 형식 요청을 Infinity Intent로 접수하거나 /infinit
 
 사용자는 원하는 결과와 제약을 전달한다. 에이전트는 같은 Intent에 진행 상태와 완료 증거를 연결하고, 판단이 필요하면 대기 이유와 재개 조건을 남긴다.
 
+이 문서는 `/infinity` 명령 안내와 설계 배경을 찾는 참고 문서다. 현재 운영의 진입점은 [Infinity 운영 규칙](../knowledge-lab/source/openclaw-system/docs/INFINITY_OPERATING_RULES.md)이며, 접수·실행 전에 이 문서를 추가로 읽을 필요는 없다. 아래 표의 세부 절차는 각 연결 문서가 소유한다.
+
 **목차** · [스킬 동작](#스킬-동작) · [설계 원칙](#설계-원칙) · [레퍼런스](#레퍼런스)
 
 ## 스킬 동작
