@@ -43,6 +43,7 @@
 | 요청의 목표·범위·성공 기준을 질문으로 구체화할 때 | [Grill-me 질문 판단](../knowledge-lab/source/openclaw-system/docs/runtime/GRILL_ME_AND_CALLBACK_RUNBOOK.md#1-질문-판단)의 해당 기준 |
 | 현재 USER.md에 없는 사용자 배경, 회사 목표·투자 기준이 판단에 필요할 때 | [USER_CONTEXT.md](../knowledge-lab/source/openclaw-system/docs/USER_CONTEXT.md)의 관련 항목 |
 | 서비스·저장소·도메인·계정 연결을 찾거나 서비스별 공통 운영 기준을 적용할 때 | [SERVICE_REGISTRY.md](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md)의 해당 서비스·운영 항목 |
+| OpenClaw 도구 사용·계정 선택·연결 복구 | [도구와 계정 연결](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md#openclaw-도구와-계정-연결)에서 해당 도구의 스킬·운영 절만 확인. 사용하는 조건과 역할별 책임은 해당 `AGENTS.md` |
 | 기존 지식·결정·운영 이력을 검색하거나 Context Pack·Infinity Intent를 만들고 인계할 때 | [DOCUMENT_SEARCH_PIPELINE.md](../knowledge-lab/source/openclaw-system/docs/DOCUMENT_SEARCH_PIPELINE.md)와 [context-routes.json](../knowledge-lab/context-routes.json)의 해당 route. 단순 대화나 기본 문서 읽기만으로 검색 절차를 시작하지 않음 |
 | Knowledge Lab 구조·원자료 경계를 확인하거나 지식을 편집·승격할 때 | [KL README](../knowledge-lab/README.md)와 [agent-rules.md](../knowledge-lab/schema/agent-rules.md)의 해당 절. 원자료는 ingest 상태도 확인 |
 | 소재·글·댓글·회고·말투·발행 전 검수 | [WRITING.md](WRITING.md)의 해당 작업 기준 |
