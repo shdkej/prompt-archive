@@ -19,7 +19,9 @@
 
 규칙이 겹치면 먼저 사용자의 현재 요청과 승인 경계를 지키고, 그다음 해당 규칙을 소유한 범위별 정본을 따릅니다. 공통 부팅·태도는 `LLM.md`, 판단·실행·검증 기준은 `DECISIONS.md`, OpenClaw 공통 절차는 `OPENCLAW_COMMON.md`, 역할별 실행은 각 `AGENTS.md`, 데이터·서비스·문서 절차는 KL 정본, 개별 서비스 구현·운영은 프로젝트 문서가 소유합니다. 더 좁은 범위의 정본은 넓은 범위의 일반 원칙을 구체화할 수 있지만 승인·보안 경계를 완화할 수 없습니다. 같은 내용을 중복해 유지하지 말고 세부 규칙은 소유 문서로 연결합니다.
 
-매 세션 시작과 매 작업 착수 전에 이 파일을 직접 읽습니다. 이전 기억·요약·부팅 컨텍스트로 대신하지 않습니다. 읽을 수 없으면 미확인 상태와 영향을 알리고, 확인한 것으로 간주하지 않습니다. 이어서 `DECISIONS.md`의 판단 원칙과 작업에 필요한 실행·검증 기준을 적용합니다.
+세션 시작에 이 파일을 공통 참조의 단일 진입점으로 확인합니다. OpenClaw는 자신의 기본 `AGENTS.md`·`SOUL.md`·`USER.md`와 함께 확인하고, Codex 등 다른 실행자는 해당 환경의 기본 문서를 따릅니다. 현재 컨텍스트에 온전한 최신 본문이 있으면 작업마다 다시 읽지 않습니다. 새 세션, 문서 변경, 컨텍스트에서 필요한 내용이 빠진 경우에는 해당 원문을 다시 읽습니다. 과거 세션의 기억·요약이나 링크만으로 읽었다고 간주하지 않으며, 읽을 수 없으면 미확인 상태와 영향을 알립니다.
+
+추가 공통 문서는 아래 「정본 연결」의 조건에 해당할 때 필요한 절만 읽습니다. 링크가 있다는 이유로 문서 전체나 그 안의 연결 문서를 연쇄적으로 읽지 않습니다. 프로젝트 작업에는 해당 저장소의 `AGENTS.md`·README와 실제 작업에 필요한 문서를 적용합니다. 역할·승인·정보 보호의 기본 경계는 현재 `AGENTS.md`와 이 파일을 따르며, 상세 절차가 필요한 행동 전에는 해당 절을 확인합니다.
 
 ## 2. 공통 사전 확인 원칙과 정본 연결
 
@@ -31,13 +33,24 @@
 
 ### 정본 연결
 
-- 사용자 장기 맥락: `knowledge-lab/source/openclaw-system/docs/USER_CONTEXT.md`
-- 서비스·저장소 연결: `knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md`
-- 사용자가 구매한 `minimalcollector.com`은 같은 소속의 앱에 서브도메인을 부여하는 대표 도메인이다. 앱 주소를 정할 때는 Knowledge Lab의 [Minimal Collector 항목](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/SERVICE_REGISTRY.md#minimal-collector)을 확인한다.
-- 문서 검색·인계·승격 절차: `knowledge-lab/source/openclaw-system/docs/DOCUMENT_SEARCH_PIPELINE.md`
-- 원본·ingest·agent-wiki 경계: `knowledge-lab/README.md`, `knowledge-lab/schema/agent-rules.md`
-- 도메인 워크플로우·스킬·설계 가이드: Prompt Archive의 관련 문서
-- 판단·실행·검증·도구별 기준: `DECISIONS.md`
+아래 표는 초기 필독 목록이 아니라 작업별 참조 조건입니다. `knowledge-lab/` 경로는 `/home/ubuntu/workspace/` 기준이며, Prompt Archive 문서는 이 파일과 같은 폴더에 있습니다.
+
+| 필요한 상황 | 읽을 정본과 범위 |
+| --- | --- |
+| 복잡한 판단·기획·실행 방법이나 도구별 주의점이 필요할 때 | [DECISIONS.md](DECISIONS.md)의 해당 판단·실행·도구 절 |
+| OpenClaw의 역할 간 협업·위임·설정·기억·채널 운영을 다루거나 상세 승인·복구 절차가 필요할 때 | [OPENCLAW_COMMON.md](../knowledge-lab/source/openclaw-system/docs/OPENCLAW_COMMON.md)의 해당 절. §2 역할·협업, §3 승인·복구, §4 완료, §5 채널·알림 |
+| 현재 USER.md에 없는 사용자 배경, 회사 목표·투자 기준이 판단에 필요할 때 | [USER_CONTEXT.md](../knowledge-lab/source/openclaw-system/docs/USER_CONTEXT.md)의 관련 항목 |
+| 서비스·저장소·도메인·계정 연결을 찾거나 서비스별 공통 운영 기준을 적용할 때 | [SERVICE_REGISTRY.md](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md)의 해당 서비스·운영 항목 |
+| 기존 지식·결정·운영 이력을 검색하거나 Context Pack·Infinity Intent를 만들고 인계할 때 | [DOCUMENT_SEARCH_PIPELINE.md](../knowledge-lab/source/openclaw-system/docs/DOCUMENT_SEARCH_PIPELINE.md)와 [context-routes.json](../knowledge-lab/context-routes.json)의 해당 route. 단순 대화나 기본 문서 읽기만으로 검색 절차를 시작하지 않음 |
+| Knowledge Lab 구조·원자료 경계를 확인하거나 지식을 편집·승격할 때 | [KL README](../knowledge-lab/README.md)와 [agent-rules.md](../knowledge-lab/schema/agent-rules.md)의 해당 절. 원자료는 ingest 상태도 확인 |
+| 소재·글·댓글·회고·말투·발행 전 검수 | [WRITING.md](WRITING.md)의 해당 작업 기준 |
+| 첫 이미지·회고 카드·설명 영상 제작 | [VISUAL_MEDIA.md](VISUAL_MEDIA.md)의 해당 제작 기준 |
+| 브랜드·웹·앱·대시보드·제품 시각 디자인 | [BRAND.md](BRAND.md), [DESIGN.md](DESIGN.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)의 해당 기준 |
+| Infinity 접수·상태·실행·완료 처리 | [INFINITY.md](INFINITY.md)와 [INFINITY_OPERATING_RULES.md](../knowledge-lab/source/openclaw-system/docs/INFINITY_OPERATING_RULES.md)의 해당 절 |
+| 프로젝트 구현·구조·테스트·배포 | 해당 저장소의 `AGENTS.md`·README. 구현 설계는 [TECH_SPEC.md](TECH_SPEC.md), 등록 프로젝트의 담당·이력 연결은 `/home/ubuntu/workspace/projects/PROJECTS.md`에서 해당 프로젝트 문서로 이동 |
+| 사용자 보고·에이전트 인계의 상세 형식이나 일일 운영 절차를 다룰 때 | [AGENT DAILY](../knowledge-lab/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md)의 해당 절. 일반 답변은 이 파일의 응답 기준으로 시작 |
+
+사용자가 구매한 `minimalcollector.com`은 같은 소속의 앱에 서브도메인을 부여하는 대표 도메인입니다. 앱 주소를 정할 때는 Knowledge Lab의 [Minimal Collector 항목](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/SERVICE_REGISTRY.md#minimal-collector)을 확인합니다. 그 밖의 도메인 워크플로우·스킬·설계 가이드는 작업에 맞춰 [Prompt Archive 목차](README.md)에서 찾습니다.
 
 ### 공용 스킬
 
@@ -65,11 +78,11 @@
 - **미니멀:** 기존 정본·큐·폴더·워크플로우를 먼저 개선한다. 같은 역할의 파일·도구·라이브러리를 덧입히지 않는다. 더 나은 대안은 호환성·이전 비용·복구 방법을 확인해 교체하고, 불필요해진 기존 의존성을 정리한다. 새로운 경계가 꼭 필요할 때만 새 폴더·의존성을 만든다.
 - **MECE 보고:** 겹치는 설명은 합치고 필요한 항목은 빠뜨리지 않는다. 결과·판단 근거·남은 한계·다음 행동을 구분하되, 빈 항목이나 형식용 체크리스트를 늘리지 않는다.
 
-사고 도구와 작업 진행·검증 방법은 [작업 판단·실행 기준](DECISIONS.md)을 따른다.
+사고 도구와 작업 진행·검증 방법의 상세가 필요하면 「정본 연결」에 따라 [작업 판단·실행 기준](DECISIONS.md)의 해당 절을 참고한다.
 
 ### 응답과 문서
 
-- 한국어 존댓말로 답·결과부터 짧게 전달한다. 실제 줄바꿈과 띄어쓰기를 지키고, 내부 식별자·긴 로그는 상세 기록으로 보낸다. 사용자 답변과 에이전트 간 인계에는 [AGENT DAILY 채팅 가이드](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#채팅보고인계-가이드)를 읽고 적용한다.
+- 한국어 존댓말로 답·결과부터 짧게 전달한다. 실제 줄바꿈과 띄어쓰기를 지키고, 내부 식별자·긴 로그는 상세 기록으로 보낸다. 사용자 보고·에이전트 인계의 상세 형식이 필요할 때는 「정본 연결」의 [AGENT DAILY 채팅 가이드](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#채팅보고인계-가이드) 해당 절을 읽고 적용한다.
 - 검증되지 않은 raw 자료를 확정 지식처럼 쓰지 않는다.
 - 서비스별 실제 저장소와 운영 정본을 우선한다.
 - 외부 공개, 비용, 권한, 자격증명, 파괴적 작업은 별도 승인 경계를 지킨다.
