@@ -10,8 +10,8 @@
     "bottom": 1248
   },
   "content": {
-    "left": 86,
-    "width": 848
+    "left": 130,
+    "width": 820
   },
   "title": {
     "top": 278,
@@ -24,28 +24,32 @@
     "size": 31
   },
   "media": {
-    "top": 486,
-    "height": 477,
-    "border": 2
+    "left": 0,
+    "top": 474,
+    "width": 1080,
+    "height": 608
   },
   "caption": {
-    "top": 991,
-    "height": 106,
-    "size": 42,
-    "lineHeight": 1.24
+    "top": 1089,
+    "height": 90,
+    "size": 37,
+    "lineHeight": 1.18
   },
   "divider": {
-    "top": 1139
+    "top": 1186
   },
   "series": {
-    "top": 1171,
-    "size": 34,
-    "height": 50
+    "top": 1193,
+    "size": 32,
+    "height": 46
   },
   "colors": {
     "paper": "#ecebe7",
     "muted": "#a7a8a5",
     "rule": "#62635f",
     "background": "#151616"
+  },
+  "fullBleed": {
+    "captionTop": 1074
   }
 }
