@@ -40,7 +40,7 @@
 | 복잡한 판단·기획·실행 방법이나 도구별 주의점이 필요할 때 | [DECISIONS.md](DECISIONS.md)의 해당 판단·실행·도구 절 |
 | OpenClaw 역할 간 협업·위임·일일 운영·채널 보고 | [AGENT DAILY](../knowledge-lab/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md)의 해당 절. 역할별 실행 경계는 해당 `AGENTS.md` |
 | OpenClaw 기본 파일·개인 기억·heartbeat 사용 | [워크스페이스 관리](../knowledge-lab/source/openclaw-system/docs/AGENT_WORKSPACE_OUTPUTS.md#기본-문서와-기억)의 해당 항목. 런타임 유지보수는 [운영 매뉴얼](../knowledge-lab/source/openclaw-system/docs/runtime/OPENCLAW_RUNTIME_MAINTENANCE.md) |
-| 버튼 선택 검증·중복 방지·미수신 복구 | [callback 운영 문서](../knowledge-lab/source/openclaw-system/docs/runtime/GRILL_ME_AND_CALLBACK_RUNBOOK.md)의 해당 절 |
+| 요청의 목표·범위·성공 기준을 질문으로 구체화할 때 | [Grill-me 질문 판단](../knowledge-lab/source/openclaw-system/docs/runtime/GRILL_ME_AND_CALLBACK_RUNBOOK.md#1-질문-판단)의 해당 기준 |
 | 현재 USER.md에 없는 사용자 배경, 회사 목표·투자 기준이 판단에 필요할 때 | [USER_CONTEXT.md](../knowledge-lab/source/openclaw-system/docs/USER_CONTEXT.md)의 관련 항목 |
 | 서비스·저장소·도메인·계정 연결을 찾거나 서비스별 공통 운영 기준을 적용할 때 | [SERVICE_REGISTRY.md](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md)의 해당 서비스·운영 항목 |
 | 기존 지식·결정·운영 이력을 검색하거나 Context Pack·Infinity Intent를 만들고 인계할 때 | [DOCUMENT_SEARCH_PIPELINE.md](../knowledge-lab/source/openclaw-system/docs/DOCUMENT_SEARCH_PIPELINE.md)와 [context-routes.json](../knowledge-lab/context-routes.json)의 해당 route. 단순 대화나 기본 문서 읽기만으로 검색 절차를 시작하지 않음 |
