@@ -5,43 +5,41 @@
   },
   "safe": {
     "left": 65,
-    "right": 956,
-    "top": 269,
-    "bottom": 1248
+    "right": 1015,
+    "top": 300,
+    "bottom": 1560
   },
   "content": {
     "left": 130,
     "width": 820
   },
   "title": {
-    "top": 278,
-    "height": 132,
-    "size": 60,
-    "lineHeight": 1.095
-  },
-  "subtitle": {
-    "top": 420,
-    "size": 31
+    "top": 323,
+    "height": 185,
+    "size": 80,
+    "lineHeight": 1.095,
+    "left": 79,
+    "width": 922
   },
   "media": {
     "left": 0,
-    "top": 474,
+    "top": 544,
     "width": 1080,
     "height": 608
   },
   "caption": {
-    "top": 1089,
-    "height": 90,
-    "size": 37,
-    "lineHeight": 1.18
+    "top": 1256,
+    "height": 108,
+    "size": 43,
+    "lineHeight": 1.19
   },
   "divider": {
-    "top": 1186
+    "top": 1421
   },
   "series": {
-    "top": 1193,
-    "size": 32,
-    "height": 46
+    "top": 1450,
+    "size": 36,
+    "height": 58
   },
   "colors": {
     "paper": "#ecebe7",
@@ -50,6 +48,13 @@
     "background": "#151616"
   },
   "fullBleed": {
-    "captionTop": 1074
+    "captionTop": 1074,
+    "captionHeight": 90,
+    "captionSize": 37,
+    "captionLineHeight": 1.18
+  },
+  "rightRail": {
+    "top": 1000,
+    "left": 928
   }
 }
