@@ -2,6 +2,19 @@
   "version": 1,
   "packages": [
     {
+      "path": "skills/custom/download-check",
+      "scope": "shared",
+      "openclaw": [
+        "skills/download-check"
+      ],
+      "codex": [
+        {
+          "name": "download-check",
+          "path": "skills/custom/download-check"
+        }
+      ]
+    },
+    {
       "path": "skills/custom/customer-case-finder",
       "scope": "shared",
       "openclaw": [],
