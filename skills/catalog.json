@@ -2,6 +2,19 @@
   "version": 1,
   "packages": [
     {
+      "path": "skills/custom/context-pack",
+      "scope": "shared",
+      "openclaw": [
+        "skills/context-pack"
+      ],
+      "codex": [
+        {
+          "name": "context-pack",
+          "path": "skills/custom/context-pack"
+        }
+      ]
+    },
+    {
       "path": "skills/custom/download-check",
       "scope": "shared",
       "openclaw": [

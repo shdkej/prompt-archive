@@ -49,6 +49,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - 목표·에이전트·산출물 간 운영 흐름 점검 — [life-system-workflow-artifact-check](custom/life-system-workflow-artifact-check/SKILL.md)
 - 역할별 작업 조율과 검증 — [workflow-master](custom/workflow-master/SKILL.md)
 - Infinity 접수와 게시 확인 — [infinity-intake-publish](custom/infinity-intake-publish/SKILL.md)
+- 작업 맥락 생성·재사용·인계 — [context-pack](custom/context-pack/SKILL.md). OpenClaw 공용·Codex shared에 연결하며 `/skill context-pack <요청 내용>`으로도 호출한다. 기존 Knowledge Lab 생성기와 Infinity `context.pack.build`를 사용한다.
 
 ### 운영·여행 도구
 
