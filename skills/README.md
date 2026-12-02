@@ -37,6 +37,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - 특정 독자에게 편지형 존댓말로 작성 — [subtractive-content-persona](custom/subtractive-content-persona/SKILL.md)
 - 인사이트·뉴스 카드뉴스 제작 — [insight-card-maker](custom/insight-card-maker/SKILL.md)
 - 고정 프레임의 세로 쇼츠 제작 — [fixed-shell-shorts](custom/fixed-shell-shorts/SKILL.md)
+- 미니멀 모으기 릴스 스토리보드 — [minimal-collection-reels](custom/minimal-collection-reels/SKILL.md)
 - 유튜브용 가로 설명 컷 제작 — [youtube-explainer-motion](custom/youtube-explainer-motion/SKILL.md)
 - 사진·짧은 여행 영상 업로드 — [image-upload](custom/image-upload/SKILL.md)
 - 사진 분류와 후속 활용 결정 — [photo-decision](custom/photo-decision/SKILL.md)

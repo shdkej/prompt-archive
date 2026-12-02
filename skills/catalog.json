@@ -76,6 +76,19 @@
       ]
     },
     {
+      "path": "skills/custom/minimal-collection-reels",
+      "scope": "shared",
+      "openclaw": [
+        "skills/minimal-collection-reels"
+      ],
+      "codex": [
+        {
+          "name": "minimal-collection-reels",
+          "path": "skills/custom/minimal-collection-reels"
+        }
+      ]
+    },
+    {
       "path": "skills/custom/youtube-explainer-motion",
       "scope": "shared",
       "openclaw": [
