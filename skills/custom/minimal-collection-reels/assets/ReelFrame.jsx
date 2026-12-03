@@ -7,13 +7,13 @@ const center={display:'flex',alignItems:'center',justifyContent:'center',textAli
 const lines={display:'block',whiteSpace:'pre-line',wordBreak:'keep-all'};
 
 /** Overlay centered text on a full-width panel or a full-bleed photo/video. */
-export function ReelFrame({title,caption,underlinePhrase,series,episode,total,children,fullBleed=false,hideCaption=false,captionVisible=true,fontFamily='Pretendard, sans-serif'}) {
+export function ReelFrame({title,caption,aside,asideColor,underlinePhrase,underlineStyle='solid',series,episode,total,children,fullBleed=false,hideCaption=false,captionVisible=true,fontFamily='Pretendard, sans-serif'}) {
   const {canvas,title:heading,media,caption:body,divider,series:footer,colors}=layout;
   let captionContent=caption;
   if (typeof caption === 'string' && underlinePhrase) {
     const start=caption.indexOf(underlinePhrase);
     if (start >= 0) {
-      captionContent=<>{caption.slice(0,start)}<span style={{textDecorationLine:'underline',textDecorationThickness:'0.065em',textUnderlineOffset:'0.14em'}}>{underlinePhrase}</span>{caption.slice(start+underlinePhrase.length)}</>;
+      captionContent=<>{caption.slice(0,start)}<span style={{textDecorationLine:'underline',textDecorationStyle:underlineStyle,textDecorationThickness:'0.065em',textUnderlineOffset:'0.14em'}}>{underlinePhrase}</span>{caption.slice(start+underlinePhrase.length)}</>;
     }
   }
   if(fullBleed){
@@ -36,6 +36,7 @@ export function ReelFrame({title,caption,underlinePhrase,series,episode,total,ch
     <div style={block({top:heading.top,height:heading.height,left:heading.left,width:heading.width},center)}>
       <div data-critical="title" style={{...lines,fontSize:heading.size,lineHeight:heading.lineHeight,letterSpacing:-.9,fontWeight:700}}>{title}</div>
     </div>
+    {aside && captionVisible && !hideCaption && <div data-aside="" style={block({top:media.top+media.height+44},{transform:'translateY(-50%)',textAlign:'center',color:asideColor??colors.muted,fontSize:31,fontWeight:400,lineHeight:1.26})}>{aside}</div>}
     <div style={block({top:body.top,height:body.height},center)}>
       {!hideCaption&&<div data-critical="caption" style={{...lines,fontSize:body.size,fontWeight:400,letterSpacing:-.6,lineHeight:body.lineHeight}}>{captionContent}</div>}
     </div>
