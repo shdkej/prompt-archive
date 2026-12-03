@@ -7,13 +7,13 @@ const center={display:'flex',alignItems:'center',justifyContent:'center',textAli
 const lines={display:'block',whiteSpace:'pre-line',wordBreak:'keep-all'};
 
 /** Overlay centered text on a full-width panel or a full-bleed photo/video. */
-export function ReelFrame({title,caption,aside,asideColor,underlinePhrase,underlineStyle='solid',series,episode,total,children,fullBleed=false,hideCaption=false,captionVisible=true,fontFamily='Pretendard, sans-serif'}) {
+export function ReelFrame({title,caption,aside,asideColor,underlinePhrase,series,episode,total,children,fullBleed=false,hideCaption=false,captionVisible=true,fontFamily='Pretendard, sans-serif'}) {
   const {canvas,title:heading,media,caption:body,divider,series:footer,colors}=layout;
   let captionContent=caption;
   if (typeof caption === 'string' && underlinePhrase) {
     const start=caption.indexOf(underlinePhrase);
     if (start >= 0) {
-      captionContent=<>{caption.slice(0,start)}<span style={{textDecorationLine:'underline',textDecorationStyle:underlineStyle,textDecorationThickness:'0.065em',textUnderlineOffset:'0.14em'}}>{underlinePhrase}</span>{caption.slice(start+underlinePhrase.length)}</>;
+      captionContent=<>{caption.slice(0,start)}<span style={{textDecorationLine:'underline',textDecorationStyle:'solid',textDecorationThickness:'0.065em',textUnderlineOffset:'0.14em'}}>{underlinePhrase}</span>{caption.slice(start+underlinePhrase.length)}</>;
     }
   }
   if(fullBleed){
