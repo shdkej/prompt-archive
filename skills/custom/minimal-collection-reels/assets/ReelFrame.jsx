@@ -26,7 +26,7 @@ export function ReelFrame({title,caption,aside,asideColor,underlinePhrase,series
       </div>}
     </div>;
   }
-  return <div data-frame="series" style={{position:'absolute',inset:0,...canvas,overflow:'hidden',fontFamily,color:colors.ink,background:colors.background}}>
+  return <div data-frame="series" style={{position:'absolute',inset:0,...canvas,overflow:'hidden',fontFamily,color:colors.ink,background:colors.studioBackground}}>
     <div data-media="wide" style={{position:'absolute',...media,background:colors.background,overflow:'hidden'}}>{children}</div>
     <div style={block({top:heading.top,height:heading.height,left:heading.left,width:heading.width},center)}>
       <div data-critical="title" style={{...lines,fontSize:heading.size,lineHeight:heading.lineHeight,letterSpacing:-.9,fontWeight:700}}>{title}</div>

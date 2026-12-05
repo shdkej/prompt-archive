@@ -45,12 +45,13 @@
     "height": 58
   },
   "colors": {
-    "background": "#fcfcfa",
-    "ink": "#1c1e1e",
-    "paper": "#fcfcfa",
+    "background": "#ffffff",
+    "ink": "#111111",
+    "paper": "#ffffff",
     "muted": "#626462",
     "rule": "#c4c4c4",
-    "onPhoto": "#ffffff"
+    "onPhoto": "#ffffff",
+    "studioBackground": "linear-gradient(90deg,#fff 0%,#fff 72%,#f7f7f7 100%)"
   },
   "fullBleed": {
     "captionTop": 1248,
