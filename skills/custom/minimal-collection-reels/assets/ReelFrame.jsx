@@ -35,7 +35,7 @@ export function ReelFrame({title,caption,aside,asideColor,underlinePhrase,series
     <div style={block({top:body.top,height:body.height},center)}>
       {!hideCaption&&<div data-critical="caption" style={{...lines,fontSize:body.size,fontWeight:400,letterSpacing:-.6,lineHeight:body.lineHeight}}>{captionContent}</div>}
     </div>
-    <div data-critical="divider" style={block({...divider,height:1},{background:colors.rule})}/>
+    <div data-critical="divider" style={block(divider,{background:colors.rule})}/>
     <div style={block({top:footer.top,height:footer.height},center)}>
       <div data-critical="series" style={{fontSize:footer.size,lineHeight:1.3,fontWeight:700,letterSpacing:-.35}}>{series} {episode}/{total}</div>
     </div>

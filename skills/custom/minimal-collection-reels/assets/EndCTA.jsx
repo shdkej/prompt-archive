@@ -26,6 +26,9 @@ export function EndCTA({
   }
   return (
     <AbsoluteFill data-cta style={{backgroundColor: layout.colors.background, color: layout.colors.ink, fontFamily}}>
+      {episode != null && <div aria-hidden="true" style={{position:'absolute', left:layout.divider.left,
+        width:layout.divider.width, top:layout.cta.dividerTop, height:layout.divider.height,
+        backgroundColor:layout.colors.rule}}/>}
       {!edit && parts.map(({role, text, bold}) => {
         const {centerY, size, lineHeight} = layout.cta[role];
         return (

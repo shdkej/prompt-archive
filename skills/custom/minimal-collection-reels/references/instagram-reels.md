@@ -37,4 +37,4 @@
 <EndCTA title={ending.question} body={ending.copy} episode={episode.number} />
 ```
 
-`EndCTA`의 `edit`를 켜면 흰 배경만 출력한다. 편집기에서는 제목·본문·회차를 `layout.cta`의 위치에 텍스트로 올린다. 일반 컷의 `hideCaption`은 본문·방백용이므로 제목과 회차까지 편집할 클린 영상은 미디어 레이어만 렌더한다.
+`EndCTA`의 `edit`를 켜면 회차 위 구분선을 포함한 흰 배경판을 출력한다. 편집기에서는 제목·본문·회차를 `layout.cta`의 위치에 텍스트로 올린다. 일반 컷의 `hideCaption`은 본문·방백용이므로 제목과 회차까지 편집할 클린 영상은 미디어 레이어만 렌더한다.
