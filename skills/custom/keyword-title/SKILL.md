@@ -38,6 +38,7 @@ description: 주제·경험·초안에서 유입 키워드와 제목 후보를 �
 
 **유튜브 모드 (youtube)**
 - `references/signals-youtube.md` — 유튜브 신호 6종 + CuriosityGap 0.25 산식
+- 미니멀 모으기나 사용자가 모은 한국 SNS 말투로 제목을 요청하면 [한국 SNS 첫 문장 수집장](https://github.com/shdkej/knowledge-lab/blob/main/source/minimal-collect/references/korean-sns-hooks.md)를 참고한다. 키워드는 소재를 고르는 데 쓰고, 첫 문장은 실제로 보여줄 행동·질문·고백 중 하나에서 시작한다.
 - `references/tone.md` §3 "YouTube 제목" 분기 — 후크 허용·거짓 낚시 금지
 - 여행·라이프스타일 제목이면 `references/signals-youtube.md` §7 "research-37 선택 압력 게이트"를 반드시 적용
 
