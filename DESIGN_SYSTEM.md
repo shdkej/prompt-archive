@@ -588,6 +588,16 @@ Mobile 402px 기준:
 - Linear: 마이크로 인터랙션 품질
 - Muji: 철학이 스며든 소재감
 
+### 웹사이트 디자인 레퍼런스
+
+| 무엇을 보고 싶은가 | 찾아볼 곳 |
+| --- | --- |
+| 비슷한 업종의 사이트들은 첫 화면에서 제품을 어떻게 소개할까? | [Recent (구 Godly) · Websites](https://recent.design/websites) |
+| 같은 포트폴리오도 타이포그래피와 그리드에 따라 어떻게 달라질까? | [Siteinspire](https://www.siteinspire.com/)에서 사이트 유형과 스타일을 함께 고른다. |
+| 화면 요소를 줄여도 메뉴와 주요 행동을 쉽게 찾을 수 있을까? | [Minimal Gallery](https://minimal.gallery/)에서 간결한 사이트의 여백과 탐색 구조를 살핀다. |
+| 수상작에서는 스크롤과 장면 전환을 어떻게 쓰고 있을까? | [Awwwards](https://www.awwwards.com/)에서 수상 사이트를 열어 직접 움직여 본다. |
+| 첫 화면이나 가격표처럼 한 섹션만 비교하고 싶다면? | [Curated](https://curated.design/)에서 실제 사이트의 섹션 사례를 찾는다. |
+
 ### 제작·상호작용 참고
 
 제품의 목적·기술 구성·접근성 기준에 맞춰 아래 사례에서 필요한 표현만 골라 적용한다.
