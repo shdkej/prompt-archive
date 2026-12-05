@@ -1,6 +1,5 @@
 import React from 'react';
 import layout from './layout.json';
-import grain from './grain.json';
 
 const block=(area,more={})=>({position:'absolute',...layout.content,...area,...more});
 const center={display:'flex',alignItems:'center',justifyContent:'center',textAlign:'center'};
@@ -17,22 +16,18 @@ export function ReelFrame({title,caption,aside,asideColor,underlinePhrase,series
     }
   }
   if(fullBleed){
-    return <div data-frame="full-bleed" style={{position:'absolute',inset:0,...canvas,overflow:'hidden',fontFamily,color:colors.paper,background:colors.background}}>
+    return <div data-frame="full-bleed" style={{position:'absolute',inset:0,...canvas,overflow:'hidden',fontFamily,color:colors.onPhoto,background:colors.ink}}>
       <div data-media="full-bleed" style={{position:'absolute',inset:0}}>{children}</div>
       {captionVisible&&caption&&<div style={block({top:layout.fullBleed.captionTop,height:layout.fullBleed.captionHeight},center)}>
         <div style={{position:'relative',maxWidth:'100%'}}>
-          <div data-caption-shade="" aria-hidden="true" style={{position:'absolute',inset:'-5px -19px',borderRadius:9,background:'rgba(14,14,13,.68)',filter:'blur(9px)'}}/>
+          <div data-caption-shade="" aria-hidden="true" style={{position:'absolute',inset:'-5px -19px',background:'rgba(14,14,13,.77)',filter:'blur(6px)'}}/>
           <span data-critical={hideCaption?undefined:'caption'} style={{...lines,position:'relative',visibility:hideCaption?'hidden':'visible',fontSize:layout.fullBleed.captionSize,fontWeight:400,letterSpacing:-.6,lineHeight:layout.fullBleed.captionLineHeight,textShadow:'0 1px 3px #1119'}}>{captionContent}</span>
         </div>
       </div>}
     </div>;
   }
-  return <div data-frame="series" style={{position:'absolute',inset:0,...canvas,overflow:'hidden',fontFamily,color:colors.paper,background:colors.background,isolation:'isolate'}}>
-    <>
-      <div aria-hidden="true" style={{position:'absolute',inset:0,background:'radial-gradient(ellipse at 32% 29%,#2b2b29 0%,#1c1d1c 42%,#111313 73%,#0d0e0e 100%)'}}/>
-      <div aria-hidden="true" style={{position:'absolute',inset:0,opacity:.55,mixBlendMode:'soft-light',backgroundImage:'url('+grain+')',backgroundSize:'208px 208px'}}/>
-    </>
-    <div data-media="wide" style={{position:'absolute',...media,background:'#090a0a',overflow:'hidden'}}>{children}</div>
+  return <div data-frame="series" style={{position:'absolute',inset:0,...canvas,overflow:'hidden',fontFamily,color:colors.ink,background:colors.background}}>
+    <div data-media="wide" style={{position:'absolute',...media,background:colors.background,overflow:'hidden'}}>{children}</div>
     <div style={block({top:heading.top,height:heading.height,left:heading.left,width:heading.width},center)}>
       <div data-critical="title" style={{...lines,fontSize:heading.size,lineHeight:heading.lineHeight,letterSpacing:-.9,fontWeight:700}}>{title}</div>
     </div>
@@ -40,7 +35,7 @@ export function ReelFrame({title,caption,aside,asideColor,underlinePhrase,series
     <div style={block({top:body.top,height:body.height},center)}>
       {!hideCaption&&<div data-critical="caption" style={{...lines,fontSize:body.size,fontWeight:400,letterSpacing:-.6,lineHeight:body.lineHeight}}>{captionContent}</div>}
     </div>
-    <div data-critical="divider" style={block({...divider,height:1},{background:'linear-gradient(90deg,#666762,#444541 60%,#666762)'})}/>
+    <div data-critical="divider" style={block({...divider,height:1},{background:colors.rule})}/>
     <div style={block({top:footer.top,height:footer.height},center)}>
       <div data-critical="series" style={{fontSize:footer.size,lineHeight:1.3,fontWeight:700,letterSpacing:-.35}}>{series} {episode}/{total}</div>
     </div>

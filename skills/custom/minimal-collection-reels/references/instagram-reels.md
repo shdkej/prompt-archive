@@ -8,11 +8,11 @@
 
 광고용으로도 납품할 때는 Meta의 릴스 동영상 광고 기준(위 14%, 아래 35%, 좌우 각 6% 여백)에 맞춘 별도 배치를 검수한다. [Meta Ads Guide · Instagram Reels video](https://business-auth.facebook.com/business/ads-guide/update/video/instagram-reels/outcome-engagement/post) · [Instagram 도움말 · 릴스 크기와 비율](https://help.instagram.com/1038071743007909)
 
-첫 화면과 가장 긴 자막, 중간 도해의 완성 화면, 마지막 컷을 뽑아 안전 상자를 겹쳐 본다. 360px 너비에서 제목·자막을 읽고 글리프 잘림과 회차 겹침을 확인한다. 이 안내선은 검수본에만 넣는다. 미리보기에서 문제가 생기면 제목 줄바꿈, 설명 길이, 피사체 구도 순으로 고친다.
+첫 화면과 가장 긴 자막, 설명컷의 전환 전후, 마지막 컷을 뽑아 안전 상자를 겹쳐 본다. 360px 너비에서 제목·자막을 읽고 글리프 잘림과 회차 겹침을 확인한다. 이 안내선은 검수본에만 넣는다. 미리보기에서 문제가 생기면 제목 줄바꿈, 설명 길이, 피사체 구도 순으로 고친다.
 
 ## 다음 편에 적용
 
-스킬의 `assets/` 안에 있는 `ReelFrame.jsx`, `layout.json`, `grain.json` 세 파일을 함께 가져온다. `layout.json`이 실제 좌표와 색상 정본이다. Remotion의 1080×1920 컴포지션에서 Pretendard를 로드한 뒤 아래처럼 감싼다.
+스킬의 `assets/`에서 일반 컷용 `ReelFrame.jsx`, 엔딩용 `EndCTA.jsx`, 두 컴포넌트가 공유하는 `layout.json`을 함께 가져온다. `layout.json`이 실제 좌표와 색상 정본이다. Remotion의 1080×1920 컴포지션에서 Pretendard를 로드한 뒤 아래처럼 감싼다.
 
 ```jsx
 <ReelFrame
@@ -29,3 +29,12 @@
 ```
 
 기본 컷은 중앙 미디어를 가로 끝까지 펼친다. 전면 사진 컷에서는 사진이 1080×1920 전체를 채우도록 크롭하고, 핵심 동작과 자막의 대비를 실제 화면에서 확인한다. 긴 제목은 두 줄을 기준으로 자간과 줄바꿈을 확인한다. 같은 제목이 고정돼 있어도 각 컷의 그림·두 줄 설명은 바꿀 수 있다. 별도 자막 트랙이 필요한 편집본에서는 `hideCaption`을 켜고 편집 앱에서 같은 좌표에 자막을 놓는다.
+
+
+엔딩에는 같은 회차 번호를 전달한다. 예시는 다음과 같다.
+
+```jsx
+<EndCTA title={ending.question} body={ending.copy} episode={episode.number} />
+```
+
+`EndCTA`의 `edit`를 켜면 흰 배경만 출력한다. 편집기에서는 제목·본문·회차를 `layout.cta`의 위치에 텍스트로 올린다. 일반 컷의 `hideCaption`은 본문·방백용이므로 제목과 회차까지 편집할 클린 영상은 미디어 레이어만 렌더한다.

@@ -1,12 +1,45 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
+import layout from './layout.json';
 
-export function EndCTA({title, body, edit=false}){
+/**
+ * title and body accept strings with explicit line breaks or React nodes.
+ * Pass episode (number or string) to show the plain series footer.
+ * series defaults to '미니멀 모으기', total to 100. edit hides all text
+ * for a clean editing plate. fontFamily can match an episode's loaded font.
+ */
+export function EndCTA({
+  title,
+  body,
+  episode,
+  series = '미니멀 모으기',
+  total = 100,
+  edit = false,
+  fontFamily = 'Pretendard, sans-serif',
+}) {
   const parts = [
-    {role: "headline", text: title, centerY: 809, size: 60, bold: true, color: "#ededed"},
-    {role: "body", text: body, centerY: 1064, size: 40, bold: false, color: "#dedede"}
+    {role: 'headline', text: title, bold: true},
+    {role: 'body', text: body, bold: false},
   ];
-  return <AbsoluteFill data-cta style={{backgroundColor:'#111111',color:'#eee',fontFamily:'Pretendard,sans-serif'}}>
-    {!edit&&parts.map(part=><div key={part.role} data-role={part.role} style={{position:'absolute',top:part.centerY,transform:'translateY(-50%)',left:65,right:65,textAlign:'center',fontWeight:part.bold?700:400,fontSize:part.size,whiteSpace:'pre',lineHeight:part.bold?1.24:1.38,letterSpacing:'-.035em',color:part.color}}>{part.text}</div>)}
-  </AbsoluteFill>;
+  if (episode != null) {
+    parts.push({role: 'series', text: `${series} ${episode}/${total}`, bold: true});
+  }
+  return (
+    <AbsoluteFill data-cta style={{backgroundColor: layout.colors.background, color: layout.colors.ink, fontFamily}}>
+      {!edit && parts.map(({role, text, bold}) => {
+        const {centerY, size, lineHeight} = layout.cta[role];
+        return (
+          <div key={role} data-role={role} style={{
+            position: 'absolute', top: centerY, transform: 'translateY(-50%)',
+            left: layout.safe.left, right: layout.canvas.width - layout.safe.right,
+            textAlign: 'center', fontWeight: bold ? 700 : 400,
+            fontSize: size, lineHeight, whiteSpace: 'pre-line', wordBreak: 'keep-all',
+            overflowWrap: 'anywhere', letterSpacing: '-.035em',
+          }}>
+            {text}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
 }

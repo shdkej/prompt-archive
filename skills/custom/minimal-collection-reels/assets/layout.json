@@ -44,19 +44,38 @@
     "height": 58
   },
   "colors": {
-    "paper": "#ecebe7",
-    "muted": "#a7a8a5",
-    "rule": "#62635f",
-    "background": "#151616"
+    "background": "#fcfcfa",
+    "ink": "#1c1e1e",
+    "paper": "#fcfcfa",
+    "muted": "#626462",
+    "rule": "#b8bab5",
+    "onPhoto": "#ffffff"
   },
   "fullBleed": {
-    "captionTop": 1074,
-    "captionHeight": 90,
-    "captionSize": 37,
-    "captionLineHeight": 1.18
+    "captionTop": 1248,
+    "captionHeight": 112,
+    "captionSize": 48,
+    "captionLineHeight": 1.2
   },
   "rightRail": {
     "top": 1000,
     "left": 928
+  },
+  "cta": {
+    "headline": {
+      "centerY": 763,
+      "size": 80,
+      "lineHeight": 1.24
+    },
+    "body": {
+      "centerY": 1039,
+      "size": 41,
+      "lineHeight": 1.38
+    },
+    "series": {
+      "centerY": 1392,
+      "size": 32,
+      "lineHeight": 1.3
+    }
   }
 }
