@@ -688,7 +688,7 @@
     },
     {
       "path": "skills/external/design-taste-frontend",
-      "scope": "design",
+      "scope": "shared",
       "openclaw": [
         "agents/design/agent/codex-home/skills/design-taste-frontend",
         "workspace-design/skills/design-taste-frontend"
