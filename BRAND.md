@@ -2,7 +2,7 @@
 
 Sam Samuel이 미니멀모음의 콘텐츠를 고르고, 커뮤니티를 가꾸고, 혼자 일하는 사람을 위한 도구를 만들 때 쓰는 기준이다.
 
-**OpenPencil 통합 원본** · Tailscale에서 [MIMO.fig](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig)를 열면 **브랜드 아이덴티티**와 **디자인 시스템** 두 페이지를 편집할 수 있습니다. [브랜드 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png) · [디자인 시스템 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png)
+**OpenPencil 통합 원본** · Tailscale에서 [MIMO.fig](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig)를 열면 **브랜드 아이덴티티**, **디자인 시스템**, **한 장의 종이**, **조명 · 라이트**, **조명 · 다크** 다섯 페이지를 편집할 수 있습니다. [브랜드 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png) · [디자인 시스템 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png)
 
 [미션과 핵심 가치](#미션과-핵심-가치) · [브랜드 페르소나](#브랜드-페르소나) · [브랜드 약속](#브랜드-약속) · [포지셔닝과 독자](#포지셔닝과-독자) · [수집 원칙](#수집-원칙) · [톤앤매너](#톤앤매너) · [핵심 어휘](#핵심-어휘) · [접점별 적용](#접점별-적용)
 

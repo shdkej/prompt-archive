@@ -9,7 +9,7 @@
 
 **Spatial Type은 입체적인 장면 안에서 활자의 크기와 위치로 읽는 순서를 만들고, 다음 행동을 그 문장 가까이에 두는 제품 디자인 방식이다.** 사용자가 대상을 선택하면 세부 정보가 같은 장면의 앞쪽에 열리고, 닫으면 원래 자리로 돌아간다.
 
-통합 브랜드 파일의 두 번째 페이지가 기준 예시다. 종이 조형물 옆 여백에서 **‘한 장의 종이’**를 먼저 읽고 바로 아래 **‘작품 보기’**를 누른다. 작품 정보가 열리면 뒤의 조형물과 잎 그림자는 유리 너머로 흐려지고, 앞의 글과 닫기 버튼은 선명하게 남는다. [디자인 시트 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) · [OpenPencil 통합 원본](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig)
+통합 브랜드 파일의 두 번째 페이지가 기본 설계 기준이다. ‘한 장의 종이’와 두 조명 페이지에는 같은 예시를 라이트·다크로 비교하는 장면이 있다. 종이 조형물 옆 여백에서 **‘한 장의 종이’**를 먼저 읽고 바로 아래 **‘작품 보기’**를 누른다. 작품 정보가 열리면 뒤의 조형물과 잎 그림자는 유리 너머로 흐려지고, 앞의 글과 닫기 버튼은 선명하게 남는다. [테마별 예시](https://minimalcollector.com/guides/design.html) · [디자인 시트 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) · [OpenPencil 통합 원본](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig)
 
 ### 디자인 철칙
 

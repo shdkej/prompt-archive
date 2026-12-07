@@ -2,7 +2,7 @@
 
 이 문서는 Sam Samuel의 **색상·서체·대비 수치, 컴포넌트와 검증 규칙**을 관리한다. 대상·약속·가치·말투는 [BRAND.md](BRAND.md), 화면의 분위기·배치·상호작용 방향은 [DESIGN.md](DESIGN.md)를 따른다. 다른 공통 문서에는 구현 값을 복제하지 않고 해당 절을 연결한다.
 
-**OpenPencil 통합 원본** · Tailscale에서 [MIMO.fig](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig)를 열고 두 번째 페이지 **디자인 시스템**을 선택합니다. 첫 번째 페이지에는 미니멀모음의 브랜드 아이덴티티와 버벌 가이드가 있습니다. [디자인 시스템 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) · [브랜드 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png)
+**OpenPencil 통합 원본** · MIMO.fig의 페이지 순서는 ‘브랜드 아이덴티티’, ‘디자인 시스템’, ‘한 장의 종이’, ‘조명 · 라이트’, ‘조명 · 다크’다. 미니멀컬렉터의 디자인시스템 페이지에서 같은 예시를 두 테마로 조작할 수 있다. [웹에서 예시 보기](https://minimalcollector.com/guides/design.html) · [통합 MIMO.fig · Tailscale](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig) · [디자인 시트](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) · [브랜드 시트](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png)
 
 **목차**
 
@@ -254,6 +254,19 @@ dismiss  다시 공간으로 흡수
   var(--color-surface-hover) 100%
 );
 ```
+
+### 라이트·다크 조명 예시
+
+‘한 장의 종이’는 같은 조형물과 각도에서 낮의 잎 그림자와 밤의 간접광을 비교한다. 전시·음악·서재·집중 예시는 두 테마에서 같은 제목, 구도, 주요 행동을 사용한다. 페이지 테마를 바꾸면 바탕·글자·작품을 받치는 바닥·정보창이 함께 바뀐다. 장면의 ‘조명 켜짐’ 버튼은 선택한 테마 안에서 광원만 전환한다.
+
+| 예시 | 장면의 빛 | 주요 버튼에 남기는 빛 |
+| --- | --- | --- |
+| 전시 | 사발 안쪽으로 들어오는 상부광 | 윗변에 짧고 따뜻한 빛 |
+| 음악 | 음반 뒤에서 오는 푸른 윤곽광 | 오른쪽 가장자리의 푸른빛 |
+| 서재 | 책등을 비스듬히 가로지르는 빛 | 표면을 지나는 옅은 사선 한 줄 |
+| 집중 | 타이머 밑에서 올라오는 주황빛 | 아랫변 중앙의 작은 반사광 |
+
+네 예시의 주요 버튼은 차콜 무광 면, 흰 라벨, 6px 곡률, 48px 높이를 공통으로 쓴다. 광원 방향을 하이라이트 하나로 표시한다. 포커스는 2px 외곽선으로 드러내고, 조명을 꺼도 위치와 라벨을 유지한다. [라이트에서 비교](https://minimalcollector.com/guides/design.html?case=spot&theme=light) · [다크에서 비교](https://minimalcollector.com/guides/design.html?case=spot&theme=dark)
 
 ## 상태 변형
 
