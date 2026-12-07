@@ -94,7 +94,7 @@ Sam Samuel이 미니멀모음의 콘텐츠를 고르고, 커뮤니티를 가꾸�
 
 ### 시각 표현
 
-미니멀모음의 심볼은 양 끝이 둥근 가로 막대 세 개다. 위 중앙에 빨강 하나를 놓고, 아래 같은 높이에 노랑과 파랑을 왼쪽부터 나란히 놓는다. 로고에는 이 세 색을 쓰고 제품 UI의 작은 액센트에는 Sky와 Butter를 쓴다. 2026년 12월 5일 보존한 PNG를 기준으로 하며, 키트에는 이를 바탕으로 복원한 편집용 SVG가 들어 있다. [로고 원본 PNG](https://sam-pc.taile5637.ts.net/brand/mimo/mimo-logo-source.png) · [브랜드 키트](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO-brand-kit.zip)
+미니멀모음의 심볼은 양 끝이 둥근 가로 막대 세 개다. 위 중앙에 빨강 하나를 놓고, 아래 같은 높이에 노랑과 파랑을 왼쪽부터 나란히 놓는다. 로고에는 이 세 색을 쓰고 제품 UI의 작은 액센트에는 Sky와 Butter를 쓴다. 2026년 12월 5일 보존한 PNG가 형태의 기준이다. 입체형은 세 막대의 폭을 맞추고 왼쪽 위에서 닿는 부드러운 빛, 얕은 측면, 짧은 접촉 그림자를 쓴다. 현재 브랜드 시트에서 심볼 너비는 표지 151px, 40px 글자 옆 65px다. 키트에는 평면형과 입체형을 함께 둔다. [입체형 SVG](https://sam-pc.taile5637.ts.net/brand/mimo/mimo-symbol.svg) · [로고 원본 PNG](https://sam-pc.taile5637.ts.net/brand/mimo/mimo-logo-source.png) · [브랜드 키트](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO-brand-kit.zip)
 
 흰색과 검은색을 기본으로 두고 스튜디오 조명처럼 옅은 무채색 음영으로 깊이를 만든다. Sky와 Butter는 작은 액센트로 쓴다.
 
