@@ -41,7 +41,7 @@ Hallmark는 새 디자인 정체성을 만들거나 화면을 자동 생성하�
 
 - 허용 범위는 `audit`(코드 무수정 진단)과 `study`(참고 화면에서 구조·타이포 위계·색 역할을 추출)다. 결과는 개선 후보와 근거일 뿐, 디자인 정본이 아니다.
 - 사용 전에는 반드시 `BRAND.md` → `DESIGN.md` → 이 문서를 읽는다. 충돌하면 이 세 정본이 우선이며, Spatial Type, semantic token, Pretendard, 라이트 기본, 접근성, 사용자 주도권을 보존한다.
-- `study`는 픽셀 복제·유료 템플릿 재현을 하지 않는다. 추출한 원리는 Sam Samuel의 텍스트 기본 상태, warm white + subtle lemon, 역할 기반 객체로 재해석하고 채택·기각 근거를 남긴다.
+- `study`는 픽셀 복제·유료 템플릿 재현을 하지 않는다. 추출한 원리는 Sam Samuel의 텍스트 기본 상태, 흑백 스튜디오 톤, 역할 기반 객체로 재해석하고 채택·기각 근거를 남긴다.
 - `audit`은 우선순위 개선 목록만 낸다. 실제 반영 전에는 5초 테스트, semantic token, 접근성, 모바일 320/375/414/768px, 데스크톱 렌더를 다시 검증한다.
 - 기본 build/redesign, catalog/custom theme, 테마·매크로구조·내비게이션·푸터 순환, Hallmark 토큰·로그·스탬프의 영구 반영, 브랜드 팔레트·폰트·정보 구조·카피의 일괄 교체는 금지한다. 구조 폐기가 필요한 redesign은 사용자의 별도 승인을 받는다.
 - Hallmark가 만드는 소문자 `design.md`는 이 문서나 `DESIGN.md`를 대체하지 않으며, 자동 정본으로 읽지 않는다.
@@ -58,7 +58,7 @@ Hallmark는 새 디자인 정체성을 만들거나 화면을 자동 생성하�
 
 | 레이어 | 역할 |
 | --- | --- |
-| 0 · Canvas | 웜화이트 바탕에 옅은 레몬색과 주변광으로 공간의 깊이를 만든다. |
+| 0 · Canvas | 흰 바탕에 중성광을 비추고 입체 피사체나 원근이 있는 사진으로 공간의 깊이를 만든다. |
 | 1 · Typography Rail | 상단 제목, 현재 상태, 날짜, 문장형 내비게이션, 다음 행동을 표시한다. |
 | 2 · Focus Field | 현재 작업이나 콘텐츠가 잠시 머무는 중심 영역이다. |
 | 3 · Context Objects | 사진, 영상, 차트, 메모, 링크, 진행 상태, 장소 정보를 담는다. |
@@ -153,7 +153,7 @@ dismiss  다시 공간으로 흡수
 | --- | --- | --- |
 | 철학 | Calm Technology 기반 Spatial Type | 없음 |
 | 텍스처 | 투명 객체는 역할 기반, Warm Tool은 보조 촉감 | 그림자, 표면 처리, 세부 수치 |
-| 컬러 | semantic 토큰, warm white + subtle lemon 기본 | 앱별 primary 색 |
+| 컬러 | semantic 토큰, 흑백 스튜디오 톤 기본 | 사진의 조명, 제품 고유 상태색 |
 | 타이포 | Pretendard, 역할 기반 spatial type scale | 구체 사이즈 |
 | 간격 | 토큰 기반 그리드 | 값과 단계 수 |
 | 곡률 | 용도별 radius 토큰 | 구체 px |
@@ -231,11 +231,11 @@ Sam Samuel의 촉감 보조 언어는 **따뜻한 도구**다. 다만 제품 UI�
 
 고정 원칙:
 
-- 그림자는 따뜻한 회색을 사용하고 순수 검정을 쓰지 않는다.
+- 그림자는 낮은 불투명도의 중성 흑색을 사용한다. 표면 바로 아래가 가장 짙고 거리가 멀어질수록 옅어진다.
 - 버튼은 누를 수 있는 물리적 피드백을 가진다.
 - 입력 필드는 오목한 리세스 느낌을 가질 수 있다.
 - 표면은 깨끗하되 그림자로 깊이를 만든다.
-- 다크모드도 순수 검정이 아닌 따뜻한 차콜이다.
+- 다크모드는 무채색 차콜 바탕과 흰 활자를 쓴다.
 - 넓은 배경에는 미세한 명도 변화를 준다.
 
 기본 배경 그래디언트:
@@ -268,18 +268,17 @@ semantic 토큰만 사용한다.
 
 ```css
 :root {
-  --canvas: #fffdf2;
+  --canvas: #ffffff;
   --surface: rgba(255, 255, 255, 0.62);
   --surface-strong: rgba(255, 255, 255, 0.82);
-  --lemon-100: #FCF9B7;
-  --lemon-200: #fff1a8;
-  --lemon-300: #f9df55;
-  --lemon-accent: #d7aa16;
-  --ink: #29281f;
-  --ink-secondary: #5b553d;
-  --ink-muted: #766f56;
-  --line-soft: rgba(72, 117, 128, 0.14);
-  --focus: #d7aa16;
+  --studio-shade: #f2f2f2;
+  --studio-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  --lemon-point: #FCF9B7;
+  --ink: #000000;
+  --ink-secondary: #4a4a4a;
+  --ink-muted: #707070;
+  --line-soft: rgba(0, 0, 0, 0.12);
+  --focus: var(--ink);
 
   --color-bg: var(--canvas);
   --color-surface: var(--surface);
@@ -292,36 +291,36 @@ semantic 토큰만 사용한다.
   --color-success: #2d5a27;
   --color-warning: #d4a026;
   --color-border: var(--line-soft);
-  --color-border-focus: rgba(215, 170, 22, 0.42);
-  --color-overlay: rgba(30, 27, 22, 0.4);
+  --color-border-focus: var(--focus);
+  --color-overlay: rgba(0, 0, 0, 0.18);
 }
 
 [data-theme="dark"] {
-  --color-bg: #201e1b;
-  --color-surface: #2a2724;
-  --color-surface-hover: #343029;
-  --color-text-primary: #e9e6e0;
-  --color-text-secondary: #a39e95;
-  --color-text-muted: #6e6a63;
-  --color-primary: #e9e6e0;
+  --focus: #ffffff;
+  --color-bg: #181818;
+  --color-surface: #242424;
+  --color-surface-hover: #303030;
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #b8b8b8;
+  --color-text-muted: #999999;
+  --color-primary: #f5f5f5;
   --color-danger: #e05545;
   --color-success: #4a9e42;
   --color-warning: #e8b84a;
-  --color-border: rgba(255, 250, 240, 0.08);
-  --color-border-focus: rgba(255, 250, 240, 0.2);
-  --color-overlay: rgba(15, 13, 10, 0.6);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-focus: var(--focus);
+  --color-overlay: rgba(0, 0, 0, 0.6);
 }
 ```
 
 규칙:
 
-- 기본은 `--canvas`의 웜화이트에 `--lemon-*`의 옅은 레몬색 깊이를 더한다.
-- 레몬색 강조는 포커스 이동, 텍스트 선택 영역, 객체 등장 영역, 공간 깊이, 상태 변화에 제한적으로 쓴다. 필수 텍스트는 잉크 토큰으로 읽기 쉬운 대비를 유지한다.
+- 기본은 흰 바탕과 검은 활자다. 옅은 회색 음영으로 스튜디오 조명의 깊이를 표현한다.
+- 밝은 레몬은 선택 표시처럼 작은 포인트에만 쓴다. 기본 배경, 그림자, 주요 버튼 면과 키보드 포커스 링은 무채색으로 유지한다. 포인트 옆에 글자나 기호로 상태를 밝힌다.
 - `--ink`와 `--ink-secondary`를 포함한 텍스트 조합은 [접근성](#접근성)의 명암비 기준으로 검증한다.
 - `--ink-muted`는 필수 정보를 담는 일반 텍스트에 쓰지 않는다. 시간·출처·비활성 보조 정보처럼 중요도가 낮은 메타에만 쓴다.
-- 순수 `#FFFFFF`, 순수 `#000000`은 넓은 면적에 쓰지 않는다.
-- 주요 액션 색은 앱별 하나만 고른다.
-- 키 컬러는 중-저채도이고 화면의 10% 이내로 쓴다.
+- 주요 버튼은 검은 면과 흰 글자로, 보조 버튼은 흰 면과 검은 글자로 표현한다.
+- 오류·성공·경고는 기능적 상태색과 문구를 함께 쓴다.
 
 ## 타이포그래피
 
@@ -435,6 +434,8 @@ Button, Input, Select, Modal, Toast, Badge, InputGroup, Card는 여전히 필요
 
 행동 규칙:
 
+- 버튼 견본에는 기본·보조·키보드 포커스·비활성을 나란히 둔다. 포커스는 배경과 대비되는 외곽선과 간격으로 식별한다.
+- 모달 견본은 뒤쪽 장면이 남아 있는 열린 상태로 보여준다. 흰 대화상자, 옅은 그림자, 제목과 내용, 하단 중앙 닫기 조작을 한 장면에서 확인한다. 닫으면 모달을 연 버튼으로 포커스를 돌린다.
 - Button은 `<button>`을 사용한다. loading 시 너비를 고정한다.
 - Input은 `<label>`과 연결한다. placeholder는 label을 대체하지 않는다.
 - Select는 키보드 탐색을 지원한다.
@@ -539,6 +540,8 @@ WCAG AAA를 목표로 하며 아래 기준은 고정이다.
 - 포커스 인디케이터는 명확해야 한다.
 - 스크린리더 호환은 필수다. 이름, 역할, 상태가 보조기술에 전달되어야 한다.
 - `prefers-reduced-motion` 대응 필수.
+- 버튼 견본에는 기본·보조·키보드 포커스·비활성을 나란히 둔다. 포커스는 배경과 대비되는 외곽선과 간격으로 식별한다.
+- 모달 견본은 뒤쪽 장면이 남아 있는 열린 상태로 보여준다. 흰 대화상자, 옅은 그림자, 제목과 내용, 하단 중앙 닫기 조작을 한 장면에서 확인한다. 닫으면 모달을 연 버튼으로 포커스를 돌린다.
 - Button은 `<button>`, Input은 `<label>` 연결, Modal은 `role="dialog"`와 focus trap, Toast는 `role="status"` 또는 `role="alert"`를 사용한다.
 
 ## 대시보드 레이아웃
@@ -573,7 +576,7 @@ Mobile 402px 기준:
 - 홈페이지라면 배경과 콘텐츠가 하나의 장면으로 융화되는가?
 - Spatial Type 화면이라면 텍스트가 기본 상태이고 콘텐츠 객체는 필요할 때만 등장하는가?
 - 투명 객체가 형태가 아니라 역할로 정의되어 있는가?
-- 레몬색 강조가 포커스·깊이·상태 변화에 제한적으로 쓰이고, 텍스트 대비를 유지하는가?
+- 깊이를 입체 배경과 중성 음영으로 표현하고, 밝은 레몬을 작은 포인트에만 썼는가?
 - Hallmark를 썼다면 `audit` 또는 `study`의 보조 범위만 지켰고, 결과가 텍스트 기본 상태·호출 객체·하나의 주인공을 강화하는가?
 - Hallmark 제안이 기존 semantic token·Pretendard·라이트 팔레트와 실제 데이터만 보존하는가?
 - Hallmark 제안은 모바일 320/375/414/768px, 키보드·focus·reduced motion까지 실제 화면에서 검증했는가?
