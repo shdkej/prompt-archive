@@ -2,6 +2,13 @@
 
 이 문서는 Sam Samuel의 **색상·서체·대비 수치, 컴포넌트와 검증 규칙**을 관리한다. 대상·약속·가치·말투는 [BRAND.md](BRAND.md), 화면의 분위기·배치·상호작용 방향은 [DESIGN.md](DESIGN.md)를 따른다. 다른 공통 문서에는 구현 값을 복제하지 않고 해당 절을 연결한다.
 
+**OpenPencil 파일** · Tailscale 연결 후 열 수 있습니다.
+
+| 시트 | 편집 원본 | 미리보기 |
+| --- | --- | --- |
+| Sam Samuel 디자인 시스템 | [Spatial-Type.fig](https://sam-pc.taile5637.ts.net/brand/mimo/Spatial-Type.fig) | [시트 보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) |
+| 미니멀모음 브랜드 아이덴티티 | [MIMO.fig](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig) | [시트 보기](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png) |
+
 **목차**
 
 - [사용 원칙](#사용-원칙)
