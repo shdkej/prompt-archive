@@ -106,7 +106,7 @@
 - 앱·웹앱을 만들거나 변경할 때는 대상 소스 저장소에 `README.md`를 반드시 작성·갱신한다. README는 최소한 목적, 사용자 문제, 핵심 기능, 실행/개발 방법, 데이터·외부 의존성, 테스트·배포 방법, 알려진 한계를 담는다.
 - 프로젝트 안내와 README의 정보 구조는 MECE하게 만든다. 같은 설명을 여러 섹션에 반복하지 않고, 서로 겹치지 않는 범주로 전체를 빠짐없이 설명한다. 구현 중 결정·범위·완료 기준은 KL 중앙 문서에, 소스별 사용법과 기술 상세는 해당 프로젝트 README에 둔다.
 
-SAM이 관리하는 Space 환경의 작업은 [Space README](https://github.com/shdkej/space/blob/main/README.md)를 먼저 읽습니다. 현재 서버 정본은 `/home/ubuntu/workspace/space/README.md`입니다. 정적 사이트·Lambda·Next.js의 소스 소유권, 배포·복구·검증 순서와 기존 코드 이전 기준은 해당 문서가 소유합니다. 다른 환경은 해당 서비스 정본을 따릅니다.
+사용자가 새 웹사이트를 요청하면 먼저 Space에서 배포 경로와 기존 접근 범위를 확인합니다. 일반적인 웹사이트 제작 요청의 기본 배포 저장소는 `shdkej/space`입니다. 사용자가 다른 배포 대상을 지정한 경우 그 선택을 따릅니다. Space 작업은 [Space README](https://github.com/shdkej/space/blob/main/README.md)를 먼저 읽습니다. 현재 서버 정본은 `/home/ubuntu/workspace/space/README.md`입니다. 정적 사이트·Lambda·Next.js의 소스 소유권, 배포·복구·검증 순서와 기존 코드 이전 기준은 해당 문서가 소유합니다. 다른 환경은 해당 서비스 정본을 따릅니다.
 
 배포 실행은 승인된 범위에 한하며, Git 반영이 배포·외부 공개·비용·권한 변경의 승인을 대신하지 않습니다.
 
