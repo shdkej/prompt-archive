@@ -261,7 +261,7 @@ dismiss  다시 공간으로 흡수
 
 전시·음악·서재·집중 예시의 라이트 배경은 흰색 `#FFFFFF`다. 바닥은 무채색 접지 그림자만 받고, 조명 고유의 색은 작품과 버튼에 남긴다. ‘조명 켜짐’은 선택한 페이지 테마 안에서 광원만 켜고 끈다.
 
-Spatial Type 시트와 실제 화면의 주요 버튼은 검정(`#000000`) 바탕에 흰 라벨을 쓴다. 전시는 윗면의 빛, 음악은 둥근 오른쪽 윤곽, 서재는 사선 창빛, 집중은 아래쪽 반사광으로 구분한다. [디자인 시스템에서 보기](https://minimalcollector.com/guides/design.html?theme=dark#spatial)
+Spatial Type 시트의 버튼 표에는 같은 ‘작품 보기’를 기본·보조·포커스·비활성으로 표시한다. 기본은 검정(`#000000`) 바탕에 흰 라벨을 쓴다. 전시·음악·서재·집중의 조명 표현은 각 예시 화면의 주요 버튼에 적용한다. [디자인 시스템에서 보기](https://minimalcollector.com/guides/design.html?theme=dark#spatial)
 
 ## 상태 변형
 
