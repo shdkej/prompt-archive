@@ -56,13 +56,13 @@ Hallmark는 새 디자인 정체성을 만들거나 화면을 자동 생성하�
 
 ## Spatial Type
 
-첫 장면에 보이는 공간 사진·조형물·자연광은 Canvas에 둔다. 선택 가능한 아이콘과 작품은 그 앞에 놓고, 선택한 뒤 읽을 메모나 상세 데이터는 별도 객체로 연다.
+AI 디자인 브리프에는 **Spatial Type — Full-bleed 3D artwork with editorial typography and frosted-glass controls**라고 쓴다. 대표 장면의 3D 아트워크는 Canvas에 둔다. 선택 가능한 아이콘과 작품은 그 앞에 놓고, 선택한 뒤 읽을 메모나 상세 데이터는 같은 장면 위에 연다.
 
 ### 레이어 모델
 
 | 레이어 | 역할 |
 | --- | --- |
-| 0 · Canvas | 흰 바탕에 중성광을 비추고 입체 피사체나 원근이 있는 사진으로 공간의 깊이를 만든다. |
+| 0 · Canvas | 대표 장면에서는 3D 아트워크를 화면 가장자리까지 채운다. 흰 바탕에 중성광을 비추고 그림자로 피사체의 부피와 거리를 드러낸다. 사진을 감상하는 화면에서는 사진 속 원근을 살린다. |
 | 1 · Typography Rail | 상단 제목, 현재 상태, 날짜, 문장형 내비게이션, 다음 행동을 표시한다. |
 | 2 · Focus Field | 현재 작업이나 콘텐츠가 잠시 머무는 중심 영역이다. |
 | 3 · Context Objects | 사진, 영상, 차트, 메모, 링크, 진행 상태, 장소 정보를 담는다. |
@@ -134,6 +134,8 @@ object:
 - `Confirm`: 중요한 결정을 확정한다.
 
 ### 투명 객체 규칙
+
+**Glassmorphism**은 배경 위에 뜨는 조작부나 상세 패널에 적용한다. 뒤쪽 피사체의 윤곽은 유리 너머로 흐리게 비치고, 앞쪽 글자와 아이콘은 선명하게 읽혀야 한다.
 
 반투명 카드, 둥근 사각형, blur, 그림자를 모든 요소에 일괄 적용하지 않는다.
 
@@ -349,7 +351,7 @@ Pretendard 단일 폰트를 쓴다.
 font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 ```
 
-Spatial Type의 타이포그래피는 일반적인 Heading / Body / Caption보다 역할을 먼저 정의한다.
+**Editorial typography**는 활자의 역할에 따라 크기와 위치를 정한다. 피사체 옆 여백에 핵심 문장을 가장 큰 평면 활자로 놓고, 설명과 출처는 더 작은 활자로 배치한다.
 
 | 토큰 | 역할 | 권장 크기 | 굵기 |
 | --- | --- | --- | --- |
