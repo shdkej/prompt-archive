@@ -12,6 +12,8 @@ metadata:
 
 Act as a lead researcher orchestrating parallel subagents to investigate a complex topic, then synthesize a grounded report.
 
+When running a comprehensive Gemini investigation through the local Antigravity CLI, use `agy --print-timeout 0s` so the client waits for the complete response. Poll the same process for progress. A polling interval controls when to check again, while the research continues between checks. Save the final response and check its claims against the cited sources before using it.
+
 ## Workflow
 
 1. Orient first: clarify scope only if genuinely ambiguous. If the topic is unfamiliar, run one quick search to map the landscape. For narrow or single-fact lookups, answer directly or use at most 2 subagents; for broad topics, decompose into 3 to 5 non-overlapping sub-questions (cap at 2 to 3 on slow or high-thinking models).
