@@ -167,6 +167,11 @@ frontend-design 통합 후에도 설치 테스트 12개와 전체 연결 검사�
 
 ## 외부 패키지 갱신
 
+### 드라마·시나리오 집필 스킬
+
+- [drama-skills](external/drama-skills/README_EN.md)는 숏드라마 대본·스토리보드·영상 제작용이다. Codex에는 `skills/`의 사용자용 12개를 연결한다. 대본 작성은 `$short-drama-write`로 호출한다.
+- [screenwriting-skills](external/screenwriting-skills/README_KO.md)는 영화·TV 시나리오의 구조·인물·장면·대사를 다룬다. Codex에는 `plugins/screenwriting/skills/`의 27개를 연결한다. 이 PC의 Codex에서는 이름에 `screenwriting:`이 붙는다. 이야기 구조는 `$screenwriting:sw-story-structure`로 호출한다. 인용·번역 자료의 권리는 원본 [NOTICE](external/screenwriting-skills/NOTICE)에 명시되어 있다.
+
 ### 디자인 지원 스킬
 
 2026-11-18 아래 저장소의 고정 커밋에서 스킬을 가져왔다. Hallmark·OpenPencil은 각 프로젝트의 공식 스킬이며, Blender 묶음은 커뮤니티 프로젝트다. 원본 `SKILL.md`·지원 파일·MIT 라이선스를 보존했고, 정확한 커밋은 `catalog.json`의 `upstream`에 기록한다.

@@ -1721,6 +1721,187 @@
         "license": "MIT",
         "note": "Community skill repository, complete source snapshot retained. Six asset-production skills registered for Codex. Targets Blender 5.2+/5.3; inspect APIs before using with older installed Blender. No MCP daemon installed."
       }
+    },
+    {
+      "path": "skills/external/drama-skills",
+      "scope": "shared",
+      "openclaw": [],
+      "codex": [
+        {
+          "name": "short-drama",
+          "path": "skills/external/drama-skills/skills/short-drama"
+        },
+        {
+          "name": "short-drama-assets",
+          "path": "skills/external/drama-skills/skills/short-drama-assets"
+        },
+        {
+          "name": "short-drama-breakdown",
+          "path": "skills/external/drama-skills/skills/short-drama-breakdown"
+        },
+        {
+          "name": "short-drama-develop",
+          "path": "skills/external/drama-skills/skills/short-drama-develop"
+        },
+        {
+          "name": "short-drama-edit",
+          "path": "skills/external/drama-skills/skills/short-drama-edit"
+        },
+        {
+          "name": "short-drama-image-prompts",
+          "path": "skills/external/drama-skills/skills/short-drama-image-prompts"
+        },
+        {
+          "name": "short-drama-novel-analyze",
+          "path": "skills/external/drama-skills/skills/short-drama-novel-analyze"
+        },
+        {
+          "name": "short-drama-produce",
+          "path": "skills/external/drama-skills/skills/short-drama-produce"
+        },
+        {
+          "name": "short-drama-review",
+          "path": "skills/external/drama-skills/skills/short-drama-review"
+        },
+        {
+          "name": "short-drama-storyboard",
+          "path": "skills/external/drama-skills/skills/short-drama-storyboard"
+        },
+        {
+          "name": "short-drama-video-prompts",
+          "path": "skills/external/drama-skills/skills/short-drama-video-prompts"
+        },
+        {
+          "name": "short-drama-write",
+          "path": "skills/external/drama-skills/skills/short-drama-write"
+        }
+      ],
+      "upstream": {
+        "url": "https://github.com/zenstory-ai/drama-skills",
+        "revision": "028d8698c5ce18d66dba4d6e975fa82fb294869e",
+        "license": "MIT"
+      }
+    },
+    {
+      "path": "skills/external/screenwriting-skills",
+      "scope": "shared",
+      "openclaw": [],
+      "codex": [
+        {
+          "name": "chekhov-dramaturgy",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/chekhov-dramaturgy"
+        },
+        {
+          "name": "ozu-screenplay-style",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/ozu-screenplay-style"
+        },
+        {
+          "name": "succession-series-writing",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/succession-series-writing"
+        },
+        {
+          "name": "sw-american-case-studies",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-american-case-studies"
+        },
+        {
+          "name": "sw-character-bio",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-character-bio"
+        },
+        {
+          "name": "sw-character-conflict",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-character-conflict"
+        },
+        {
+          "name": "sw-chinese-opera-banqiang",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-chinese-opera-banqiang"
+        },
+        {
+          "name": "sw-chinese-opera-banqiang-cases",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-chinese-opera-banqiang-cases"
+        },
+        {
+          "name": "sw-chinese-opera-qupai",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-chinese-opera-qupai"
+        },
+        {
+          "name": "sw-chinese-opera-qupai-cases",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-chinese-opera-qupai-cases"
+        },
+        {
+          "name": "sw-chinese-series-practice",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-chinese-series-practice"
+        },
+        {
+          "name": "sw-dialogue",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-dialogue"
+        },
+        {
+          "name": "sw-format-adaptation",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-format-adaptation"
+        },
+        {
+          "name": "sw-genre-anatomy",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-genre-anatomy"
+        },
+        {
+          "name": "sw-industry-business",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-industry-business"
+        },
+        {
+          "name": "sw-japanese-screenwriting",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-japanese-screenwriting"
+        },
+        {
+          "name": "sw-korean-french-screenwriting",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-korean-french-screenwriting"
+        },
+        {
+          "name": "sw-premise-theme",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-premise-theme"
+        },
+        {
+          "name": "sw-scene-craft",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-scene-craft"
+        },
+        {
+          "name": "sw-series-case-studies",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-series-case-studies"
+        },
+        {
+          "name": "sw-series-engine-bible",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-series-engine-bible"
+        },
+        {
+          "name": "sw-series-structure",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-series-structure"
+        },
+        {
+          "name": "sw-sitcom-comedy",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-sitcom-comedy"
+        },
+        {
+          "name": "sw-story-structure",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-story-structure"
+        },
+        {
+          "name": "sw-truby-anatomy",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-truby-anatomy"
+        },
+        {
+          "name": "sw-workflow",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-workflow"
+        },
+        {
+          "name": "sw-writers-room",
+          "path": "skills/external/screenwriting-skills/plugins/screenwriting/skills/sw-writers-room"
+        }
+      ],
+      "upstream": {
+        "url": "https://github.com/jtydhr88/screenwriting-skills",
+        "revision": "81110874ee98d4415f86efb8310e06b0e778e2d9",
+        "license": "MIT",
+        "note": "See NOTICE for third-party quotations and translations."
+      }
     }
   ],
   "claude_files": [
