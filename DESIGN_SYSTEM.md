@@ -633,8 +633,13 @@ Mobile 402px 기준:
 | 참고 | 사용할 때 | 적용 경계 |
 | --- | --- | --- |
 | [Animista](https://animista.net/) | CSS 등장·퇴장·눌림 모션의 시간과 가속도 비교 | 생성 CSS는 FreeBSD 라이선스. 필요한 키프레임만 가져오고 reduced motion을 보완한다. |
-| [Uiverse](https://uiverse.io/) | 버튼·입력·토글의 상태와 표면 표현 탐색 | UI 요소는 MIT 라이선스. 사이트 전체의 색·레이아웃을 복제하지 않고 선택한 요소의 출처와 고지를 보존한다. |
-| [React Bits](https://reactbits.dev/) | React 텍스트·배경·상호작용의 구현 예제 | 컴포넌트별 런타임·의존성을 확인한다. 정적 Vanilla JS 사이트를 예제 도입만으로 React로 옮기지 않는다. |
+| [Uiverse](https://uiverse.io/elements) | 버튼·입력·로더·토글 같은 작은 UI 요소의 상태와 표면 표현을 빠르게 탐색 | UI 요소는 MIT 라이선스. 사이트 전체의 색·레이아웃을 복제하지 않고 선택한 요소의 출처와 고지를 보존한다. |
+| [React Bits](https://reactbits.dev/get-started/index) | 텍스트 효과부터 애니메이션까지 한 끗 다른 React 상호작용 예제 | 컴포넌트별 런타임·의존성을 확인한다. 정적 Vanilla JS 사이트를 예제 도입만으로 React로 옮기지 않는다. |
+| [Watermelon UI](https://ui.watermelon.sh/home) | 완성도 높은 React UI 컴포넌트의 구성과 마감 비교 | 컴포넌트별 의존성과 이용 조건을 확인한다. 예제의 문구·숫자·브랜드 표현은 가져오지 않는다. |
+| [Skiper UI](https://skiper-ui.com/components?source=tree) | 모션과 인터랙션까지 구현된 React UI 탐색 | 무료·유료 컴포넌트의 이용 조건을 구분하고, 모션은 reduced motion과 키보드 조작을 보완한다. |
+| [shadcn/ui Charts](https://ui.shadcn.com/charts/line#charts) | Line·Bar·Area 등 데이터 시각화 컴포넌트의 기본 구성 | Recharts 기반이다. 색·축·범례는 프로젝트 semantic token과 데이터 시각화 기준에 맞춰 다시 정한다. |
+| [Tremor Blocks](https://blocks.tremor.so/) | 대시보드·KPI·차트·테이블 같은 실무 UI 블록 | 블록별 이용 조건과 Tailwind 버전을 확인한다. 예시 지표·숫자는 실제 데이터로 대체한다. |
+| [21st.dev](https://21st.dev/community/components) | 커뮤니티가 만든 다양한 React UI를 탐색하고 코드까지 가져올 때 | 작성자·컴포넌트마다 라이선스와 품질이 다르다. 가져온 코드의 출처를 남기고 접근성·의존성을 직접 검토한다. |
 | [Aceternity UI](https://ui.aceternity.com/) | React·Tailwind·Motion 기반 컴포넌트와 작은 상호작용 | 무료 컴포넌트와 유료 블록·템플릿의 이용 조건을 구분한다. 예제의 마케팅 문구·숫자는 가져오지 않는다. |
 | [Codrops](https://tympanus.net/codrops/hub/tutorials/) | 실제 데모·튜토리얼로 장면 전환, WebGL, Three.js 연출 연구 | 데모별 소스·라이선스·성능을 확인한다. 실험 효과를 제품 완료 품질로 간주하지 않는다. |
 | [Cloth Carousel](https://tympanus.net/Demos/ClothCarousel/) · [제작기](https://tympanus.net/codrops/2026/11/17/cloth-posters-webgpu/) · [소스](https://github.com/twotwentytwo-studio/domgl-cloth) | 스크롤·클릭 위치에 반응하는 천의 변형과 손맛 연구 | Nuxt 4·Tailwind 4·GSAP에 DomGL WebGPU·`@alpacka/scroll`을 결합한 물리·셰이더 사례다. 물리는 TypeScript의 `app/cloth/sim.ts`에서 25×33 입자와 XPBD 제약으로 계산하고, `layer.ts`의 WebGPU 셰이더가 곡면·직물 질감·그림자를 그린다. 클릭 지점부터 지연을 달리해 들어 올리고, 정지 시 시뮬레이션·렌더를 멈추며 KTX2를 쓴다. 원 데모는 WebGPU 필수이며 대체 화면이 없으므로 제품에서는 HTML 탐색·키보드·지원 브라우저 경로를 별도로 설계한다. [소스의 라이선스](https://github.com/twotwentytwo-studio/domgl-cloth#license)는 `vendor/domgl`을 독점 소프트웨어로 명시하고 사용·복사·수정·배포 권한을 부여하지 않으므로, 공개 저장소를 자유 재사용 가능한 라이브러리로 취급하지 않는다. |
