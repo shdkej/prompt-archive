@@ -81,6 +81,7 @@
 | Knowledge Lab 구조·원자료 경계를 확인하거나 지식을 편집·승격할 때 | [KL README](../knowledge-lab/README.md)와 [agent-rules.md](../knowledge-lab/schema/agent-rules.md)의 해당 절. 원자료는 ingest 상태도 확인 |
 | 소재·글·댓글·회고·말투·발행 전 검수 | [WRITING.md](WRITING.md)의 해당 작업 기준 |
 | 첫 이미지·회고 카드·설명 영상 제작 | [VISUAL_MEDIA.md](VISUAL_MEDIA.md)의 해당 제작 기준 |
+| 인스타그램 릴스 기획·제작·검수 | 제작 전에 [릴스 가이드 10가지](VISUAL_MEDIA.md#인스타그램-릴스)를 읽고, 완성 영상과 게시 캡션을 확정하기 전에 대조한다. |
 | 브랜드·웹·앱·대시보드·제품 시각 디자인 | [BRAND.md](BRAND.md), [DESIGN.md](DESIGN.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)의 해당 기준. 구현 전에 사용자 설명을 [장면 구성](DESIGN.md#디자인-철칙)과 컴포넌트별 기준에 연결하고, 완료 전에 [실제 화면에서 대조](DESIGN_SYSTEM.md#검증-체크리스트)한다. |
 | Infinity 접수·상태·실행·완료 처리 | [Infinity 운영 규칙의 작업별 연결](../infinity/INFINITY_OPERATING_RULES.md#linked-runbooks)에서 접수·실행·산출물의 해당 정본으로 이동 |
 | 프로젝트 구현·구조·테스트·배포 | 해당 저장소의 `AGENTS.md`·README. 구현 설계는 [TECH_SPEC.md](TECH_SPEC.md), 등록 프로젝트의 담당·이력 연결은 `/home/ubuntu/workspace/projects/PROJECTS.md`에서 해당 프로젝트 문서로 이동 |
