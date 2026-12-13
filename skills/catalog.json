@@ -206,6 +206,14 @@
       }
     },
     {
+      "path": "skills/custom/marketing-skills",
+      "scope": "shared",
+      "openclaw": [
+        "skills/marketing-skills"
+      ],
+      "codex": []
+    },
+    {
       "path": "skills/external/marketingskills",
       "scope": "shared",
       "openclaw": [

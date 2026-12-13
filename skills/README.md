@@ -12,7 +12,7 @@
 
 OpenClaw 제품 오너의 표시 이름은 피오이며 안정 agent ID와 역할 프로필은 `genie`로 유지한다. 대화에서 “지니”라고 하면 Windows 지니를 뜻한다. agent ID를 가리킬 때는 `genie`라고 명시해 Windows 실행 환경과 서버 제품 오너 피오를 구분한다.
 
-마케팅 에이전트의 53개 연결은 `external/marketingskills/skills`를 함께 참조한다. 외부 패키지는 라이선스·지원 파일을 포함한 내부 구조를 보존한다. `external/frontend-design/`은 공용·main이 함께 사용하는 단일 원본이다. 공용 버전의 타이포·색·배치 기준과 main 버전의 계획·검토·UI 문구·접근성 지침을 통합했다. 사용자 요구와 기존 브랜드를 우선하며, 라이선스는 원문 그대로 유지한다. 카탈로그의 shared·main 항목은 같은 원본에 대한 설치 연결이며 별도 스킬이 아니다. `external/deep-research/`도 한 원본에 main·genie 연결을 유지한다.
+마케팅 에이전트의 53개 연결은 `external/marketingskills/skills`를 함께 참조한다. OpenClaw에서는 시스템 프롬프트를 줄이려고 이 53개와 `blender-skills` 28개를 `~/.openclaw/openclaw.json`의 `skills.entries.<이름>.enabled: false`로 끄고, 마케팅은 안내 스킬 [marketing-skills](custom/marketing-skills/SKILL.md)로 필요할 때만 하위 스킬을 읽는다(2026-12-13 사용자 요청). Codex·Claude 연결과 원본은 그대로다. 패키지 갱신으로 스킬이 바뀌면 안내 표와 비활성 목록을 함께 갱신한다. 외부 패키지는 라이선스·지원 파일을 포함한 내부 구조를 보존한다. `external/frontend-design/`은 공용·main이 함께 사용하는 단일 원본이다. 공용 버전의 타이포·색·배치 기준과 main 버전의 계획·검토·UI 문구·접근성 지침을 통합했다. 사용자 요구와 기존 브랜드를 우선하며, 라이선스는 원문 그대로 유지한다. 카탈로그의 shared·main 항목은 같은 원본에 대한 설치 연결이며 별도 스킬이 아니다. `external/deep-research/`도 한 원본에 main·genie 연결을 유지한다.
 
 2026-11-26 사용자 요청으로 기존 `shared/`와 `agents/main/`·`agents/hj/`의 원본을 `skills/<스킬명>/`으로 모았다. `archive/main-workshop/daily-review-closeout`의 유효한 절차는 [`custom/daily-review-closeout/SKILL.md`](custom/daily-review-closeout/SKILL.md)에 통합하고 보관본과 카탈로그 중복 항목은 제거했다. 본문 선발송·크레용 카드·Tomorrow Expectation의 명언 대체 등 현행 정본과 충돌하는 과거 지침은 채택하지 않았다. 과거 원문은 Git 이력에서 확인한다. 이어서 `native/`의 7개 원본도 같은 깊이로 옮기고 빈 `native/`를 제거했다. 기존 `codex-home/skills` 실행 경로와 역할별 범위는 유지한다.
 
@@ -28,6 +28,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - 고객 문제와 대응 사례 조사 — [customer-case-finder](custom/customer-case-finder/SKILL.md)
 - 외부 AI 저장소와 내 설정 비교 — [harness-compare](custom/harness-compare/SKILL.md)
 - 도구 후보 수집·평가 — [tool-curator](custom/tool-curator/SKILL.md)
+- 마케팅 스킬 53개 안내·선택 — [marketing-skills](custom/marketing-skills/SKILL.md). OpenClaw 공용에만 연결한다.
 
 ### 콘텐츠·미디어
 
