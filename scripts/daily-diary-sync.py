@@ -41,7 +41,7 @@ def merge(original, day, summary):
     heading = day.strftime("## %m-%d")
     sections = list(re.finditer(r"^## \d\d-\d\d[ \t]*\r?$", original, re.M))
     matches = [i for i, match in enumerate(sections) if match.group().strip() == heading]
-    block = f"{BEGIN}\n#### Codex 일일 세션 요약\n\n{summary.strip()}\n{END}\n"
+    block = f"{BEGIN}\n#### 일일 세션 요약\n\n{summary.strip()}\n{END}\n"
     if not matches:
         return original + ("" if original.endswith("\n") else "\n") + f"\n{heading}\n\n{block}"
     if len(matches) != 1:

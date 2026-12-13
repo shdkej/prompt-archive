@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""오늘(또는 지정 날짜)의 Claude Code 및 Codex 세션 요약 스크립트
+"""오늘(또는 지정 날짜)의 Claude Code, Codex, Antigravity CLI 세션 요약 스크립트
 
 사용법:
   python3 daily-sessions.py          # 오늘
@@ -256,6 +256,39 @@ def find_codex_sessions(target_date):
     return sessions
 
 
+def find_agy_sessions(target_date):
+    """Antigravity CLI(agy) 입력 기록에서 대상 날짜의 대화를 모은다."""
+    root = Path(os.environ.get("AGY_HOME") or Path.home() / ".gemini" / "antigravity-cli")
+    day = datetime.strptime(target_date, "%Y-%m-%d").date()
+    conversations = {}
+    seen = set()
+    try:
+        stream = (root / "history.jsonl").open(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return []
+    with stream:
+        for line in stream:
+            try:
+                record = json.loads(line)
+                msg = record["display"].strip()
+                stamp = datetime.fromtimestamp(record["timestamp"] / 1000)
+            except (ValueError, KeyError, TypeError, AttributeError, OverflowError, OSError):
+                continue
+            # 같은 입력이 대화 ID 없이 한 번, 있는 채로 한 번 기록되기도 한다.
+            if stamp.date() != day or not msg or msg.startswith("/") or (msg, stamp) in seen:
+                continue
+            seen.add((msg, stamp))
+            path = record.get("workspace") if isinstance(record.get("workspace"), str) else ""
+            key = record.get("conversationId") or path
+            session = conversations.setdefault(key, {"path": path, "source": "Antigravity",
+                                                     "mtime": stamp, "messages": []})
+            session["mtime"] = max(session["mtime"], stamp)
+            if len(session["messages"]) < 5:
+                session["messages"].append(msg[:200])
+    return [s for s in conversations.values()
+            if s["path"] and DIARY_SYNC_MARKER not in s["messages"][0]]
+
+
 def main():
     if len(sys.argv) > 1:
         target_date = sys.argv[1]
@@ -264,7 +297,8 @@ def main():
 
     print(f"# 세션 요약 - {target_date}\n")
 
-    sessions = find_claude_sessions(target_date) + find_codex_sessions(target_date)
+    sessions = (find_claude_sessions(target_date) + find_codex_sessions(target_date)
+                + find_agy_sessions(target_date))
     sessions.sort(key=lambda s: s["mtime"])
     if not sessions:
         print("세션 없음")
@@ -280,9 +314,11 @@ def main():
         for i, s in enumerate(items, 1):
             project_name = Path(s["path"]).name or s["path"]
             time_str = s["mtime"].strftime("%H:%M")
-            messages = s["messages"] if s["source"] == "Codex" else extract_user_messages(s["file"])
+            messages = s["messages"] if "messages" in s else extract_user_messages(s["file"])
             if s["source"] == "Codex":
                 project_name += " [Codex]"
+            elif s["source"] == "Antigravity":
+                project_name += " [agy]"
 
             print(f"**{i}. {project_name}** ({time_str})")
             if messages:

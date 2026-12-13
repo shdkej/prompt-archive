@@ -74,6 +74,25 @@ class DailySessionsTest(unittest.TestCase):
             self.assertIn("총 3개 세션", output)
             self.assertIn("  - claude request", output)
 
+            agy = home / ".gemini/antigravity-cli"
+            agy.mkdir(parents=True)
+            today, yesterday = 1771513200000, 1771513199000  # 2026-02-20 00:00 KST, 1초 전
+            def prompt(text, stamp=today, conversation=None):
+                record = {"display": text, "timestamp": stamp, "workspace": str(project)}
+                return {**record, "conversationId": conversation} if conversation else record
+            write(agy / "history.jsonl", [
+                prompt("agy request"), prompt("agy request", conversation="a"),
+                prompt("/usage", conversation="a"), prompt("agy old", yesterday, "a"),
+                prompt("other request", today + 1, "b"),
+                prompt("너는 일일 활동 로그 유지자", today, "c"),
+            ])
+            output = run()
+            self.assertIn("총 5개 세션", output)
+            self.assertEqual(output.count("example [agy]"), 2)
+            self.assertIn("  - other request", output)
+            for excluded in ("/usage", "agy old", "일일 활동"):
+                self.assertNotIn(excluded, output)
+
 
 if __name__ == "__main__":
     unittest.main()
