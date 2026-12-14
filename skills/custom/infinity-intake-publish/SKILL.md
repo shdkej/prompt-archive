@@ -1,9 +1,11 @@
 ---
 name: infinity-intake-publish
-description: Register an Infinity intent only after its scoped files are committed, pushed, and proven identical to origin/main. Use for nontrivial Infinity research, planning, generation, comparison, or implementation intake.
+description: DEPRECATED 2026-12-14 — Infinity intake now creates Linear issues; use the infinity skill (skills/custom/infinity). Kept only as history of the former INTENTS.yaml registration gate.
 ---
 
 # Infinity intake publish gate
+
+> **대체됨(2026-12-14):** 접수는 [infinity 스킬](../infinity/SKILL.md#접수)의 Linear 이슈 생성으로 바뀌었다. 이 문서는 과거 `INTENTS.yaml` 접수 절차의 이력이다.
 
 **목차** · [Required gate](#required-gate) · [Failure handling](#failure-handling) · [Boundaries](#boundaries)
 

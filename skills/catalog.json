@@ -523,6 +523,20 @@
       "agent": "main"
     },
     {
+      "path": "skills/custom/infinity",
+      "scope": "main",
+      "openclaw": [
+        "workspace/skills/infinity"
+      ],
+      "codex": [
+        {
+          "name": "infinity",
+          "path": "skills/custom/infinity"
+        }
+      ],
+      "agent": "main"
+    },
+    {
       "path": "skills/custom/infinity-intake-publish",
       "scope": "main",
       "openclaw": [
