@@ -36,18 +36,15 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - 키워드·제목·이름 후보 생성 — [keyword-title](custom/keyword-title/SKILL.md)
 - 여행·제품 경험을 1인 메이커 문체로 작성 — [nomad-product-content](custom/nomad-product-content/SKILL.md)
 - 특정 독자에게 편지형 존댓말로 작성 — [subtractive-content-persona](custom/subtractive-content-persona/SKILL.md)
-- 인사이트·뉴스 카드뉴스 제작 — [insight-card-maker](custom/insight-card-maker/SKILL.md)
 - 고정 프레임의 세로 쇼츠 제작 — [fixed-shell-shorts](custom/fixed-shell-shorts/SKILL.md)
 - 미니멀 모으기 릴스 스토리보드 — [minimal-collection-reels](custom/minimal-collection-reels/SKILL.md)
 - 유튜브용 가로 설명 컷 제작 — [youtube-explainer-motion](custom/youtube-explainer-motion/SKILL.md)
 - 사진·짧은 여행 영상 업로드 — [image-upload](custom/image-upload/SKILL.md)
 - 사진 분류와 후속 활용 결정 — [photo-decision](custom/photo-decision/SKILL.md)
-- 여행 콘텐츠 반응 수집·반영 — [travel-content-feedback](custom/travel-content-feedback/SKILL.md)
 
 ### 회고·워크플로우
 
 - 하루 회고 마감·비공개 카드 제작 — [daily-review-closeout](custom/daily-review-closeout/SKILL.md)
-- 목표·에이전트·산출물 간 운영 흐름 점검 — [life-system-workflow-artifact-check](custom/life-system-workflow-artifact-check/SKILL.md)
 - 역할별 작업 조율과 검증 — [workflow-master](custom/workflow-master/SKILL.md)
 - Infinity 접수와 게시 확인 — [infinity-intake-publish](custom/infinity-intake-publish/SKILL.md)
 - 작업 맥락 생성·재사용·인계 — [context-pack](custom/context-pack/SKILL.md). OpenClaw 공용·Codex shared에 연결하며 `/skill context-pack <요청 내용>`으로도 호출한다. 기존 Knowledge Lab 생성기와 Infinity `context.pack.build`를 사용한다.

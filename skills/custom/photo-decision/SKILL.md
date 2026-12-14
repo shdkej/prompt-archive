@@ -65,8 +65,7 @@ description: 사진·스크린샷을 Decisions 방식의 명시적 기준으로 
 - API 키는 Gateway 실행 환경의 `OPENAI_API_KEY`로 제공되어야 합니다(보호 Secret Store 주입도 가능). 반드시 `gateway_exec`에서 스크립트를 실행합니다. 일반 로컬 셸에서 실행하거나 키를 명령행·파일·로그에 복사하지 않습니다. 키가 없으면 설정된 안전한 입력 흐름으로 요청하고, 직접 대체 인증이나 로컬 모델 fallback을 하지 않습니다.
 - API 입력에는 이미지, 사용자가 제공한 맥락, 검증한 과거 기록의 짧은 발췌만 포함합니다. 과거 근거는 `data/` 내 실제 파일·날짜·원문 발췌가 모두 확인되어야 하며 사진보다 이전이어야 합니다. 근거가 없으면 요청 선택지에서 `insight`를 제외합니다.
 - API 질문은 주 분류 `choice`, 내용 범주 `choice`, 후속 활용 `score`, 신뢰도 수준 `choice`입니다. 순서형 점수는 API가 반환한 0–3 사이의 가중 평균(소수 가능)을 그대로 기록합니다. API가 거부·오류·유효하지 않은 응답을 반환하면 기록을 만들지 않습니다. 재호출은 자동 반복하지 않습니다.
-- 사용자가 인사이트·카드뉴스·공유용 콘텐츠를 명시했거나 이미 카드뉴스 제작 맥락이 활성화된 경우에는 일일 분류만으로 종료하지 말고 `DATA_CAPTURE_RULES.md`의 Photo To Shareable Output과 `insight-card-maker` 경로를 따릅니다. 이 스킬에서 사진을 기록하는 선택 자체는 카드뉴스 업로드·배포 승인이 아닙니다.
-- 모든 사진은 `data/daily-tracking/YYYY-MM-DD.md`에 URL, 가벼운 범주, 핵심 맥락, 분류 결과를 기록합니다. 같은 사진/메시지는 중복 기록하지 않습니다.
+- 모든 사진은 `data/photo-insights/captures/YYYY-MM-DD.md`에 URL, 가벼운 범주, 핵심 맥락, 분류 결과를 기록합니다. 같은 사진/메시지는 중복 기록하지 않습니다.
 - `memory`는 일일 기록만 남기며 분석을 덧붙이지 않습니다. `observation`은 회고에 쓸 관찰일 때만 `photo-insights/insight-log.md`에 승격합니다. `insight`는 반복을 뒷받침하는 과거 기록이 확인된 경우에만 가설을 `hypotheses.md`에 추가하고, 단일 사진이면 가설로 만들지 않습니다. `application`은 구체적인 작은 변경 제안이 있을 때 `application-candidates.md`에도 후보로 추가합니다.
 - 기록은 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/photos/record_photo_decision.py`를 호출합니다. 이 스크립트가 중복 확인 → Decisions API 호출 → API 선택값 적용 → 로컬 기록을 수행합니다. `source_id`는 재처리 때도 같은 Slack 메시지 ID나 media ID를 씁니다. 촬영일을 모르면 `recorded_at`을 생략해 현재 KST로 기록합니다.
 

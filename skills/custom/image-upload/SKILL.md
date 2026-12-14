@@ -54,7 +54,7 @@ description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudf
 5. 결과를 연결합니다.
    - 문서 요청이면 반환 URL을 대상 문서에 삽입합니다.
    - 카드뉴스면 라이브러리 `items/index`나 템플릿 데이터에 최종 카드 URL을 반영합니다.
-   - 단독 사진이면 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/daily-tracking/YYYY-MM-DD.md`에 타임스탬프, 최소 맥락, URL을 남깁니다.
+   - 단독 사진이면 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/photo-insights/captures/YYYY-MM-DD.md`에 타임스탬프, 최소 맥락, URL을 남깁니다.
 
 ## 단독 사진 기본 처리
 
@@ -62,7 +62,7 @@ description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudf
 
 - `?kind=original`로 업로드합니다.
 - 반환 URL을 검증합니다.
-- `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/daily-tracking/YYYY-MM-DD.md`에 같은 타임스탬프 아래 기록합니다.
+- `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/photo-insights/captures/YYYY-MM-DD.md`에 같은 타임스탬프 아래 기록합니다.
 - 요청받지 않은 OCR, 감상, 분류, 분석은 하지 않습니다.
 
 여러 장이 함께 도착하면 모든 이미지를 같은 흐름으로 처리하고, 같은 타임스탬프 묶음 아래에 기록합니다.
@@ -80,7 +80,6 @@ description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudf
 카드뉴스, 썸네일, 이미지 재렌더 작업에서는 최종 사용될 이미지만 업로드합니다.
 
 - 내부 생성 중간 파일은 필요할 때만 보존하고, 공개 라이브러리에는 최종 렌더 URL을 연결합니다.
-- `insight-card-maker`와 함께 사용할 때는 최종 카드 이미지를 `?kind=derived`로 업로드한 뒤, 업로드 URL 수와 카드 수가 일치하는지 확인합니다.
 - 이미지 안에 글자/숫자/로고/워터마크가 없어야 하는 작업은 업로드 전 시각 확인을 우선합니다.
 
 ## 보고 형식

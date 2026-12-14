@@ -551,20 +551,6 @@
       "agent": "main"
     },
     {
-      "path": "skills/custom/insight-card-maker",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/insight-card-maker"
-      ],
-      "codex": [
-        {
-          "name": "insight-card-maker",
-          "path": "skills/custom/insight-card-maker"
-        }
-      ],
-      "agent": "main"
-    },
-    {
       "path": "skills/external/linear-native-node",
       "scope": "main",
       "openclaw": [
@@ -648,20 +634,6 @@
         {
           "name": "tool-curator",
           "path": "skills/custom/tool-curator"
-        }
-      ],
-      "agent": "main"
-    },
-    {
-      "path": "skills/custom/travel-content-feedback",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/travel-content-feedback"
-      ],
-      "codex": [
-        {
-          "name": "travel-content-feedback",
-          "path": "skills/custom/travel-content-feedback"
         }
       ],
       "agent": "main"
@@ -1619,21 +1591,6 @@
       ],
       "agent": "main",
       "promoted_from": "agents/main/agent/workshop-skills/disk-cleanup-audit"
-    },
-    {
-      "path": "skills/custom/life-system-workflow-artifact-check",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/life-system-workflow-artifact-check"
-      ],
-      "codex": [
-        {
-          "name": "life-system-workflow-artifact-check",
-          "path": "skills/custom/life-system-workflow-artifact-check"
-        }
-      ],
-      "agent": "main",
-      "promoted_from": "agents/main/agent/workshop-skills/life-system-workflow-artifact-check"
     },
     {
       "path": "skills/custom/nomad-product-content",
