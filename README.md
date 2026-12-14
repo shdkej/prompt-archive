@@ -38,7 +38,7 @@
 | 작업 | 관리 문서 |
 | --- | --- |
 | 에이전트 작업 시작과 공통 행동·승인·Git 기준 | [LLM 시작 지침](LLM.md)을 공통 참조의 단일 진입점으로 확인하고, 추가 문서는 그 안의 작업별 조건에 따라 필요한 절만 읽는다. |
-| 사용자 보고·에이전트 인계를 짧고 읽기 쉽게 쓰기 | [AGENT DAILY 채팅 가이드](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#채팅보고인계-가이드) |
+| 사용자 보고·에이전트 인계를 짧고 읽기 쉽게 쓰기 | [채팅·보고·인계 가이드](WRITING.md#채팅보고인계-가이드) |
 | Intent 접수·상태 확인 | [Infinity](INFINITY.md) |
 | 로컬 Claude 출퇴근 회고 | [Daily Feedback System](DAILY_FEEDBACK_SYSTEM.md) |
 | 구현 구조와 테스트 순서 결정 | [코드 설계·구현·검증](TECH_SPEC.md) |

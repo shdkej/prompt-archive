@@ -71,8 +71,7 @@
 | 필요한 상황 | 읽을 정본과 범위 |
 | --- | --- |
 | 대안 비교·문제 해결·UX 검토에 사고 도구가 필요하거나 실행·검증 방법과 도구별 주의점을 확인할 때 | [사고 도구](DECISIONS.md#사고-도구의-선택과-적용)와 [작업 진행·검증](DECISIONS.md#2-작업-진행검증), 해당 도구 절 |
-| OpenClaw 역할 간 협업·위임·일일 운영·채널 보고 | [AGENT DAILY](../knowledge-lab/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md)의 해당 절. 역할별 실행 경계는 해당 `AGENTS.md` |
-| OpenClaw 기본 파일·개인 기억·heartbeat 사용 | [워크스페이스 관리](../knowledge-lab/source/openclaw-system/docs/AGENT_WORKSPACE_OUTPUTS.md#기본-문서와-기억)의 해당 항목. 런타임 유지보수는 [운영 매뉴얼](../knowledge-lab/source/openclaw-system/docs/runtime/OPENCLAW_RUNTIME_MAINTENANCE.md) |
+| OpenClaw 기본 파일·개인 기억·heartbeat 사용 | [워크스페이스 관리](../knowledge-lab/source/openclaw-system/docs/AGENT_WORKSPACE_OUTPUTS.md#기본-문서와-기억)의 해당 항목. |
 | 요청의 목표·범위·성공 기준을 질문으로 구체화할 때 | [Grill-me 질문 판단](../knowledge-lab/source/openclaw-system/docs/runtime/GRILL_ME_AND_CALLBACK_RUNBOOK.md#1-질문-판단)의 해당 기준 |
 | 현재 USER.md에 없는 사용자 배경, 회사 목표·투자 기준이 판단에 필요할 때 | [USER_CONTEXT.md](../knowledge-lab/source/openclaw-system/docs/USER_CONTEXT.md)의 관련 항목 |
 | 서비스·저장소·도메인·계정 연결을 찾거나 서비스별 공통 운영 기준을 적용할 때 | [SERVICE_REGISTRY.md](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md)의 해당 서비스·운영 항목 |
@@ -85,7 +84,7 @@
 | 브랜드·웹·앱·대시보드·제품 시각 디자인 | [BRAND.md](BRAND.md), [DESIGN.md](DESIGN.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)의 해당 기준. 구현 전에 사용자 설명을 [장면 구성](DESIGN.md#디자인-철칙)과 컴포넌트별 기준에 연결하고, 완료 전에 [실제 화면에서 대조](DESIGN_SYSTEM.md#검증-체크리스트)한다. |
 | Infinity 접수·상태·실행·완료 처리 | [infinity 스킬](skills/custom/infinity/SKILL.md)의 해당 절(Linear SAM 팀 이슈가 상태 원장) |
 | 프로젝트 구현·구조·테스트·배포 | 해당 저장소의 `AGENTS.md`·README. 구현 설계는 [TECH_SPEC.md](TECH_SPEC.md), 등록 프로젝트의 담당·이력 연결은 `/home/ubuntu/workspace/projects/PROJECTS.md`에서 해당 프로젝트 문서로 이동 |
-| 사용자 보고·에이전트 인계의 상세 형식이나 일일 운영 절차를 다룰 때 | [AGENT DAILY 채팅 가이드](../knowledge-lab/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#채팅보고인계-가이드)의 해당 절. 일반 답변은 [핵심 행동 기준](#핵심-행동-기준)으로 시작 |
+| 사용자 보고·에이전트 인계의 상세 형식이나 일일 운영 절차를 다룰 때 | [채팅·보고·인계 가이드](WRITING.md#채팅보고인계-가이드)의 해당 절. 일반 답변은 [핵심 행동 기준](#핵심-행동-기준)으로 시작 |
 
 사용자가 구매한 `minimalcollector.com`은 같은 소속의 앱에 서브도메인을 부여하는 대표 도메인입니다. 앱 주소를 정할 때는 Knowledge Lab의 [Minimal Collector 항목](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/SERVICE_REGISTRY.md#minimal-collector)을 확인합니다. 그 밖의 도메인 워크플로우·스킬·설계 가이드는 작업에 맞춰 [Prompt Archive 목차](README.md)에서 찾습니다.
 

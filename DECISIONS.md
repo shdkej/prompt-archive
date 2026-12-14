@@ -69,17 +69,17 @@ UX에는 충분한 사고 시간을 쓴다. 사용자의 실제 상황과 대안
 ### 채팅은 사용자와 에이전트 모두 짧고 명확하게 읽을 수 있어야 한다 #채팅 #가독성
 
 - 교훈: 사용자 직접 지시(2026-11-30): “지금 채팅에 길고 이상한 문자들이 많아서 가독성이 너무 안좋아. 서로 전달이 쉽고 명확하게 짧고 간결하고 가독성 좋게. 나도 읽기 좋게 채팅해줘”. 사용자 보고와 에이전트 간 인계 모두에 적용한다. 이어 “아니 AGENT DAILY 문서에 적어야지 새 문서 만들지마”라고 정정했다.
-- 적용: 답·결과를 먼저 쓰고 문장·문단을 나눈다. 상세 로그는 기록으로 보내되 필요한 판단·승인·종료 조건은 보존한다. 길이, 표현, 인계 양식과 예시는 [AGENT DAILY 채팅 가이드](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#채팅보고인계-가이드)가 소유한다.
+- 적용: 답·결과를 먼저 쓰고 문장·문단을 나눈다. 상세 로그는 기록으로 보내되 필요한 판단·승인·종료 조건은 보존한다. 길이, 표현, 인계 양식과 예시는 [채팅·보고·인계 가이드](WRITING.md#채팅보고인계-가이드)가 소유한다.
 
 ### SAM의 에이전트 업무 위임은 기획 우선의 PDCA로 구성한다 #PDCA #위임
 
 - 교훈: 사용자 직접 지시(2026-11-29): “pdca 를 항상 돌리게하고 제일 핵심은 첫번째 단계인 기획이야. 명심해줘”. 이어 “아니 샘이 에이전트한테 업무 맡길때”라고 적용 범위를 정정했다. 일반 대화 전체에 대한 새 의무로 확대하지 않는다.
-- 적용: SAM이 맡기는 각 과제를 기획·실행·확인·개선으로 구성하고, 담당 에이전트의 첫 기획과 검증 기준을 가장 중요하게 확인한다. 세부 역할·인계·결과 회수는 Knowledge Lab의 [SAM의 PDCA 업무 위임](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#sam의-pdca-업무-위임)이 소유한다.
+- 적용: SAM이 맡기는 각 과제를 기획·실행·확인·개선으로 구성하고, 담당 에이전트의 첫 기획과 검증 기준을 가장 중요하게 확인한다. 세부 역할·인계·결과 회수는 Knowledge Lab의 [SAM의 PDCA 업무 위임](https://github.com/shdkej/knowledge-lab/blob/51d9c60b1b968904e4f40a666790831709cda5ef/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md#sam의-pdca-업무-위임)이 소유한다.
 
 ### 야간 목표는 오후 기획에서 구체화하고 기존 담당자가 이어간다 #PDCA #일과
 
 - 교훈: 사용자 정정(2026-11-30): “밤에 완성할 목표는 오후에 만들어지는건데”, “실행할 에이전트나 세션은 기존 에이전트가 쭉 이어서 하는거야”, “종료시각 및 결과확인법은 너가 세팅해놨어야지”. 아침 목표 미정을 차단 사유로 삼거나 운영 연결의 누락을 사용자 입력 대기로 돌리지 않는다.
-- 적용: 같은 승인 목적 안에서 낮 조사·오후 기획·기존 담당자의 야간 실행을 잇는다. 종료 제어와 결과 검수는 운영자가 설정한다. 세부 시간표·실행 계약은 Knowledge Lab의 [일일 운영 PRD](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md)가 소유한다.
+- 적용: 같은 승인 목적 안에서 낮 조사·오후 기획·기존 담당자의 야간 실행을 잇는다. 종료 제어와 결과 검수는 운영자가 설정한다. 세부 시간표·실행 계약은 Knowledge Lab의 [일일 운영 PRD](https://github.com/shdkej/knowledge-lab/blob/51d9c60b1b968904e4f40a666790831709cda5ef/source/openclaw-system/docs/projects/AGENT_DAILY_OPERATIONS_PRD.md)가 소유한다.
 
 ### 검토 범위와 완결성
 

@@ -161,7 +161,7 @@ native 추가 이전에서는 204개 파일의 내용·실행 권한과 카탈�
 
 frontend-design 통합 후에도 설치 테스트 12개와 전체 연결 검사를 통과했다. 여섯 프로필이 단일 원본을 참조하고 OpenClaw main에서 통합 스킬 한 개를 발견했다. 기존 브랜드의 작은 수정·새 주제의 디자인·모바일/감소 모션 개선 세 상황에 지침을 적용해 충돌·누락을 검토했다. 실제 웹 제작이나 렌더 품질 실험은 수행하지 않았다.
 
-실제 Gateway 호출 검증에서 native 링크만으로는 OpenClaw 이름 검색에 나타나지 않는 누락을 발견했다. 2026-11-26 main 3개·design 3개·genie 1개를 해당 워크스페이스 검색 경로에도 연결했다. native 발견 회귀 테스트는 수정 전 7개 누락을 재현했고 수정 후 설치 테스트 13개·전체 172개 연결·7개 에이전트의 역할 범위 검사를 통과했다. main/design/genie는 `skills_search`와 `skills_read`로 7개 역할별 연결을 직접 읽고 샘플에 적용했으며, humanize-korean·impeccable 보조 참조도 읽었다. 실제 호출·오류·검증 한계는 Knowledge Lab `source/openclaw-system/docs/runtime/OPENCLAW_RUNTIME_MAINTENANCE.md`의 스킬 실제 호출 검증 절에 기록한다.
+실제 Gateway 호출 검증에서 native 링크만으로는 OpenClaw 이름 검색에 나타나지 않는 누락을 발견했다. 2026-11-26 main 3개·design 3개·genie 1개를 해당 워크스페이스 검색 경로에도 연결했다. native 발견 회귀 테스트는 수정 전 7개 누락을 재현했고 수정 후 설치 테스트 13개·전체 172개 연결·7개 에이전트의 역할 범위 검사를 통과했다. main/design/genie는 `skills_search`와 `skills_read`로 7개 역할별 연결을 직접 읽고 샘플에 적용했으며, humanize-korean·impeccable 보조 참조도 읽었다. 실제 호출·오류·검증 한계는 Knowledge Lab `source/openclaw-system/docs/runtime/OPENCLAW_RUNTIME_MAINTENANCE.md`(2026-12-14 삭제, KL Git 이력)의 스킬 실제 호출 검증 절에 기록한다.
 
 ## 외부 패키지 갱신
 
