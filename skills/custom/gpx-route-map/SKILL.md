@@ -15,7 +15,7 @@ description: GPX 트랙이나 경로 XML을 Mapbox 지도 이미지로 렌더링
 ## Canonical Files
 
 - Renderer: `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/content/render_gpx_mapbox_route.py`
-- Output root: `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/reports/mapbox-route-tests/`
+- Output root: `/home/sam/workspace/outputs/managed/YYYY-MM-DD/<이슈ID 또는 로컬 ID>/final/` (관리 산출물 규칙)
 - World travel ledger: `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/docs/projects/WORLD_TRAVEL_PROJECT.md`
 
 ## Workflow
@@ -28,7 +28,7 @@ description: GPX 트랙이나 경로 XML을 Mapbox 지도 이미지로 렌더링
 ```bash
 python3 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/content/render_gpx_mapbox_route.py \
   /path/to/source.gpx \
-  --out /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/reports/mapbox-route-tests/<slug>.png \
+  --out /home/sam/workspace/outputs/managed/YYYY-MM-DD/<id>/final/<slug>.png \
   --theme atlas \
   --format poster \
   --locale ko \
