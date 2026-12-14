@@ -133,6 +133,6 @@
 
 구체적인 Git 명령·원격 SHA 증명·저장소별 테스트·보고 형식은 작업 저장소의 운영 정본을 따릅니다. SAM 워크스페이스의 역할별 판단·인계·실행 경계는 `AGENTS.md`를 적용하며, 기존 무관한 변경이 있으면 이를 보존하고 대상 경로 단위로 원격 반영을 검증합니다.
 
-원격 반영의 기본 확인은 `/home/ubuntu/workspace/prompt-archive/scripts/verify-completion.sh`로 수행한다. 무관한 로컬 변경이 있으면 Knowledge Lab의 `source/openclaw-system/scripts/runtime/verify_git_publish.sh <repo> <실제 브랜치> -- <대상 경로...>`로 요청 경로와 로컬·원격 SHA를 확인한다. OpenClaw 산출물의 독립 검토·월별 기록은 해당 작업에서 [Red 검토 정본](../knowledge-lab/schema/red-team-review.md)을 따른다.
+원격 반영의 기본 확인은 `/home/ubuntu/workspace/prompt-archive/scripts/verify-completion.sh`로 수행한다. 무관한 로컬 변경이 있으면 Knowledge Lab의 `source/openclaw-system/scripts/runtime/verify_git_publish.sh <repo> <실제 브랜치> -- <대상 경로...>`로 요청 경로와 로컬·원격 SHA를 확인한다. OpenClaw 산출물의 독립 검토·월별 기록은 해당 작업에서 [Red 검토 정본](.agent/workflows/red-team-review.md)을 따른다.
 
 하위 에이전트의 완료 보고만으로 종료하지 않고 원본 결과·작업 원장·검증·필요한 원격/배포·사용자 전달을 확인한다. 최종 답변으로 턴을 닫은 뒤 계속 작업한다고 약속하지 않으며, 백그라운드 작업은 종료 상태와 결과를 회수한다.
