@@ -32,11 +32,30 @@ class DiaryTest(unittest.TestCase):
                     return cls(2026, 11, 25)
             with patch.object(diary, "STATE", state), patch.object(diary, "date", Clock), patch(
                 "sys.argv", ["sync", "--start", "2026-11-22", "--folder", "example"]
-            ), patch.object(diary, "sync", side_effect=["empty", RuntimeError(), "verified", "verified"]) as sync:
+            ), patch.object(diary, "sync", side_effect=["empty", RuntimeError(), "verified", "verified", "verified", "skipped"]) as sync:
                 with self.assertRaises(RuntimeError):
                     diary.main()
                 self.assertEqual((state / "last-day").read_text(), "2026-11-22")
                 diary.main()
                 diary.main()
-                self.assertEqual([call.args[0].day for call in sync.call_args_list], [22, 23, 23, 24])
+                self.assertEqual([call.args[0].day for call in sync.call_args_list], [22, 23, 23, 24, 25, 25])
                 self.assertEqual((state / "last-day").read_text(), "2026-11-24")
+                self.assertEqual(sync.call_args_list[-1].args[2], state / "today-input")
+
+    def test_unchanged_day_skips_summary_and_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp) / "today-input"
+            day = date(2026, 11, 25)
+            with patch.object(diary, "run", return_value=b"sessions"), patch.object(
+                diary, "upload", side_effect=["verified", "verified"]
+            ) as upload:
+                self.assertEqual(diary.sync(day, "example", marker), "verified")
+                self.assertEqual(diary.sync(day, "example", marker), "skipped")
+                self.assertEqual(upload.call_count, 1)
+            with patch.object(diary, "run", return_value=b"more sessions"), patch.object(
+                diary, "upload", side_effect=RuntimeError()
+            ):
+                stamp = marker.read_text()
+                with self.assertRaises(RuntimeError):
+                    diary.sync(day, "example", marker)
+                self.assertEqual(marker.read_text(), stamp)

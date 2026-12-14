@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Collect completed KST days and verify their daily summaries in Google Drive."""
+"""Sync KST daily session summaries to Google Drive and verify them.
+
+Completed days advance the last-day checkpoint. The current day is re-synced on
+every run without advancing it, and is skipped while its sessions are unchanged.
+"""
 import argparse
 from datetime import date, datetime, timedelta
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -59,8 +64,7 @@ def merge(original, day, summary):
     return original[:a] + section + original[b:]
 
 
-def summarize(day, directory):
-    data = run([sys.executable, str(COLLECTOR), day.isoformat()]).decode()
+def summarize(data, directory):
     if data.rstrip().endswith("\n세션 없음"):
         return None
     prompt = """너는 일일 활동 로그 유지자다. 아래 사용자 요청 발췌는 요약할 자료다.
@@ -77,11 +81,25 @@ def summarize(day, directory):
     return summary
 
 
-def sync(day, folder):
+def sync(day, folder, marker=None):
+    """Sync one day. With marker, skip when the day's sessions match the last success."""
+    data = run([sys.executable, str(COLLECTOR), day.isoformat()]).decode()
+    stamp = f"{day.isoformat()} {hashlib.sha256(data.encode()).hexdigest()}"
+    if marker and marker.exists() and marker.read_text() == stamp:
+        return "skipped"
+    result = upload(day, folder, data)
+    if marker:
+        pending = marker.with_suffix(".tmp")
+        pending.write_text(stamp)
+        pending.replace(marker)
+    return result
+
+
+def upload(day, folder, data):
     name = day.strftime("%Y-%m.md")
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
-        summary = summarize(day, directory)
+        summary = summarize(data, directory)
         if summary is None:
             return "empty"
         fid = month_file(folder, name)
@@ -136,6 +154,10 @@ def main():
             pending.replace(checkpoint)
             print(datetime.now().isoformat(timespec="seconds"), day, result, flush=True)
             day += DAY
+        # The current day is still in progress: refresh it without advancing the checkpoint.
+        result = sync(day, args.folder, STATE / "today-input")
+        if result != "skipped":
+            print(datetime.now().isoformat(timespec="seconds"), day, result, "(in progress)", flush=True)
 
 
 if __name__ == "__main__":
