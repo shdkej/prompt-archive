@@ -59,3 +59,27 @@ class DiaryTest(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     diary.sync(day, "example", marker)
                 self.assertEqual(marker.read_text(), stamp)
+
+    def test_summarize_requires_timed_bullets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+
+            def fake_run(output):
+                def _run(args, **kwargs):
+                    Path(args[args.index("-o") + 1]).write_text(output)
+                    return b""
+                return _run
+
+            valid = "- 06:00 — 상태 표시줄 수정 요청\n- 14:01~15:18 — 일지 동기화 주기 변경 요청\n"
+            with patch.object(diary, "run", side_effect=fake_run(valid)):
+                self.assertEqual(diary.summarize("# 세션 요약\n**1. app** (06:00)\n", directory), valid.strip())
+
+            for bad in (
+                "- 시간 없는 요약\n",
+                "- 25:00 — 잘못된 시각\n",
+                "# 제목\n- 06:00 — 요약\n",
+                "- 06:00 — 요약\n<!-- comment -->\n",
+            ):
+                with patch.object(diary, "run", side_effect=fake_run(bad)):
+                    with self.assertRaises(ValueError):
+                        diary.summarize("# 세션 요약\n**1. app** (06:00)\n", directory)

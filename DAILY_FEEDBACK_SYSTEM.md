@@ -174,7 +174,7 @@ ORDER BY last_visit_time DESC;
    - 어제/특정일: `python3 ~/workspace/prompt-archive/scripts/daily-sessions.py YYYY-MM-DD`
    - Claude Code와 Codex 기록을 함께 수집한다. Codex는 `$CODEX_HOME`(기본 `~/.codex`)의 활성·보관 세션에서 현지 날짜에 작성한 사용자 요청을 세션당 최대 5개 표시한다.
    - Antigravity CLI(agy)는 `$AGY_HOME`(기본 `~/.gemini/antigravity-cli`)의 `history.jsonl`에서 현지 날짜에 입력한 요청을 대화별로 최대 5개 표시한다. `/usage` 같은 슬래시 명령은 제외한다.
-   - WSL 예약 수집기 `scripts/daily-diary-sync.py --folder <Drive 폴더 ID> --start YYYY-MM-DD`는 한국 시간으로 끝난 날짜만 처리한다. 매시간 10분에 실행하면 평소에는 00:10에 전날 기록을 올리고, 중단 후에는 마지막 확인일 다음 날부터 따라잡는다. 세션이 없는 날은 건너뛴다. 실행 환경의 PATH에 `gog`, `codex`, `node`가 필요하다.
+   - WSL 예약 수집기 `scripts/daily-diary-sync.py --folder <Drive 폴더 ID> --start YYYY-MM-DD`는 한국 시간 기준으로 끝난 날짜는 체크포인트를 진행하며 누락분을 따라잡고, 당일(진행 중)은 세션 변화가 있을 때마다 체크포인트 진행 없이 갱신한다. 요약은 세션 시각을 유지해 시간순 `- HH:MM — 요약` 불릿 형식으로 기록하며 세션이 없는 날은 건너뛴다. 실행 환경의 PATH에 `gog`, `codex`, `node`가 필요하다.
 3. **Session Log 기록**: 출력(프로젝트명/분류/사용자 메시지) 기반 핵심 작업 요약을 일일 템플릿 "오늘의 작업 목록" 테이블(업무/개인/기타)에 **반드시 포함**. Google Drive 업로드 대상에 포함.
 4. 필요 시 개별 JSONL 읽어 상세 보강
 5. **Obsidian 다이어리 전체 읽기** (읽기 전용, 필수): 당일 `~/Obsidian/diary/YYYY-MM.md`의 `## MM-DD` 섹션 + `inbox.md` + 당일 수정된 관련 노트를 읽어서 다음을 모두 수집·반영:
