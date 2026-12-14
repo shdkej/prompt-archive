@@ -128,6 +128,8 @@ In Review로 옮기고 댓글 첫 줄을 `대기: <담당> — <필요한 것>`�
 5. **상태:** 검증까지 끝났으면 Done. 성공하지 못한 작업을 Done으로 닫지 않는다. 마감을 놓쳤으면 `deadline_missed` 결과 댓글(완료/미완료 leaf, 실제 차단 원인, 시도한 대안, 자율 재시도 가능 여부, 개선점)을 남기고 In Review.
 6. **연속성:** 원래 목표가 남아 있으면(설계·조사만 끝났는데 구현·배포가 목표, 결과에 "미구현"·"별도 작업"이 있음) 후속 이슈를 Todo(안전·명확) 또는 Backlog(슬롯 정리 필요)로 만들고 링크한다. 승인이 필요한 다음 행동은 이슈만 만들고 실행하지 않는다. 범위가 늘어난 일은 기존 이슈를 되살리지 않고 새 이슈로.
 7. **지식:** 장기 판단에 재사용할 결과는 Knowledge Lab 승격 여부를 결과 댓글에 `knowledge_decision: promote|retain|supersede`와 이유로 남긴다. 승격하면 해당 저장소 커밋까지 확인한다.
+   - promote 위치: KL `source/infinity/{리서치,마케팅,제품}/YYYY-MM-DD-한국어-제목.md`. `final/`의 최종본을 복사하고 머리에 frontmatter(`title`, `date`, `category`, `linear_id: SAM-…`, `source: outputs/managed/YYYY-MM-DD/<이슈ID>/final/<파일>`)를 붙인다. `source/infinity/README.md` 목록에 한 줄 추가한다.
+   - supersede면 같은 주제의 이전 문서를 새 문서로 교체하고 README 행을 바꾼다. 중간물(`work/`)은 올리지 않는다.
 8. **게시:** 저장소 변경은 의도한 경로만 커밋·push하고 원격 SHA를 확인한다. 화면·배포가 걸린 일은 라이브에서 확인한 뒤에만 완료라고 쓴다.
 
 알림은 Linear가 담당한다. 에이전트는 진행 알림을 따로 보내지 않는다. 사용자에게 직접 말할 것은 승인 요청·즉시 결정이 필요한 차단·의미 있는 실패뿐이다.
