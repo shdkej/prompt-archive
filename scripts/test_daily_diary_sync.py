@@ -1,6 +1,7 @@
 from datetime import date
 import importlib.util
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -83,3 +84,63 @@ class DiaryTest(unittest.TestCase):
                 with patch.object(diary, "run", side_effect=fake_run(bad)):
                     with self.assertRaises(ValueError):
                         diary.summarize("# 세션 요약\n**1. app** (06:00)\n", directory)
+
+    def test_publish_kl_isolated_worktree_and_dirty_checkout(self):
+        def git(repo, *args):
+            return subprocess.run(
+                ["git", "-C", str(repo), *args],
+                check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            ).stdout.strip()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            origin = base / "origin.git"
+            subprocess.run(["git", "init", "--bare", "-b", "main", str(origin)], check=True, capture_output=True)
+            seed = base / "seed"
+            subprocess.run(["git", "clone", str(origin), str(seed)], check=True, capture_output=True)
+            git(seed, "config", "user.name", "Test")
+            git(seed, "config", "user.email", "test@example.com")
+            (seed / "README.md").write_text("# KL\n")
+            git(seed, "add", "README.md")
+            git(seed, "commit", "-m", "init")
+            git(seed, "push", "-u", "origin", "main")
+
+            local = base / "local"
+            subprocess.run(["git", "clone", str(origin), str(local)], check=True, capture_output=True)
+            git(local, "config", "user.name", "Test")
+            git(local, "config", "user.email", "test@example.com")
+            # Dirty local checkout must not be modified or committed.
+            (local / "README.md").write_text("# local edit\n")
+
+            day = date(2026, 12, 13)
+            summary = "- 09:00 — KL 보관 테스트"
+            rev1 = diary.publish_kl(local, day, summary)
+            self.assertEqual(git(origin, "rev-parse", "refs/heads/main"), rev1)
+            self.assertEqual((local / "README.md").read_text(), "# local edit\n")
+            stored = git(origin, "show", f"{rev1}:source/openclaw-system/data/daily-sessions/2026-12-13.md")
+            self.assertIn("- 09:00 — KL 보관 테스트", stored)
+
+            # Repeating the exact same content is a no-op (no duplicate commit).
+            rev2 = diary.publish_kl(local, day, summary)
+            self.assertEqual(rev2, rev1)
+
+            # Once local checkout is clean, a new completed day fast-forwards local main.
+            git(local, "checkout", "--", "README.md")
+            rev3 = diary.publish_kl(local, date(2026, 12, 14), "- 10:00 — 다음 날")
+            self.assertEqual(git(local, "rev-parse", "HEAD"), rev3)
+            self.assertTrue((local / "source/openclaw-system/data/daily-sessions/2026-12-14.md").exists())
+
+    def test_main_passes_kl_only_for_completed_days(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            kl = Path(tmp) / "kl"
+            class Clock(date):
+                @classmethod
+                def today(cls):
+                    return cls(2026, 11, 24)
+            with patch.object(diary, "STATE", state), patch.object(diary, "date", Clock), patch(
+                "sys.argv", ["sync", "--start", "2026-11-23", "--folder", "example", "--kl", str(kl)]
+            ), patch.object(diary, "sync", side_effect=["verified", "verified"]) as sync:
+                diary.main()
+                self.assertEqual(sync.call_args_list[0].kwargs.get("kl"), kl)
+                self.assertIsNone(sync.call_args_list[1].kwargs.get("kl"))

@@ -86,13 +86,85 @@ def summarize(data, directory):
     return "\n".join(lines)
 
 
-def sync(day, folder, marker=None):
+KL_SESSIONS_DIR = Path("source/openclaw-system/data/daily-sessions")
+
+
+def catch_up_kl(kl_repo, revision):
+    branch = subprocess.run(
+        ["git", "-C", str(kl_repo), "symbolic-ref", "--quiet", "--short", "HEAD"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30,
+    )
+    if branch.returncode or branch.stdout.strip() != "main":
+        return
+    if run(["git", "-C", str(kl_repo), "rev-parse", "--verify", "HEAD"]).decode().strip() == revision:
+        return
+    if run(["git", "-C", str(kl_repo), "status", "--porcelain", "--untracked-files=normal"]):
+        return
+    ancestor = subprocess.run(
+        ["git", "-C", str(kl_repo), "merge-base", "--is-ancestor", "HEAD", revision],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
+    )
+    if ancestor.returncode != 0:
+        return
+    subprocess.run(
+        ["git", "-C", str(kl_repo), "-c", "submodule.recurse=false", "merge", "--ff-only",
+         "--no-autostash", "--no-overwrite-ignore", revision],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30,
+    )
+
+
+def publish_kl(kl_repo, day, summary, attempts=3):
+    """Commit and push one completed day to KL main via an isolated detached worktree."""
+    kl_repo = Path(kl_repo).resolve()
+    rel = (KL_SESSIONS_DIR / f"{day.isoformat()}.md").as_posix()
+    body = f"# {day.isoformat()} 일일 세션 요약\n\n{summary.strip()}\n".encode()
+    for attempt in range(attempts):
+        run(["git", "-C", str(kl_repo), "fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main"])
+        parent = run(["git", "-C", str(kl_repo), "rev-parse", "--verify", "refs/remotes/origin/main"]).decode().strip()
+        existing = subprocess.run(
+            ["git", "-C", str(kl_repo), "show", f"{parent}:{rel}"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60,
+        )
+        if existing.returncode == 0 and existing.stdout == body:
+            catch_up_kl(kl_repo, parent)
+            return parent
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "kl"
+            run(["git", "-C", str(kl_repo), "worktree", "add", "--quiet", "--detach", str(work), parent])
+            try:
+                target = work / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(body)
+                run(["git", "-C", str(work), "add", "--", rel])
+                run(["git", "-C", str(work), "commit", "--quiet", "-m", f"diary: sync daily sessions {day.isoformat()}"])
+                revision = run(["git", "-C", str(work), "rev-parse", "HEAD"]).decode().strip()
+                push = subprocess.run(
+                    ["git", "-C", str(work), "push", "--quiet", "origin", "HEAD:refs/heads/main"],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120,
+                )
+                if push.returncode == 0:
+                    run(["git", "-C", str(kl_repo), "fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main"])
+                    remote = run(["git", "-C", str(kl_repo), "rev-parse", "--verify", "refs/remotes/origin/main"]).decode().strip()
+                    run(["git", "-C", str(kl_repo), "merge-base", "--is-ancestor", revision, remote])
+                    catch_up_kl(kl_repo, remote)
+                    return revision
+                if attempt + 1 == attempts:
+                    raise subprocess.CalledProcessError(push.returncode, push.args, push.stdout, push.stderr)
+            finally:
+                subprocess.run(
+                    ["git", "-C", str(kl_repo), "worktree", "remove", "--force", str(work)],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60,
+                )
+        time.sleep(2)
+
+
+def sync(day, folder, marker=None, kl=None):
     """Sync one day. With marker, skip when the day's sessions match the last success."""
     data = run([sys.executable, str(COLLECTOR), day.isoformat()]).decode()
     stamp = f"{day.isoformat()} {hashlib.sha256((PROMPT + data).encode()).hexdigest()}"
     if marker and marker.exists() and marker.read_text() == stamp:
         return "skipped"
-    result = upload(day, folder, data)
+    result = upload(day, folder, data, kl=kl)
     if marker:
         pending = marker.with_suffix(".tmp")
         pending.write_text(stamp)
@@ -100,7 +172,7 @@ def sync(day, folder, marker=None):
     return result
 
 
-def upload(day, folder, data):
+def upload(day, folder, data, kl=None):
     name = day.strftime("%Y-%m.md")
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
@@ -133,6 +205,8 @@ def upload(day, folder, data):
         run(["gog", "drive", "download", fid, "--out", str(dest)])
         if dest.read_bytes() != content:
             raise RuntimeError("uploaded content mismatch")
+        if kl:
+            publish_kl(kl, day, summary)
         return "verified"
 
 
@@ -140,6 +214,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--folder", required=True)
     parser.add_argument("--start", required=True, type=date.fromisoformat)
+    parser.add_argument("--kl", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
     os.environ["TZ"] = "Asia/Seoul"
@@ -153,13 +228,13 @@ def main():
         checkpoint = STATE / "last-day"
         day = date.fromisoformat(checkpoint.read_text().strip()) + DAY if checkpoint.exists() else args.start
         while day < date.today():
-            result = sync(day, args.folder)
+            result = sync(day, args.folder, kl=args.kl)
             pending = checkpoint.with_suffix(".tmp")
             pending.write_text(day.isoformat())
             pending.replace(checkpoint)
             print(datetime.now().isoformat(timespec="seconds"), day, result, flush=True)
             day += DAY
-        # The current day is still in progress: refresh it without advancing the checkpoint.
+        # The current day is still in progress: refresh Drive only without advancing the checkpoint.
         result = sync(day, args.folder, STATE / "today-input")
         if result != "skipped":
             print(datetime.now().isoformat(timespec="seconds"), day, result, "(in progress)", flush=True)
