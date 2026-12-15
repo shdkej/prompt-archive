@@ -89,6 +89,17 @@
       ]
     },
     {
+      "path": "skills/custom/metric-readout",
+      "scope": "shared",
+      "openclaw": [],
+      "codex": [
+        {
+          "name": "metric-readout",
+          "path": "skills/custom/metric-readout"
+        }
+      ]
+    },
+    {
       "path": "skills/custom/workflow-master",
       "scope": "shared",
       "openclaw": [

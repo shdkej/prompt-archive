@@ -1,0 +1,3 @@
+item_id,item_type,channel,published_at,observed_at,metric,value,surface,source,note
+EXAMPLE_POST,original,threads,2000-01-01T09:00:00+09:00,2000-01-02T09:00:00+09:00,views,12,insights_detail,EXAMPLE_work/capture-0102-0900.png,
+EXAMPLE_POST,original,threads,2000-01-01T09:00:00+09:00,2000-01-01T10:00:00+09:00,views,,insights_detail,manual:EXAMPLE_observer,dash_shown
