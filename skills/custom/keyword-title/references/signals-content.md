@@ -14,6 +14,7 @@
 >
 > 핵심 차이: 외부 API 없이 **LLM 추론만으로 평가 가능한 신호**로 좁힌다 (MVP 단계).
 > 정량 검증이 필요해지면 그때 Google Trends API를 붙인다.
+> 트렌드 주제 후보는 Knowledge Lab [트렌드 소스](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/research/TREND_SOURCES.md)(비욘드 트렌드·CJ메조미디어·구글 트렌드)에서 먼저 찾는다.
 
 ---
 
