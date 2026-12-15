@@ -44,10 +44,10 @@ description: Linear 기반 Infinity 작업 운영. 자유 형식 요청을 Linea
 
 1. **중복 확인:** `issues --team SAM --limit 100`과 Done/Canceled 최근 이슈에서 같은 목적을 찾는다. 열린 이슈가 있으면 그 식별자를 쓴다. Done에 있으면 결과를 안내하고, 새 작업이 정말 필요할 때만 원 이슈를 링크한 후속 이슈를 만든다.
 2. **본문 필드:** 이슈 설명에 아래 네 필드를 **각각 따로** 쓴다. 요청 원문은 별도 인용으로 보존한다. 과거 이슈에 값이 없으면 추정해 채우지 않고 `미기록`으로 둔다.
-   - `user_intent`(원래 목적), `desired_outcome`(받을 결과), `out_of_scope`(하지 않을 범위), `success_evidence`(성공을 입증할 직접 증거)
-   - 산출물 작업은 `metric_question`, `metric_signal`, `metric_decision_rule`도 적는다.
-   - 사용자가 직접 말한 절대 마감만 `deadline`(시간대 포함)으로 적는다. 추정하지 않는다.
-   - 리서치는 `research_mode`(아래 [리서치](#리서치))를 적는다.
+   - `원래 목적`, `받을 결과`, `제외 범위`, `성공 증거`
+   - 산출물 작업은 `지표 질문`, `지표 신호`, `지표 판단 기준`도 적는다.
+   - 사용자가 직접 말한 절대 마감만 `마감`(시간대 포함)으로 적는다. 추정하지 않는다.
+   - 리서치는 `리서치 모드`(`탐색형` / `의사결정형`, 아래 [리서치](#리서치))를 적는다.
 3. **제목:** 대상·행동·산출물이 보이는 한국어 한 줄.
 4. **생성:** `--execute create SAM "<제목>" "<본문>" --priority <등급>`. 생성 응답의 식별자를 확인한 뒤에만 접수됐다고 말한다.
 5. 비단순 작업은 [context-pack](../context-pack/SKILL.md)을 적용하고 Pack 경로를 첫 댓글에 남긴다.
@@ -61,8 +61,8 @@ description: Linear 기반 Infinity 작업 운영. 자유 형식 요청을 Linea
 
 1. 우선순위(Urgent→High→Medium→Low→No priority), 같으면 오래된 순으로 **한 번에 하나**를 고른다. In Progress가 이미 3건이면 새로 착수하지 않는다. 같은 프로젝트의 쓰기는 하나씩 한다.
 2. 착수 즉시 `--execute status <ID> "In Progress"`와 착수 댓글(목표·계획·완료 조건)을 남긴다.
-3. [권한 기준](references/permissions.md)을 적용한다. L0·L1은 실행, L2는 자체 승인 조건을 모두 만족할 때만 진행하고 `approval: agent-approved L2`·근거·영향·검증을 댓글에 남긴다. 사용자 명시 승인이 필요한 L2와 L3는 실행하지 않고 [대기](#대기)로 넘긴다.
-4. 판단·산출물·변경이 생기는 작업은 `/home/sam/AGENTS.md`의 실행 방식대로 Planner·Developer·Marketer·Operator 임시 역할이 독립 판단 후 한 번 교차 검토하고, 지니가 통합한다. 복잡도(`simple|medium|complex`)는 역할 참여 여부가 아니라 분량·깊이만 정한다. 역할 세션이 실행되지 못하면 역할당 1회 재시도 후 대기로 둔다.
+3. [권한 기준](references/permissions.md)을 적용한다. L0·L1은 실행, L2는 자체 승인 조건을 모두 만족할 때만 진행하고 `승인: 에이전트 자체 승인 L2`·근거·영향·검증을 댓글에 남긴다. 사용자 명시 승인이 필요한 L2와 L3는 실행하지 않고 [대기](#대기)로 넘긴다.
+4. 판단·산출물·변경이 생기는 작업은 `/home/sam/AGENTS.md`의 실행 방식대로 Planner·Developer·Marketer·Operator 임시 역할이 독립 판단 후 한 번 교차 검토하고, 지니가 통합한다. 복잡도(`단순|보통|복잡`)는 역할 참여 여부가 아니라 분량·깊이만 정한다. 역할 세션이 실행되지 못하면 역할당 1회 재시도 후 대기로 둔다.
 5. 실행 위치는 `클라우드가 준비하고 로컬이 실행한다`. 파일·브라우저·테스트처럼 실제 환경이 필요한 일은 결과를 직접 검증할 수 있는 곳에서 한다. 비단순 코드 작업은 대상 저장소의 workflow-master, 없으면 [공용 workflow-master](../workflow-master/SKILL.md)를 따른다.
 6. 사용자 소유 외부 증거(게시물·반응 수·스크린샷·계정 전용 화면)는 추정하지 않는다.
 7. 진행 중 단계가 바뀌면 짧은 댓글로 현재 상태와 다음 단계를 남긴다. 막히면 원인·영향·다음 조치를 즉시 남긴다.
@@ -70,15 +70,15 @@ description: Linear 기반 Infinity 작업 운영. 자유 형식 요청을 Linea
 
 ### 리서치
 
-- 기본은 `exploratory_research`: 사례·시장 지형·트렌드·"무엇이 있나" 질문. 탐색 지도·주요 갈래·사례·불확실성·열린 질문을 쓰고, 결론·추천으로 성급히 수렴하지 않는다.
-- `decision_research`는 사용자가 결과가 큰 선택(투자·도입·구매·출시·가격·법률·명시적 검증)을 요청할 때만. 결론 먼저, 결론을 바꾸는 조건, 근거·비교, 버린 대안, 다음 결정 하나.
+- 기본은 `탐색형`: 사례·시장 지형·트렌드·"무엇이 있나" 질문. 탐색 지도·주요 갈래·사례·불확실성·열린 질문을 쓰고, 결론·추천으로 성급히 수렴하지 않는다.
+- `의사결정형`은 사용자가 결과가 큰 선택(투자·도입·구매·출시·가격·법률·명시적 검증)을 요청할 때만. 결론 먼저, 결론을 바꾸는 조건, 근거·비교, 버린 대안, 다음 결정 하나.
 - 모드가 모호하면 구매·배포·공개 행동처럼 되돌리기 어려운 결정이 걸릴 때만 한 번 묻는다. 아니면 탐색형으로 하고 추천이 아님을 밝힌다.
 - 세부 계약(최종본 흐름, 근거·반증, 광범위 사례·SNS 수집, 보존 게이트)은 [리서치 계약](references/research.md).
 
 ### 큰 작업·마감
 
 - 하나의 이슈를 단계 묶음(기획→개발→검증)으로 만들지 않는다. 사용자가 체감하는 기능 하나마다 `계획 → 구현/조사 → Red 검증 → 마감 확인`을 끝내고 다음으로 간다. 각 leaf는 최대 30분.
-- 명시된 `deadline`이 있을 때만 leaf를 자동 확장한다. 없으면 계획된 leaf만 마치고 종료한다.
+- 명시된 `마감`이 있을 때만 leaf를 자동 확장한다. 없으면 계획된 leaf만 마치고 종료한다.
 - 계획 양식·실행 측정·Red 프로토콜은 [큰 작업 계약](references/large-tasks.md).
 
 ### 시각 산출물
@@ -103,7 +103,7 @@ In Review로 옮기고 댓글 첫 줄을 `대기: <담당> — <필요한 것>`�
 
 ## 종료
 
-1. **결과 확정:** 요청·`success_evidence`와 대조한다. 산출물은 `/home/sam/workspace/outputs/managed/YYYY-MM-DD/<이슈ID>/`에 요약·근거·관측 시각·변화·다음 행동·`.managed-output.json`과 함께 둔다. 중간물은 `work/`, 사용자에게 줄 답은 `final/`.
+1. **결과 확정:** 요청·`성공 증거`와 대조한다. 산출물은 `/home/sam/workspace/outputs/managed/YYYY-MM-DD/<이슈ID>/`에 요약·근거·관측 시각·변화·다음 행동·`.managed-output.json`과 함께 둔다. 중간물은 `work/`, 사용자에게 줄 답은 `final/`.
 2. **Red 검증:** 산출물이 있는 리서치와 리서치 외 납품물은 독립 Red 검토 `PASS`가 필요하다. 미해결 P0·timeout·미응답은 PASS가 아니다.
 3. **리포트:** 리서치는 전체 Markdown 원문(`final/<slug>-report.md`)과 HTML 요약을 함께 둔다. HTML은 [리포트 템플릿](assets/report-template.html)을 쓰고 `python3 <skill-dir>/scripts/validate_research_report.py <report.html>`을 통과해야 한다. 형식은 [산출물 계약](references/deliverables.md).
 4. **결과 댓글(Archive Card):** 아래 형식으로 남긴다.
@@ -120,16 +120,16 @@ In Review로 옮기고 댓글 첫 줄을 `대기: <담당> — <필요한 것>`�
    - 커밋: repo@sha (원격 확인 결과)
    - URL: 라이브 위치
    - 검증: Red PASS 근거, 테스트·렌더·라이브 확인
-   - metric_result / metric_next_decision (근거 없으면 hold + 이유)
+   - 지표 결과 / 다음 판단 (근거 없으면 보류 + 이유)
    - 사용한 스킬: 이름·용도 (없으면 없음)
    - 남은 위험
    ```
 
-5. **상태:** 검증까지 끝났으면 Done. 성공하지 못한 작업을 Done으로 닫지 않는다. 마감을 놓쳤으면 `deadline_missed` 결과 댓글(완료/미완료 leaf, 실제 차단 원인, 시도한 대안, 자율 재시도 가능 여부, 개선점)을 남기고 In Review.
+5. **상태:** 검증까지 끝났으면 Done. 성공하지 못한 작업을 Done으로 닫지 않는다. 마감을 놓쳤으면 `마감 미달` 결과 댓글(완료/미완료 leaf, 실제 차단 원인, 시도한 대안, 자율 재시도 가능 여부, 개선점)을 남기고 In Review.
 6. **연속성:** 원래 목표가 남아 있으면(설계·조사만 끝났는데 구현·배포가 목표, 결과에 "미구현"·"별도 작업"이 있음) 후속 이슈를 Todo(안전·명확) 또는 Backlog(슬롯 정리 필요)로 만들고 링크한다. 승인이 필요한 다음 행동은 이슈만 만들고 실행하지 않는다. 범위가 늘어난 일은 기존 이슈를 되살리지 않고 새 이슈로.
-7. **지식:** 장기 판단에 재사용할 결과는 Knowledge Lab 승격 여부를 결과 댓글에 `knowledge_decision: promote|retain|supersede`와 이유로 남긴다. 승격하면 해당 저장소 커밋까지 확인한다.
-   - promote 위치: KL `source/infinity/{리서치,마케팅,제품}/YYYY-MM-DD-한국어-제목.md`. `final/`의 최종본을 복사하고 머리에 frontmatter(`title`, `date`, `category`, `linear_id: SAM-…`, `source: outputs/managed/YYYY-MM-DD/<이슈ID>/final/<파일>`)를 붙인다. `source/infinity/README.md` 목록에 한 줄 추가한다.
-   - supersede면 같은 주제의 이전 문서를 새 문서로 교체하고 README 행을 바꾼다. 중간물(`work/`)은 올리지 않는다.
+7. **지식:** 장기 판단에 재사용할 결과는 Knowledge Lab 승격 여부를 결과 댓글에 `지식 승격: 승격|유지|교체`와 이유로 남긴다. 승격하면 해당 저장소 커밋까지 확인한다.
+   - `승격` 위치: KL `source/infinity/{리서치,마케팅,제품}/YYYY-MM-DD-한국어-제목.md`. `final/`의 최종본을 복사하고 머리에 frontmatter(`title`, `date`, `category`, `linear_id: SAM-…`, `source: outputs/managed/YYYY-MM-DD/<이슈ID>/final/<파일>`)를 붙인다. `source/infinity/README.md` 목록에 한 줄 추가한다.
+   - `교체`면 같은 주제의 이전 문서를 새 문서로 교체하고 README 행을 바꾼다. 중간물(`work/`)은 올리지 않는다.
 8. **게시:** 저장소 변경은 의도한 경로만 커밋·push하고 원격 SHA를 확인한다. 화면·배포가 걸린 일은 라이브에서 확인한 뒤에만 완료라고 쓴다.
 
 알림은 Linear가 담당한다. 에이전트는 진행 알림을 따로 보내지 않는다. 사용자에게 직접 말할 것은 승인 요청·즉시 결정이 필요한 차단·의미 있는 실패뿐이다.
