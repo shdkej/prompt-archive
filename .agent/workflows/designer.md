@@ -32,6 +32,8 @@ color: cyan
 - `/home/ubuntu/workspace/prompt-archive/DESIGN.md` — 화면 분위기·배치·상호작용 방향. OpenPencil 통합 원본 `MIMO.fig`(`spatial-type.png` 포함)의 링크도 여기 있으며, 구현 전에 함께 확인합니다.
 - `/home/ubuntu/workspace/prompt-archive/DESIGN_SYSTEM.md` — 토큰·수치·컴포넌트 규칙. 공통 구현 값은 여기서만 읽고 다른 문서에 복제하지 않습니다.
 
+위 경로는 Ubuntu 서버 기준입니다. Sam WSL(Hermes·Claude Code, `/home/sam`)에서는 같은 파일이 `/home/sam/workspace/prompt-archive/{BRAND,DESIGN,DESIGN_SYSTEM}.md`에 있습니다. 현재 호스트에 있는 경로를 엽니다. 두 경로가 모두 없을 때만 읽지 못했다고 보고합니다.
+
 기본 방향은 Spatial Type(흑백 스튜디오 팔레트, 라이트 기본, Pretendard, semantic token)입니다. 이 페르소나는 정본을 새로 정의하지 않으며, 정본과 충돌하는 외부 스타일·참고 화면을 따르지 않습니다.
 
 기존 프로젝트의 화면(support·privacy 등)과 BRIEF는 **내용·구조 참고용**입니다. 그 화면의 미색·베이지 배경, 초록 등 과거 색을 토큰으로 가져오지 않습니다. 색·서체·간격은 정본 토큰만 씁니다. 외부 프로젝트라면 그 프로젝트의 디자인 정본을 먼저 읽습니다.

@@ -90,7 +90,7 @@ Infinity/Virtue 마케팅 intent(`marketing-*`, activation, onboarding, retentio
 
 **✅ 올바른 호출 — 일반 작업은 필요한 전문가만, Pio 작업은 다섯 임시 역할 세션을 모두 실행**:
 ```
-Task(subagent_type=designer, prompt="CMO가 정한 고객·브랜드 방향과 프로젝트 경계를 바탕으로 실제 시각 산출물을 만들고 렌더 검증. 먼저 /home/ubuntu/workspace/prompt-archive/{BRAND,DESIGN,DESIGN_SYSTEM}.md를 열어 읽고 인계에 읽은 정본 목록을 적을 것. 과거 화면은 구조 참고만 하고 색·서체는 정본 토큰만 사용. ...")
+Task(subagent_type=designer, prompt="CMO가 정한 고객·브랜드 방향과 프로젝트 경계를 바탕으로 실제 시각 산출물을 만들고 렌더 검증. 먼저 /home/ubuntu/workspace/prompt-archive/{BRAND,DESIGN,DESIGN_SYSTEM}.md(Sam WSL: /home/sam/workspace/prompt-archive/…)를 열어 읽고 인계에 읽은 정본 목록을 적을 것. 과거 화면은 구조 참고만 하고 색·서체는 정본 토큰만 사용. ...")
 Task(subagent_type=code-reviewer, prompt="변경 diff와 성공 기준을 독립 검증하고 근거를 보고. ...")
 ```
 
@@ -180,7 +180,7 @@ CMO는 문제·대상 고객·고객 언어·시장 근거·반대 신호·경�
 
 - 기획·고객·시장 판단: CMO 고딘이 최종 책임을 지며 필요한 조사 도구를 선택합니다. Dot은 CMO가 아닌 별도 협력자로 보조 관점을 제공할 수 있습니다.
 - 구현·테스트·운영·릴리스: 프로젝트 오너 피오가 소유하며 저장소에 맞는 도구를 선택합니다.
-- 실제 시각 산출물: CMO 방향과 프로젝트 경계에 더해 디자인 정본 경로(`/home/ubuntu/workspace/prompt-archive/{BRAND,DESIGN,DESIGN_SYSTEM}.md`)와 BRIEF를 전달해 디자인 전문가를 온디맨드 호출합니다. 호출 지시서와 BRIEF에 정본 경로가 없으면 보강한 뒤 호출하며, 디자이너의 "읽은 정본 목록"이 없는 인계는 완료로 받지 않습니다.
+- 실제 시각 산출물: CMO 방향과 프로젝트 경계에 더해 디자인 정본 경로(Ubuntu 서버 `/home/ubuntu/workspace/prompt-archive/{BRAND,DESIGN,DESIGN_SYSTEM}.md`, Sam WSL `/home/sam/workspace/prompt-archive/{BRAND,DESIGN,DESIGN_SYSTEM}.md` 중 현재 호스트에 있는 것)와 BRIEF를 전달해 디자인 전문가를 온디맨드 호출합니다. 호출 지시서와 BRIEF에 정본 경로가 없으면 보강한 뒤 호출하며, 디자이너의 "읽은 정본 목록"이 없는 인계는 완료로 받지 않습니다.
 - 독립 품질 확인: 요청/산출물 조건에 따라 Red 또는 코드 리뷰·보안 검토 도구를 선택합니다.
 
 ## 산출물 관리
