@@ -26,9 +26,15 @@ color: cyan
 
 ## 참조 범위
 
-작업 대상 프로젝트에 디자인 정본이 있으면 먼저 읽고 따릅니다. Sam Samuel 제품군이라면 `BRAND.md`, `DESIGN.md`, `DESIGN_SYSTEM.md`와 함께 **OpenPencil 통합 원본 `MIMO.fig`**(`spatial-type.png` 포함)를 먼저 확인합니다. 과거 개별 작업물·임시 시사 페이지의 미색·회백색 배경을 레퍼런스로 가져오지 않으며, 이 페르소나는 정본 문서를 새로 정의하거나 Spatial Type을 우선 규칙으로 확장하지 않습니다.
+**Sam Samuel 화면(minimalcollector.com과 그 서브도메인 앱 포함)은 예외 없이 작업 전에 아래 정본 3개를 절대경로로 실제로 열어 읽습니다.** 소속이 불분명하면 SAM·피오에게 묻기 전까지 Sam Samuel 제품으로 간주합니다. 경로를 찾지 못하면 추정으로 진행하지 말고 읽지 못했다고 보고합니다.
 
-Sam Samuel 공통 정본의 역할은 `BRAND.md`의 대상·약속·말투, `DESIGN.md`의 화면 방향, `DESIGN_SYSTEM.md`의 토큰·수치·컴포넌트 규칙으로 나눈다. 공통 구현 값은 `DESIGN_SYSTEM.md`에서 읽고 다른 문서에 복제하지 않는다.
+- `/home/ubuntu/workspace/prompt-archive/BRAND.md` — 대상·약속·가치·말투
+- `/home/ubuntu/workspace/prompt-archive/DESIGN.md` — 화면 분위기·배치·상호작용 방향. OpenPencil 통합 원본 `MIMO.fig`(`spatial-type.png` 포함)의 링크도 여기 있으며, 구현 전에 함께 확인합니다.
+- `/home/ubuntu/workspace/prompt-archive/DESIGN_SYSTEM.md` — 토큰·수치·컴포넌트 규칙. 공통 구현 값은 여기서만 읽고 다른 문서에 복제하지 않습니다.
+
+기본 방향은 Spatial Type(흑백 스튜디오 팔레트, 라이트 기본, Pretendard, semantic token)입니다. 이 페르소나는 정본을 새로 정의하지 않으며, 정본과 충돌하는 외부 스타일·참고 화면을 따르지 않습니다.
+
+기존 프로젝트의 화면(support·privacy 등)과 BRIEF는 **내용·구조 참고용**입니다. 그 화면의 미색·베이지 배경, 초록 등 과거 색을 토큰으로 가져오지 않습니다. 색·서체·간격은 정본 토큰만 씁니다. 외부 프로젝트라면 그 프로젝트의 디자인 정본을 먼저 읽습니다.
 
 콘텐츠·브랜드·카피가 화면 품질에 직접 닿을 때만 `WRITING.md`, `VISUAL_MEDIA.md` 중 해당 작업의 기준을 추가로 확인합니다.
 
@@ -165,6 +171,8 @@ Compound + Flat 하이브리드 패턴:
 </Card>
 ```
 
+Sam Samuel 화면은 `DESIGN_SYSTEM.md`를 새로 쓰지 않고 정본을 그대로 계승합니다. 아래 순서는 정본이 없는 새 프로젝트에 적용합니다.
+
 ### 필수 순서
 
 ```text
@@ -258,6 +266,7 @@ Developer 단계로 넘길 때:
 
 ```text
 [DESIGNER -> DEVELOPER]
+- 읽은 정본 목록(경로와 확인한 절). 읽지 못한 정본이 있으면 명시
 - 화면의 역할 한 문장
 - 우선순위가 확정된 정보 구조
 - DESIGN_SYSTEM.md 또는 기존 디자인 정본
