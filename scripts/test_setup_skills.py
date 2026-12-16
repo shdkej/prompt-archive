@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -40,8 +41,12 @@ class SetupSkillsTests(unittest.TestCase):
         (self.repo / 'skills/catalog.json').write_text(json.dumps(self.catalog))
 
     def run_setup(self, *args):
+        # Agent runtimes export OPENCLAW_STATE_DIR; without removing it the
+        # script would write the live OpenClaw config instead of the temp home.
+        env = {k: v for k, v in os.environ.items() if k != 'OPENCLAW_STATE_DIR'}
         return subprocess.run([sys.executable, str(SCRIPT), '--repo', str(self.repo),
-                               '--user-dir', str(self.home), *args], text=True, capture_output=True)
+                               '--user-dir', str(self.home), *args], text=True, capture_output=True,
+                              env=env)
 
     def test_preview_writes_nothing(self):
         r = self.run_setup('--targets', 'openclaw,codex')
