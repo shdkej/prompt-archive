@@ -2,7 +2,7 @@
 
 이 문서는 Sam Samuel의 **색상·서체·대비 수치, 컴포넌트와 검증 규칙**을 관리한다. 대상·약속·가치·말투는 [BRAND.md](BRAND.md), 화면의 분위기·배치·상호작용 방향은 [DESIGN.md](DESIGN.md)를 따른다. 다른 공통 문서에는 구현 값을 복제하지 않고 해당 절을 연결한다.
 
-**OpenPencil 통합 원본** · MIMO.fig의 페이지 순서는 ‘브랜드 아이덴티티’, ‘디자인 시스템’, ‘한 장의 종이’, ‘조명 · 라이트’, ‘조명 · 다크’다. 미니멀컬렉터의 디자인시스템 페이지에서 같은 예시를 두 테마로 조작할 수 있다. [웹에서 예시 보기](https://minimalcollector.com/guides/design.html) · [통합 MIMO.fig · Tailscale](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig) · [디자인 시트](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) · [브랜드 시트](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png)
+**OpenPencil 통합 원본** · `MIMO.fig`의 페이지 순서는 ‘브랜드 아이덴티티’, ‘디자인 시스템’, ‘한 장의 종이’, ‘조명 · 라이트’, ‘조명 · 다크’다. 미니멀컬렉터의 디자인시스템 페이지에서 같은 예시를 두 테마로 조작할 수 있다. [웹에서 예시 보기](https://minimalcollector.com/guides/design.html) · [통합 MIMO.fig · Tailscale](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig) · [디자인 시트](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) · [브랜드 시트](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png) · 로컬 정본 `outputs/managed/2026-12-07/local-mimo-brand-sheet/{MIMO.fig,spatial-type.png,MIMO.png}`
 
 **목차**
 
@@ -35,7 +35,8 @@
 - 이 문서는 범용 기반이다. 각 앱은 계승하되, **유연** 항목은 제품 맥락에 맞게 재해석할 수 있다.
 - **고정** 항목은 모든 프로젝트가 계승한다. 라이트 모드를 기본으로 하고, 모드별 팔레트·서체·대비의 정본은 아래 [컬러 토큰](#컬러-토큰)·[타이포그래피](#타이포그래피)·[접근성](#접근성) 절이다.
 - 외부 스타일 제안이 고정 항목과 충돌하면 이 문서를 우선한다.
-- 디자인 작업 전에는 `BRAND.md`, `DESIGN.md`, 이 문서를 실제로 열어 확인한다.
+- 디자인 작업 전에는 `BRAND.md`, `DESIGN.md`, 이 문서와 함께 **통합 원본 `MIMO.fig`**(`spatial-type.png`·`MIMO.png` 포함)를 먼저 실제로 열어 확인한다.
+- 웹 페이지·앱·대시보드·OpenPencil 시트·템플릿·비공개 웹 시사 페이지 등 모든 화면 UI는 `MIMO.fig`와 이 문서의 흑백 스튜디오 팔레트(`--canvas: #ffffff`, `--studio-shade: #f2f2f2`, `--ink: #000000`)를 기본으로 삼는다. 과거 개별 작업물이나 임시 시사 페이지에 남아 있던 미색·회백색·베이지 배경(`#faf7f0`, `#ecece4`, `#eeeee7`, `#f6f5f0`, `#f3f3f1` 등)을 참고하거나 UI 배경 정본으로 복제하지 않는다. (`DESIGN.md`의 `warm cream`은 정물 사진 촬영 배경에만 한정한다.)
 
 ## Hallmark 라이트 프로필
 
