@@ -13,16 +13,16 @@ description: Linear 기반 Infinity 작업 운영. 자유 형식 요청을 Linea
 
 ## 도구
 
-- Linear: `bash /home/sam/workspace/workspace-maestro/scripts/linear.sh <command>`. `~/.env`에서 `LINEAR_API_KEY`만 읽는다. 명령은 [linear-native-node](../../external/linear-native-node/SKILL.md)를 따른다. 쓰기는 `--execute`가 필요하다.
+- Linear: `bash /home/sam/workspace/workspace-maestro/scripts/linear.sh <command>`. `~/.env`에서 `LINEAR_API_KEY`만 읽는다. 기본 명령은 [linear-native-node](../../external/linear-native-node/SKILL.md)를 따르며, 로컬 확장으로 `issue <ID>`가 댓글(`## Comments`)까지 출력하고 `--execute assign <ID> <me|none>` 및 `--execute create ... --assignee me`를 지원한다. 쓰기는 `--execute`가 필요하다.
 - 키를 출력하거나 `~/.env`를 직접 열지 않는다. Linear 출력에는 워크스페이스 정보가 있으므로 외부로 옮기지 않는다.
-- 정기 처리: Hermes 크론 `b8ae7219f679`(Genie Linear inbox)가 15분마다 Todo 변화를 감지해 지니를 깨운다. 구성은 `workspace-maestro/scripts/README.md`.
+- 정기 처리: Hermes 크론 `b8ae7219f679`(Genie Linear inbox)가 15분마다 **미배정 `Todo`**와 미기록 `Done` 변화를 감지해 지니를 깨운다. 담당자(`assignee`)가 지정된 `Todo`는 직접 세션 작업으로 보고 크론이 건드리지 않는다. 구성은 `workspace-maestro/scripts/README.md`.
 
 ## 상태 대응
 
 | Infinity | Linear 상태 | 뜻 | 다음 행동 |
 | --- | --- | --- | --- |
 | Backlog | Backlog | 관찰로 모은 후보 | 사용자가 범위를 고른 뒤에만 Todo로 |
-| Inbox | Todo | 접수되어 실행 대기 | 지니가 하나씩 착수 |
+| Inbox | Todo (미배정) | 접수되어 크론 실행 대기 | 지니 크론이 하나씩 착수 (담당자 지정 Todo는 직접 세션에서 처리) |
 | Active | In Progress | 실행 중 (최대 3건) | 증거와 다음 행동 갱신 |
 | Waiting | In Review + `대기:` 댓글 | 진행 조건 미충족 | 댓글의 대기 담당·재개 조건 확인 |
 | Archive | Done | 검증까지 끝난 결과 | 결과 댓글 확인, 후속 이슈 연결 |
@@ -49,7 +49,7 @@ description: Linear 기반 Infinity 작업 운영. 자유 형식 요청을 Linea
    - 사용자가 직접 말한 절대 마감만 `마감`(시간대 포함)으로 적는다. 추정하지 않는다.
    - 리서치는 `리서치 모드`(`탐색형` / `의사결정형`, 아래 [리서치](#리서치))를 적는다.
 3. **제목:** 대상·행동·산출물이 보이는 한국어 한 줄.
-4. **생성:** `--execute create SAM "<제목>" "<본문>" --priority <등급>`. 생성 응답의 식별자를 확인한 뒤에만 접수됐다고 말한다.
+4. **생성:** `--execute create SAM "<제목>" "<본문>" --priority <등급>`. 크론 자동 처리할 정형 작업은 **미배정**으로 두고, 사용자의 직접 판단·깊은 세션이 필요한 작업은 `--assignee me`로 담당자를 지정한다(이후 변경은 `--execute assign <ID> me|none`). 생성 응답의 식별자를 확인한 뒤에만 접수됐다고 말한다.
 5. 비단순 작업은 [context-pack](../context-pack/SKILL.md)을 적용하고 Pack 경로를 첫 댓글에 남긴다.
 
 라우팅 기준:
