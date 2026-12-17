@@ -31,4 +31,19 @@
 
 - 움직이는 장은 **MP4**(1080×1920, H.264), 멈춘 장은 PNG. GIF는 따로 요청받을 때만 만든다(용량이 크고 256색이라 그라데이션이 거칠다).
 - 캐러셀에는 MP4와 PNG를 섞어 올릴 수 있다. 같은 MP4를 릴스로도 올릴 수 있다.
-- 결과 폴더에 장별 MP4·PNG, 전체 미리보기, 게시 설명(caption.txt), 사진 출처(credits.md), OpenPencil `.fig`와 Blender 스크립트 등 원본을 함께 둔다. 웹 시사는 Tailscale 비공개 경로에서 재생을 확인한다.
+- 결과 폴더에 장별 MP4·PNG, 전체 미리보기(`preview.png`), 시사 페이지(`index.html`), 게시 설명(`caption.txt`), 사진 출처(`credits.md`), OpenPencil `.fig`와 스크립트 등 원본을 함께 둔다.
+
+## Tailscale 비공개 웹 시사
+
+카드뉴스나 릴스 산출물을 완성하면 로컬 전용 지시가 없는 한 Tailscale 비공개 웹 시사 경로까지 열어 링크를 함께 보고한다. 외부 공개(`tailscale funnel`)는 쓰지 않고 tailnet 전용(`tailscale serve`)만 사용한다.
+
+1. **기존 경로·포트 확인.** `tailscale serve status`(WSL에서는 `"/mnt/c/Program Files/Tailscale/tailscale.exe" serve status < /dev/null`)와 리스닝 포트를 먼저 조회해 기존 경로·포트와 겹치지 않는지 확인한다. 경로는 카드뉴스 `/cards/<slug>/`, 릴스 `/reels/<slug>/`를 쓴다.
+2. **로컬 시사 서버 실행.** [serve_preview.py](../assets/serve_preview.py)를 `127.0.0.1` 빈 포트에 띄운다. 기본 `python3 -m http.server`는 HTTP `Range`를 지원하지 않아 모바일 Safari에서 MP4가 재생되지 않을 수 있으므로, `Range`(206)와 숨김 파일 차단을 지원하는 이 스크립트를 쓴다.
+   ```bash
+   python3 assets/serve_preview.py --dir <결과폴더> --port <빈포트> --prefix /cards/<slug>/
+   ```
+3. **Tailscale Serve 연결.** 기존 경로를 건드리지 않고 새 경로만 추가한다.
+   ```bash
+   tailscale serve --bg --set-path=/cards/<slug>/ http://127.0.0.1:<빈포트>
+   ```
+4. **실제 응답 검증.** tailnet에 도달하는 경로(WSL 호스트에서는 Windows `curl.exe`)로 `index.html` HTTP `200`과 MP4의 `Range: bytes=0-1023` → `206 Partial Content` 응답을 직접 확인한 뒤, 시사 URL을 보고하고 `.managed-output.json`에 `tailscale_preview_url`을 남긴다.
