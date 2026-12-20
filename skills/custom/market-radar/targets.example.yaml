@@ -96,6 +96,13 @@ clusters:
         posts_per_run: 30
       - site: disquiet              # /posts list already carries the body; no post pages
         pages: 3
+      # Table-list boards: list -> post page, body only (comments load by script on these sites).
+      - site: dogdrip
+        boards: [computer]          # 컴퓨터 / IT 판
+        posts_per_run: 15
+      - site: ruliweb
+        boards: [community/300034]  # 앱 / 인디 추천 홍보: mostly makers (supply side)
+        posts_per_run: 15
 
     competitor_diffs:             # main text hash; first run stores the baseline only
       - "https://n8n.io/pricing/"
@@ -122,7 +129,8 @@ clusters:
   # Clusters below run in the same weekly pass (default --cluster all). Each has its own seen
   # ledger, history and reports under <home>/clusters/<name>/, and its own agent budget.
   # From the original design: fmkorea (robots.txt blocks all bots) and search-index scraping
-  # (site: queries) are left out; dcinside galleries need checked ids before they are added.
+  # (site: queries) are left out. Checked 2026-12-21: quasarzone serves a bot challenge;
+  # nate pann, mlbpark and naver cafe disallow us in robots.txt; theqoo `talk` needs a login.
   minimal_routine:
     description: "디지털 미니멀리즘, 집중력, 습관, 시간관리, 워라밸"
     theme_categories:
@@ -161,6 +169,33 @@ clusters:
         pages: 2
         posts_per_run: 30
         comments_per_post: 20
+      - site: dcinside
+        galleries:
+          - { id: minimalism, type: minor }     # 미니멀리즘 마이너 갤러리
+        pages: 2
+        min_comments: 2
+        posts_per_run: 20
+      - site: theqoo
+        boards: [square]            # 스퀘어 (일상토크 is members-only)
+        posts_per_run: 15
+      - site: instiz
+        boards: [name]              # 일상
+        posts_per_run: 15
+      - site: ppomppu
+        boards: [daily_life]        # 일상토크
+        posts_per_run: 15
+      - site: ruliweb
+        boards: [community/300147]  # 고민상담
+        posts_per_run: 15
+      - site: dogdrip
+        boards: [consultation]      # 고민 상담 판
+        posts_per_run: 15
+      - site: bobaedream
+        boards: [freeb]             # 자유게시판
+        posts_per_run: 15
+      - site: inven
+        boards: ["2097"]            # 오픈이슈갤러리
+        posts_per_run: 15
     competitor_diffs:
       - "https://todoist.com/pricing"
       - "https://www.notion.so/pricing"
@@ -218,6 +253,21 @@ clusters:
         pages: 2
         posts_per_run: 30
         comments_per_post: 20
+      - site: theqoo
+        boards: [beauty]            # 뷰티 (피부·다이어트 고민이 많다)
+        posts_per_run: 15
+      - site: instiz
+        boards: [name_beauty, name] # 뷰티, 일상
+        posts_per_run: 20
+      - site: ppomppu
+        boards: [daily_life]
+        posts_per_run: 15
+      - site: ruliweb
+        boards: [hobby/300117]      # 음식 갤러리
+        posts_per_run: 15
+      - site: dogdrip
+        boards: [cook, consultation] # 요리 판, 고민 상담 판
+        posts_per_run: 20
     competitor_diffs:
       - "https://www.strava.com/subscribe"
       - "https://www.whoop.com/membership"

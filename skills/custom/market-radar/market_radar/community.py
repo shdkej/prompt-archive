@@ -1,4 +1,5 @@
-"""Korean community collectors: clien, svrforum, dcinside, disquiet. No LLM here.
+"""Korean community collectors: clien, svrforum, dcinside, disquiet, and the table-list boards
+(theqoo, instiz, ppomppu, ruliweb, dogdrip, bobaedream, inven). No LLM here.
 
 Rules shared by every site:
 - honest User-Agent (common.USER_AGENT), the Http client's fixed delay between requests;
@@ -63,6 +64,9 @@ def _get_html(http: Http, robots: Robots, url: str) -> str:
     r = http.get(url)
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code} {url}")
+    if "charset" not in r.headers.get("content-type", "").lower():
+        m = re.search(rb'charset=["\']?([A-Za-z0-9_-]+)', r.content[:4000])
+        r.encoding = m.group(1).decode() if m else "utf-8"  # requests would guess ISO-8859-1
     if "Just a moment" in r.text[:3000] and "challenge" in r.text[:20000]:
         raise RuntimeError(f"bot challenge page {url}")
     return r.text
@@ -379,10 +383,200 @@ def fetch_disquiet(cfg: dict, http: Http, robots: Robots, since: dt.datetime, re
                 score=p["likes"], meta={"likes": p["likes"]}))
 
 
+# ---------------------------------------------------------------- table-list boards (one spec per site)
+#
+# These sites share one shape: a list page of rows (one link per post, sometimes a comment count)
+# and a post page whose body sits in one element. Lists rarely carry full dates, so the date comes
+# from the post page and posts outside the window are dropped after that fetch (bounded by
+# posts_per_run). Body text only: comments on these sites load by script or sit behind extra calls.
+# Checked 2026-12-21 (robots.txt allows the list and post paths; no bot challenge for our UA).
+# Members-only posts (login wall) are skipped; theqoo `talk` is entirely members-only, so it is not a target.
+# Left out: quasarzone (403 bot challenge), fmkorea, nate pann, mlbpark, naver cafe (robots.txt).
+
+BOARD_SITES: dict[str, dict] = {
+    "theqoo": {
+        "list": "https://theqoo.net/{board}?page={page}",
+        "row": "<tr", "skip_row": r'^<tr class="notice',
+        "id": r'href="/{board}/(\d+)', "post": "https://theqoo.net/{board}/{id}",
+        "comments": r'class="replyNum">(\d+)',
+        "body": 'class="rhymix_content xe_content"', "date": r"(\d{4}\.\d{2}\.\d{2} \d{2}:\d{2})",
+    },
+    "instiz": {
+        "list": "https://www.instiz.net/{board}?page={page}",
+        "row": "<tr", "id": r'instiz\.net/{board}/(\d+)', "post": "https://www.instiz.net/{board}/{id}",
+        "comments": r'class="cmt3"[^>]*>(\d+)',
+        "body": 'id="memo_content_1"', "date": r'article:published_time" content="([^"]+)"',
+    },
+    "ppomppu": {
+        "list": "https://www.ppomppu.co.kr/zboard/zboard.php?id={board}&page={page}",
+        "row": "<tr", "id": r'view\.php\?id={board}&[^"]*?no=(\d+)',
+        "post": "https://www.ppomppu.co.kr/zboard/view.php?id={board}&no={id}",
+        "comments": r'baseList-c"[^>]*>(\d+)',
+        "body": "board-contents", "date": r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2})",
+    },
+    "ruliweb": {  # board = "<section>/<number>", e.g. community/300034
+        "list": "https://bbs.ruliweb.com/{board}?page={page}", "list_board": lambda b: b.replace("/", "/board/", 1),
+        "row": '<tr class="table_body', "skip_row": r'^<tr class="table_body[^"]*\b(notice|best)',
+        "id": r'/board/{num}/read/(\d+)', "post": "https://bbs.ruliweb.com/{board}/read/{id}",
+        "comments": r'class="num_reply[^>]*>\D*(\d+)',
+        "body": 'class="view_content', "date": r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})",
+    },
+    "dogdrip": {
+        "list": "https://www.dogdrip.net/{board}?page={page}",
+        # table boards use <tr>; photo boards (cook, userdog) use a webzine list of <li>
+        "row": ["<tr", '<li class="ed flex flex-left flex-middle webzine'],
+        "id": r'data-document-srl="(\d+)"', "post": "https://www.dogdrip.net/{id}",
+        "comments": r'<span class="ed text-primary(?: text-xxsmall)?">\s*(\d+)\s*</span>',
+        "body": 'document_{id}_0 rhymix_content', "date": None, "row_age": True,  # only "N 시간 전" anywhere
+    },
+    "bobaedream": {
+        "list": "https://www.bobaedream.co.kr/list?code={board}&page={page}",
+        "row": "<tr", "id": r'view\?code={board}&(?:amp;)?No=(\d+)',
+        "post": "https://www.bobaedream.co.kr/view?code={board}&No={id}",
+        "comments": r'totreply">(\d+)',
+        "body": 'class="bodyCont"', "date": r"(\d{4}\.\d{2}\.\d{2})&nbsp;\(.\)\s*(\d{2}:\d{2})",
+    },
+    "inven": {
+        "list": "https://www.inven.co.kr/board/webzine/{board}?p={page}",
+        "row": "<tr", "id": r'inven\.co\.kr/board/webzine/{board}/(\d+)',
+        "post": "https://www.inven.co.kr/board/webzine/{board}/{id}",
+        "comments": r'con-comment">\[(\d+)\]',
+        "body": 'id="powerbbsContent"', "date": r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2})",
+    },
+}
+
+
+def _element(raw: str, marker: str) -> str:
+    """Inner HTML of the element whose opening tag contains `marker`, matching nested same-name tags."""
+    i = raw.find(marker)
+    if i < 0:
+        return ""
+    start = raw.rfind("<", 0, i)
+    m = re.match(r"<([a-zA-Z0-9]+)", raw[start:])
+    if not m:
+        return ""
+    tag = m.group(1).lower()
+    body = raw.find(">", i) + 1
+    depth = 1
+    for t in re.compile(rf"<(/?){tag}\b[^>]*>", re.I).finditer(raw, body):
+        depth += -1 if t.group(1) else 1
+        if depth == 0:
+            return raw[body:t.start()]
+    return raw[body:]
+
+
+def _post_date(raw: str, pat: str | None) -> dt.datetime | None:
+    if not pat:
+        return None
+    m = re.search(pat, raw)
+    if not m:
+        return None
+    s = " ".join(g for g in m.groups() if g).replace(".", "-")
+    return _kst(s)
+
+
+_MEMBERS_ONLY = re.compile(r"회원에게만 공개된 글|로그인이 필요합니다|로그인 후 이용")
+_AGE = re.compile(r"(\d+)\s*(분|시간|일)\s*전")
+
+
+def _row_age(row: str, now: dt.datetime) -> dt.datetime | None:
+    m = _AGE.search(html_to_text(row))
+    if not m:
+        return None
+    unit = {"분": "minutes", "시간": "hours", "일": "days"}[m.group(2)]
+    return now - dt.timedelta(**{unit: int(m.group(1))})
+
+
+def parse_board_list(site: str, board: str, raw: str, now: dt.datetime | None = None) -> list[dict]:
+    spec = BOARD_SITES[site]
+    num = board.rsplit("/", 1)[-1]
+    id_re = re.compile(spec["id"].format(board=re.escape(board), num=num))
+    now = now or dt.datetime.now(dt.timezone.utc)
+    for marker in spec["row"] if isinstance(spec["row"], list) else [spec["row"]]:
+        out, seen = [], set()
+        for chunk in raw.split(marker)[1:]:
+            row = marker + chunk
+            if spec.get("skip_row") and re.match(spec["skip_row"], row):
+                continue
+            m = id_re.search(row)
+            if not m or m.group(1) in seen:
+                continue
+            pid = m.group(1)
+            seen.add(pid)
+            title = ""
+            for a in re.finditer(r"<a\b([^>]*)>(.*?)</a>", row, re.S):
+                if pid in a.group(1):
+                    t = re.sub(r"\s+", " ", html_to_text(a.group(2))).strip()
+                    if t and not t.isdigit():
+                        title = t
+                        break
+            c = re.search(spec["comments"], row) if spec.get("comments") else None
+            n = int(c.group(1)) if c else 0
+            if n:  # some sites render the count inside the title link
+                title = re.sub(rf"\s*\(?{n}\)?$", "", title)
+            created = _row_age(row, now) if spec.get("row_age") else None
+            out.append({"id": pid, "title": title, "comments": n, "created": created})
+        if out:
+            return out
+    return []
+
+
+def parse_board_post(site: str, raw: str, pid: str) -> dict:
+    spec = BOARD_SITES[site]
+    body = _element(raw, spec["body"].format(id=pid))
+    return {"text": html_to_text(body).strip(), "created": _post_date(raw, spec.get("date"))}
+
+
+def fetch_board_site(cfg: dict, http: Http, robots: Robots, since: dt.datetime, res: FetchResult) -> None:
+    site = cfg["site"]
+    spec = BOARD_SITES[site]
+    rows: dict[str, dict] = {}
+    for board in cfg.get("boards", []):
+        board = str(board)
+        list_board = spec.get("list_board", lambda b: b)(board)
+        for page in range(1, cfg.get("pages", 2) + 1):
+            url = spec["list"].format(board=list_board, page=page)
+            try:
+                got = parse_board_list(site, board, _get_html(http, robots, url))
+            except Exception as e:  # noqa: BLE001
+                res.errors.append(f"{site} {board} p{page}: {e}")
+                break
+            if not got:
+                res.errors.append(f"{site} {board} p{page}: 0 rows parsed (markup changed?)")
+                break
+            for r in got:
+                if _recent(r["created"], since):
+                    r["board"] = board
+                    rows.setdefault(f"{board}_{r['id']}", r)
+    min_c = cfg.get("min_comments", 0)
+    picked = sorted((r for r in rows.values() if r["comments"] >= min_c),
+                    key=lambda r: r["comments"], reverse=True)
+    for r in picked[:cfg.get("posts_per_run", 20)]:
+        url = spec["post"].format(board=spec.get("list_board", lambda b: b)(r["board"]), id=r["id"])
+        try:
+            post = parse_board_post(site, _get_html(http, robots, url), r["id"])
+        except Exception as e:  # noqa: BLE001
+            res.errors.append(f"{site} post {r['board']}/{r['id']}: {e}")
+            continue
+        if _MEMBERS_ONLY.search(post["text"][:300]):
+            continue  # members-only post: we do not log in
+        if not post["text"] and not r["title"]:
+            res.errors.append(f"{site} post {r['board']}/{r['id']}: empty body (markup changed?)")
+            continue
+        created = post["created"] or r["created"]
+        if not _recent(created, since):
+            continue
+        text = post["text"] or r["title"]
+        res.items.append(make_item(
+            source_id=f"{site}_{r['board'].replace('/', '_')}_{r['id']}", source=res.source, kind="post",
+            url=url, title=r["title"], text=text, author=None, created_at=_iso(created),
+            score=r["comments"], meta={"board": r["board"], "comments": r["comments"]}))
+
+
 # ---------------------------------------------------------------- entry point
 
 SITES = {"clien": fetch_clien, "svrforum": fetch_svrforum, "dcinside": fetch_dcinside,
-         "disquiet": fetch_disquiet}
+         "disquiet": fetch_disquiet, **{name: fetch_board_site for name in BOARD_SITES}}
 
 
 def fetch_community(cfg: dict, http: Http, cap: int, robots: Robots | None = None,

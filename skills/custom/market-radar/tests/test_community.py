@@ -79,10 +79,35 @@ DQ_LIST = """
 <span role="img" aria-label="추천 3"></span></article>
 """
 
+THEQOO_LIST = """<table><tbody>
+<tr class="notice"><td class="title"><a href="/square/1">공지</a></td></tr>
+<tr><td class="no">2</td><td class="title"><a href="/square/4440">구독 앱 정리 중인데 &amp; 추천</a>
+<a href="/square/4440#4440_comment" class="replyNum">12</a></td><td class="time">00:38</td></tr>
+<tr><td class="title"><a href="/square/4441">조용한 글</a></td></tr>
+</tbody></table>"""
+
+THEQOO_POST = """<div class="rd_body clear"><article itemprop="articleBody"><div class="rhymix_content xe_content">
+<p>본문 <div>중첩 블록</div> 끝</p></div></article></div><span class="date">2026.12.20 09:30</span>
+<div class="rhymix_content xe_content">댓글은 무시</div>"""
+
+DOGDRIP_WEBZINE = """<ul><li> <span class="title"><a href="/cook/9?sort_index=popular" data-document-srl="9">사이드 위젯</a></span></li></ul>
+<li class="ed flex flex-left flex-middle webzine"><a href="/cook/500?page=1" class="ed title-link" data-document-srl="500">
+ 아침 루틴 앱 써봤는데 </a><span class="ed text-primary text-xxsmall">7</span>
+ <span class="ed text-muted"><i class="far fa-clock"></i> 5 시간 전</span></li>
+<li class="ed flex flex-left flex-middle webzine"><a href="/cook/400" data-document-srl="400">옛날 글</a>
+ <span class="ed text-muted">12 일 전</span></li>"""
+
+DOGDRIP_POST = """<div class="document_500_0 rhymix_content xe_content"><p>앱 알림이 너무 많아요</p></div>"""
+
+INSTIZ_LOCKED = """<meta property="article:published_time" content="2026-12-20T12:44:00+09:00">
+<div id="memo_content_1" class="memo_content">죄송해요, 회원에게만 공개된 글이에요 로그인 후 이용해 주세요</div>"""
+
 
 class FakeResp:
-    def __init__(self, text, status=200):
+    def __init__(self, text, status=200, headers=None):
         self.text, self.status_code, self.content = text, status, text.encode("utf-8")
+        self.headers = headers if headers is not None else {"content-type": "text/html; charset=UTF-8"}
+        self.encoding = "utf-8"
 
     def raise_for_status(self):
         if self.status_code >= 400:
@@ -136,6 +161,22 @@ class ParserTest(unittest.TestCase):
         self.assertEqual((p["id"], p["author"], p["likes"]), ("A2C643", "JptmGeo", 3))
         self.assertEqual(p["text"], "zerocal 1.3 출시\n바뀐 것")
 
+    def test_board_list_skips_notice_and_reads_counts(self):
+        rows = C.parse_board_list("theqoo", "square", THEQOO_LIST)
+        self.assertEqual([(r["id"], r["title"], r["comments"]) for r in rows],
+                         [("4440", "구독 앱 정리 중인데 & 추천", 12), ("4441", "조용한 글", 0)])
+        post = C.parse_board_post("theqoo", THEQOO_POST, "4440")
+        self.assertIn("중첩 블록", post["text"])
+        self.assertNotIn("댓글은 무시", post["text"])  # stops at the matching </div>
+        self.assertEqual(post["created"], dt.datetime(2026, 12, 20, 9, 30, tzinfo=C.KST))
+
+    def test_board_webzine_rows_age_and_title_count(self):
+        rows = C.parse_board_list("dogdrip", "cook", DOGDRIP_WEBZINE, now=NOW)
+        self.assertEqual([(r["id"], r["title"], r["comments"]) for r in rows],
+                         [("500", "아침 루틴 앱 써봤는데", 7), ("400", "옛날 글", 0)])
+        self.assertEqual(rows[0]["created"], NOW - dt.timedelta(hours=5))
+        self.assertEqual(rows[1]["created"], NOW - dt.timedelta(days=12))
+
 
 class FetchTest(unittest.TestCase):
     def test_clien_end_to_end_with_window_and_comments(self):
@@ -179,6 +220,32 @@ class FetchTest(unittest.TestCase):
         self.assertIn("bot challenge", res.errors[0])
         with mock.patch.dict(C.SITES, {}, clear=True):
             self.assertIn("unknown community site", C.fetch_community({"site": "x"}, http, 5).errors[0])
+
+    def test_board_site_window_members_only_and_ids(self):
+        allow = "User-agent: *\nAllow: /"
+        http = FakeHttp({"/robots.txt": allow, "/cook?page=": DOGDRIP_WEBZINE, "dogdrip.net/500": DOGDRIP_POST})
+        res = C.fetch_community({"site": "dogdrip", "boards": ["cook"], "pages": 1}, http, 50, now=NOW)
+        self.assertEqual([(i["source_id"], i["text"], i["url"]) for i in res.items],
+                         [("dogdrip_cook_500", "앱 알림이 너무 많아요", "https://www.dogdrip.net/500")])
+        self.assertNotIn("https://www.dogdrip.net/400", http.calls)  # 12 days old: never fetched
+        self.assertEqual(res.errors, [])
+        http = FakeHttp({"/robots.txt": allow, "/name?page=": '<tr><a href="https://www.instiz.net/name/7">t</a></tr>',
+                         "instiz.net/name/7": INSTIZ_LOCKED})
+        res = C.fetch_community({"site": "instiz", "boards": ["name"], "pages": 1}, http, 50, now=NOW)
+        self.assertEqual((res.items, res.errors), ([], []))  # login wall: skipped quietly
+
+    def test_ruliweb_board_path_and_missing_charset(self):
+        lst = '<tr class="table_body blocktarget"><a class="subject_link" href="https://bbs.ruliweb.com/hobby/board/300117/read/42?page=1">밥</a><span class="num_reply">(3)</span></tr>'
+        post = '<div class="view_content autolink"><p>식단 기록</p></div> 2026-12-20 10:00:00'
+        http = FakeHttp({"/robots.txt": "User-agent: *\nAllow: /", "board/300117?page=": lst, "/read/42": post})
+        res = C.fetch_community({"site": "ruliweb", "boards": ["hobby/300117"], "pages": 1}, http, 50, now=NOW)
+        self.assertEqual([(i["source_id"], i["title"], i["score"], i["url"]) for i in res.items],
+                         [("ruliweb_hobby_300117_42", "밥", 3, "https://bbs.ruliweb.com/hobby/board/300117/read/42")])
+        r = FakeResp("x", headers={"content-type": "text/html"})
+        r.content = '<meta charset="euc-kr">'.encode()
+        with mock.patch.object(FakeHttp, "get", return_value=r):
+            C._get_html(FakeHttp({}), mock.Mock(allowed=lambda u: True), "https://x.test/")
+        self.assertEqual(r.encoding, "euc-kr")
 
 
 if __name__ == "__main__":
