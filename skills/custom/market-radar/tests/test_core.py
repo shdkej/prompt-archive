@@ -224,5 +224,66 @@ class TestPipelineCycle(unittest.TestCase):
         self.assertEqual((m["verify"]["verified"], m["verify"]["irrelevant"], m["verify"]["dlq"]), (2, 1, 0))
 
 
+    def test_signal_items_survive_per_source_cap(self):
+        noise = [make_item(source_id=f"hn_n{i}", source="hn", kind="comment", url=f"https://x/{i}",
+                           text="A perfectly ordinary comment about the weather and nothing else. " * 2 + str(i),
+                           author=f"n{i}") for i in range(5)]
+        self.cfg["runtime"]["max_raw_items_per_source"] = 3
+        paths = Paths(self.tmp.name, "2026-W51")
+        with mock.patch.object(F, "fetch_hn", return_value=F.FetchResult("hn", items=noise + [dict(i) for i in self.items])):
+            m = pipeline.collect(self.cfg, paths, "solo_agent")
+        kept = [json.loads(l)["source_id"] for l in paths.week_file("filtered").read_text().splitlines()]
+        self.assertEqual(kept, ["hn_0", "hn_1", "hn_2"])  # signal items first, noise cut by the cap
+        self.assertEqual(m["counts"]["over_raw_cap"], 5)
+
+
+class FakeResp:
+    def __init__(self, data, status=200):
+        self.status_code, self._d = status, data
+        self.headers = {"content-type": "application/json; charset=utf-8"}
+
+    def json(self):
+        return self._d
+
+
+class TestArcticShift(unittest.TestCase):
+    def test_paging_skips_and_urls(self):
+        calls = []
+
+        def get(url, params=None, **kw):
+            calls.append((url.rsplit("/", 2)[-2], dict(params)))
+            if "/posts/" in url:
+                if "before" not in params:  # first page full -> page again with before
+                    rows = [{"id": f"p{i}", "author": "a", "created_utc": str(1000 - i), "title": f"t{i}",
+                             "selftext": "body"} for i in range(100)]
+                    rows[0]["selftext"] = "[removed]"
+                    rows[1]["author"] = "AutoModerator"
+                    return FakeResp({"data": rows})
+                return FakeResp({"data": [{"id": "p_last", "author": "b", "created_utc": "800", "title": "x",
+                                           "selftext": "y"}]})
+            return FakeResp({"data": [{"id": "c1", "author": "c", "created_utc": "900", "body": "hello",
+                                       "link_id": "t3_p5"}, {"id": "c2", "author": "d", "body": "[deleted]"}]})
+
+        http = mock.Mock(get=get)
+        with mock.patch.dict("os.environ", {}, clear=True):
+            res = F.fetch_reddit([{"subreddit": "SaaS", "max_posts": 150, "max_comments": 50}], http, 10)
+        self.assertEqual(res.errors, [])
+        posts = [i for i in res.items if i["kind"] == "post"]
+        self.assertEqual(len(posts), 99)  # 101 fetched, [removed] and AutoModerator dropped, no cap in fetcher
+        self.assertEqual(posts[0]["source_id"], "rd_p2")
+        self.assertEqual(calls[1][1]["before"], 901)
+        c = [i for i in res.items if i["kind"] == "comment"]
+        self.assertEqual([i["source_id"] for i in c], ["rdc_c1"])
+        self.assertEqual(c[0]["url"], "https://www.reddit.com/r/SaaS/comments/p5/_/c1/")
+
+    def test_error_payload_is_source_error(self):
+        http = mock.Mock(get=lambda url, params=None, **kw: FakeResp({"error": "Timeout"}))
+        with mock.patch.object(F.time, "sleep") as slept:
+            res = F.fetch_reddit([{"subreddit": "SaaS"}], http, 10, backend="arctic_shift")
+        slept.assert_called_once_with(10)  # one retry, then a source error
+        self.assertEqual(res.items, [])
+        self.assertIn("Timeout", res.errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()

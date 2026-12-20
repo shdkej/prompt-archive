@@ -16,7 +16,7 @@ from pathlib import Path
 from . import community as K
 from . import fetchers as F
 from .common import (Http, Paths, read_json, read_jsonl, utcnow, write_json, write_jsonl)
-from .prefilter import compile_filters, run_prefilter, wtp_regexes
+from .prefilter import classify, compile_filters, run_prefilter, wtp_regexes
 from .report import render_report, render_summary
 from .state import (Seen, active_theme_hints, breaker, commit_pages, load_history, log_dlq,
                     read_feedback, save_history, theme_strength, update_themes)
@@ -61,7 +61,7 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
     quota: dict = {}
     results: list[F.FetchResult] = []
     if c.get("reddit"):
-        results.append(F.fetch_reddit(c["reddit"], http, per_cap))
+        results.append(F.fetch_reddit(c["reddit"], http, per_cap, c.get("reddit_backend", "auto")))
     if c.get("hacker_news"):
         results.append(F.fetch_hn(c["hacker_news"], http, per_cap))
     if c.get("app_store_reviews"):
@@ -79,6 +79,8 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
         results.append(F.fetch_youtube(c["youtube"], http, quota))
 
     seen = Seen(paths)
+    filters = compile_filters(cfg)
+    over_source = 0
     raw, pending, errors, videos = [], {}, {}, []
     per_source_raw: dict[str, int] = {}
     fresh_by_source: list[list[dict]] = []
@@ -99,14 +101,17 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
                 continue
             uniq |= {it["source_id"], it["content_hash"]}
             bucket.append(it)
-        fresh_by_source.append(bucket)
+        # signal-bearing items first (stable), then the per-source cap: a large source such as
+        # reddit keeps its matching posts instead of whatever came first
+        bucket.sort(key=lambda it: classify(it, filters)[0] != "pass")
+        over_source += max(0, len(bucket) - per_cap)
+        fresh_by_source.append(bucket[:per_cap])
     # round-robin across sources so one large source cannot starve the others at the cap
     max_raw = rt.get("max_raw_items_per_run", 300)
     fresh = [it for group in zip_longest(*fresh_by_source) for it in group if it is not None]
-    over_raw = max(0, len(fresh) - max_raw)
+    over_raw = max(0, len(fresh) - max_raw) + over_source
     fresh = fresh[:max_raw]
 
-    filters = compile_filters(cfg)
     queue, fstats = run_prefilter(fresh, filters, rt.get("max_llm_items_per_run", 80),
                                   rt.get("audit_sample_rate", 0.05), seed=paths.week)
     page_diffs = [it for it in queue if it["kind"] == "page_diff"]

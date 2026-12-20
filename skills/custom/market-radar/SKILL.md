@@ -85,7 +85,8 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
 
 | 증상 | 원인과 조치 |
 | --- | --- |
-| reddit 0건 + `text/html` 오류 | 익명 접근 차단. `REDDIT_CLIENT_ID/SECRET`(script 앱) 필요 |
+| reddit 0건 + `text/html` 오류 | OAuth 키가 틀렸거나 `reddit_backend: oauth`인데 키가 없다. 키를 고치거나 `auto`로 두면 Arctic Shift로 수집한다 |
+| reddit `arctic-shift` 오류 | 공개 아카이브 장애나 사용량 제한. 다음 주에 9일 구간으로 다시 받는다. 계속되면 Reddit script 앱 키를 넣는다 |
 | youtube 자막 `IpBlocked` | 서버 IP 차단. 제목·설명·댓글로 계속 진행되고 공백은 "미판정"이 늘어난다. `transcript: off`로 꺼도 된다 |
 | competitor 403 / "JS-rendered or blocked" | 해당 URL은 정적 수집이 안 된다. 다른 공개 페이지(changelog, RSS)로 바꾼다 |
 | community `0 rows parsed (markup changed?)` | 사이트 마크업이 바뀌었다. `market_radar/community.py`의 해당 파서와 `tests/test_community.py` 예시 HTML을 함께 고친다 |

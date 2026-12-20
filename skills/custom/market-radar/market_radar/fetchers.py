@@ -81,7 +81,90 @@ class _RedditAuth:
         return r.json()
 
 
-def fetch_reddit(cfg: list[dict], http: Http, cap: int) -> FetchResult:
+ARCTIC = "https://arctic-shift.photon-reddit.com/api"
+_SKIP_AUTHORS = {"AutoModerator", "[deleted]"}
+_SKIP_BODIES = {"", "[removed]", "[deleted]"}
+
+
+def _arctic_page(http: Http, kind: str, sub: str, after: int, before: int | None, fields: str) -> list[dict]:
+    params = {"subreddit": sub, "after": after, "limit": 100, "sort": "desc", "fields": fields}
+    if before:
+        params["before"] = before
+    err = ""
+    for attempt in range(2):  # the archive returns occasional transient 422 / timeouts
+        if attempt:
+            time.sleep(10)
+        r = http.get(f"{ARCTIC}/{kind}/search", params=params)
+        if r.status_code == 200 and "json" in r.headers.get("content-type", ""):
+            d = r.json()
+            if not d.get("error"):
+                return d.get("data") or []
+            err = f"arctic-shift {kind} r/{sub}: {d['error']}"
+        else:
+            err = f"HTTP {r.status_code} arctic-shift {kind} r/{sub}: {getattr(r, 'text', '')[:120]}"
+    raise RuntimeError(err)
+
+
+def _arctic_recent(http: Http, kind: str, sub: str, after: int, limit: int, fields: str) -> list[dict]:
+    """Newest first, paged with `before` until `limit` rows or the window start."""
+    out: list[dict] = []
+    before = None
+    while len(out) < limit:
+        page = _arctic_page(http, kind, sub, after, before, fields)
+        out.extend(page)
+        if len(page) < 100:
+            break
+        before = int(page[-1]["created_utc"])
+    return out[:limit]
+
+
+def fetch_reddit_arctic(cfg: list[dict], http: Http, cap: int, days: int = 9) -> FetchResult:
+    """Arctic Shift public archive of Reddit (no key). Rows are captured seconds after posting,
+    so score / num_comments are ~0 and cannot rank; the prefilter picks the signal instead.
+    The archive lags Reddit by a few days: a 9-day window plus seen-ids keeps weeks gap-free."""
+    res = FetchResult("reddit")
+    after = int(time.time()) - days * 86400
+    for sub in cfg:
+        name = sub["subreddit"]
+        try:
+            posts = _arctic_recent(http, "posts", name, after, sub.get("max_posts", 100),
+                                   "id,author,created_utc,title,selftext,num_comments")
+            comments = _arctic_recent(http, "comments", name, after, sub.get("max_comments", 100),
+                                      "id,author,created_utc,body,link_id")
+        except Exception as e:  # noqa: BLE001
+            res.errors.append(f"r/{name}: {e}")
+            continue
+        for p in posts:
+            body = p.get("selftext") or ""
+            if p.get("author") in _SKIP_AUTHORS or body in ("[removed]", "[deleted]"):
+                continue  # removed by mods or the author; link posts ("") stay as title-only
+            res.items.append(make_item(
+                source_id=f"rd_{p['id']}", source=f"reddit/r/{name}", kind="post",
+                url=f"https://www.reddit.com/r/{name}/comments/{p['id']}/",
+                title=p.get("title", ""), text=body,
+                author=p.get("author"), created_at=to_iso(p.get("created_utc")),
+                meta={"via": "arctic_shift"}))
+        for c in comments:
+            body = c.get("body") or ""
+            if c.get("author") in _SKIP_AUTHORS or body in _SKIP_BODIES:
+                continue
+            link = str(c.get("link_id") or "").removeprefix("t3_")
+            res.items.append(make_item(
+                source_id=f"rdc_{c['id']}", source=f"reddit/r/{name}", kind="comment",
+                url=f"https://www.reddit.com/r/{name}/comments/{link}/_/{c['id']}/",
+                text=body, author=c.get("author"), created_at=to_iso(c.get("created_utc")),
+                meta={"parent_post": f"rd_{link}", "via": "arctic_shift"}))
+    # no cap here: max_posts / max_comments bound each subreddit, and collect() applies the
+    # per-source cap after moving signal-bearing items to the front
+    return res
+
+
+def fetch_reddit(cfg: list[dict], http: Http, cap: int, backend: str = "auto") -> FetchResult:
+    """backend: auto (OAuth when REDDIT_CLIENT_ID/SECRET are set, else Arctic Shift),
+    oauth, or arctic_shift."""
+    has_keys = bool(os.environ.get("REDDIT_CLIENT_ID") and os.environ.get("REDDIT_CLIENT_SECRET"))
+    if backend == "arctic_shift" or (backend == "auto" and not has_keys):
+        return fetch_reddit_arctic(cfg, http, cap)
     res = FetchResult("reddit")
     try:
         api = _RedditAuth(http)

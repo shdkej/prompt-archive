@@ -18,16 +18,20 @@ clusters:
   solo_agent:
     description: "1인 개발·사업자, 자동화, AI 에이전트, 웹 SaaS 운영"
 
-    # Anonymous reddit .json is blocked (403 or an HTML block page; checked 2026-12-20).
-    # Create a free "script" app at https://www.reddit.com/prefs/apps and set
-    # REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET in the env file.
+    # Reddit backend: auto = OAuth when REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET are set
+    # (free "script" app at https://www.reddit.com/prefs/apps), else the Arctic Shift public
+    # archive (arctic-shift.photon-reddit.com, no key). Anonymous reddit .json is blocked
+    # (403 or an HTML block page; checked 2026-12-20).
+    # Arctic Shift: newest posts/comments of the last 9 days (the archive lags a few days),
+    # score is captured at posting time so it cannot rank; max_posts / max_comments bound volume.
+    reddit_backend: auto
     reddit:
-      - { subreddit: solopreneur, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
-      - { subreddit: SaaS,        sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
-      - { subreddit: SideProject, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
-      - { subreddit: AI_Agents,   sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
-      - { subreddit: n8n,         sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
-      - { subreddit: selfhosted,  sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: solopreneur, max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: SaaS,        max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: SideProject, max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: AI_Agents,   max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: n8n,         max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: selfhosted,  max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
 
     hacker_news:
       hits_per_query: 20

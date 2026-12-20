@@ -32,7 +32,7 @@ cp "$SKILL/targets.example.yaml" /home/ubuntu/workspace/market-radar/data/config
 | 키 | 용도 | 없을 때 |
 | --- | --- | --- |
 | `GOG_YOUTUBE_API_KEY` | YouTube Data API v3 (`targets.yaml`의 `api_key_env`) | YouTube 소스 건너뜀 |
-| `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | Reddit script 앱 OAuth | 익명 접근은 차단돼 0건 |
+| `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | Reddit script 앱 OAuth (선택) | Arctic Shift 공개 아카이브로 수집 (`reddit_backend: auto`) |
 | `MARKET_RADAR_AUTHOR_SALT` | 작성자 해시 솔트(임의 긴 문자열) | 기본 솔트 사용(비권장) |
 
 YouTube 할당량: 검색어 1개당 약 110유닛(검색 100 + 영상·채널·댓글). 검색어 3개 기준 주 1회 약 340유닛이며 일 한도 10,000 안이다.
