@@ -39,6 +39,19 @@
       ]
     },
     {
+      "path": "skills/custom/market-radar",
+      "scope": "shared",
+      "openclaw": [
+        "skills/market-radar"
+      ],
+      "codex": [
+        {
+          "name": "market-radar",
+          "path": "skills/custom/market-radar"
+        }
+      ]
+    },
+    {
       "path": "skills/custom/daily-news",
       "scope": "shared",
       "openclaw": [

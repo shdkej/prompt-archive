@@ -26,6 +26,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 - 앱·웹 시장 조사 — [app-web-market-research](custom/app-web-market-research/SKILL.md)
 - 고객 문제와 대응 사례 조사 — [customer-case-finder](custom/customer-case-finder/SKILL.md)
+- 주간 시장 신호 레이더(수집·검증·리포트, OpenClaw 크론용) — [market-radar](custom/market-radar/SKILL.md)
 - 외부 AI 저장소와 내 설정 비교 — [harness-compare](custom/harness-compare/SKILL.md)
 - 도구 후보 수집·평가 — [tool-curator](custom/tool-curator/SKILL.md)
 - 마케팅 스킬 53개 안내·선택 — [marketing-skills](custom/marketing-skills/SKILL.md). OpenClaw 공용에만 연결한다.

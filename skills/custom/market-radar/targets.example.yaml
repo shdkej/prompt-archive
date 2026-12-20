@@ -1,0 +1,85 @@
+# market-radar targets — copy to <MARKET_RADAR_HOME>/config/targets.yaml and edit there.
+# Numbers live only in this file (single source of truth).
+version: "1.0"
+
+runtime:
+  max_raw_items_per_source: 120   # per-fetcher cap
+  max_raw_items_per_run: 300      # fresh (unseen) items kept per run, round-robin across sources
+  max_llm_items_per_run: 80       # rule-filter passes handed to the agent
+  batch_size: 12                  # items per agent batch file
+  audit_sample_rate: 0.05         # share of filter drops sent anyway, to measure filter recall
+  request_delay_sec: 2.5
+  circuit_breaker:
+    min_raw_fetched: 5            # below this total -> DEGRADED
+    max_verify_fail_rate: 0.30    # agent outputs failing invariants -> DEGRADED
+    # per-source: 0 items with errors, or < 30% of its 4-week median -> DEGRADED
+
+clusters:
+  solo_agent:
+    description: "1인 개발·사업자, 자동화, AI 에이전트, 웹 SaaS 운영"
+
+    # Anonymous reddit .json is blocked (403 or an HTML block page; checked 2026-12-20).
+    # Create a free "script" app at https://www.reddit.com/prefs/apps and set
+    # REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET in the env file.
+    reddit:
+      - { subreddit: solopreneur, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: SaaS,        sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: SideProject, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: AI_Agents,   sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: n8n,         sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: selfhosted,  sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+
+    hacker_news:
+      hits_per_query: 20
+      queries: ["alternative to", "I'd pay for", "tired of subscription", "manually every", "solo founder"]
+
+    app_store_reviews:            # 1-3 star reviews, last 14 days, iTunes RSS (ids looked up once)
+      countries: ["kr"]
+      max_rating: 3
+      pages: 2
+      targets:                    # examples — replace with the apps you actually compete with
+        - { app_name: "캐시노트" }
+        - { app_name: "삼쩜삼" }
+        - { app_name: "Notion" }
+        - { app_name: "ChatGPT" }
+
+    feeds:
+      - { name: geeknews, feed_url: "https://news.hada.io/rss/news" }
+
+    competitor_diffs:             # main text hash; first run stores the baseline only
+      - "https://n8n.io/pricing/"
+      - "https://www.make.com/en/pricing"
+      - "https://zapier.com/pricing"
+      - "https://linear.app/changelog"
+
+    youtube:
+      enabled: true
+      api_key_env: GOG_YOUTUBE_API_KEY   # YouTube Data API v3 key (free quota 10,000 units/day)
+      region: KR
+      language: ko
+      order: viewCount
+      published_within_days: 30
+      videos_per_query: 10
+      comments_per_video: 20
+      transcript_delay_sec: 6
+      transcript: auto            # auto | off. Datacenter IPs are often blocked -> falls back to title+description
+      transcript_languages: ["ko", "en"]
+      hook_seconds: 45
+      hook_min_views: 10000         # ignore tiny videos when ranking views/subscribers outliers
+      queries: ["1인 사업 자동화", "AI 에이전트 활용", "1인 개발 수익화"]
+
+filters:
+  min_chars: { ko: 40, en: 80 }
+  # at least one group must match to reach the agent (reviews / page diffs bypass this gate)
+  include_signal_regex:
+    wtp_ko: '(돈\s*내고|유료\s*(결제|라도|버전)|구독\s*(취소|해지|끊|아깝|비싸)|가격\s*(인상|너무|부담)|월\s*\d+\s*원|평생\s*결제|돈\s*아깝)'
+    wtp_en: '(?i)(i.?d pay for|willing to pay|cancel(ing|led)? my subscription|too expensive|pricing (hike|increase)|one-time (payment|purchase)|worth paying)'
+    complexity_pain_ko: '(너무\s*복잡|기능이?\s*너무\s*많|무거워|심플한\s*(거|앱|툴|서비스)|가벼운\s*(거|앱|툴)|정착\s*못|갈아타|대체(할|제|품| 서비스| 앱))'
+    complexity_pain_en: '(?i)(too bloated|overcomplicated|simpler alternative|just want a simple|lightweight alternative|switching from|alternative to)'
+    workaround_ko: '(매번\s*(수동|직접|복붙)|노가다|엑셀(로|에)\s*(정리|관리)|노션(으로|에)\s*직접|자동화\s*(하고\s*싶|어떻게|안\s*되)|일일이\s*(확인|정리|옮))'
+    workaround_en: '(?i)(manually (doing|tracking|copying)|in a spreadsheet|hacked together|duct.?tape|wish (this|it) (was )?automated|tired of doing .* manually)'
+    pain_ko: '(제일\s*불편|불편해|아쉬운\s*점|왜\s*이\s*기능이?\s*없|동기화\s*(안|오류|깨)|연동\s*(안|불가)|버그\s*(때문|심하)|포기했|때려치|없나요|있나요\?)'
+    pain_en: '(?i)(frustrated with|deal.?breaker|missing feature|sync (broken|issue|fails)|hate how|stopped using|why doesn.?t .* have|is there (an?|any) (app|tool))'
+  exclude_noise_regex:
+    ko: '(추천인\s*코드|레퍼럴|협찬|쿠팡\s*파트너스|할인\s*링크|무료\s*강의\s*신청|오픈채팅방|단톡방\s*모집|정치|국힘|민주당|주식\s*리딩|코인\s*선물)'
+    en: '(?i)(use my referral|promo code|affiliate link|check out my (course|newsletter)|dm me for|crypto signal|hiring now|\[hiring\])'

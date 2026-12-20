@@ -1,0 +1,4 @@
+requests>=2.31
+PyYAML>=6.0
+# optional: transcripts for YouTube hook/gap checks (often IP-blocked on datacenter hosts)
+youtube-transcript-api>=1.0
