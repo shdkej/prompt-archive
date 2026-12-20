@@ -18,6 +18,7 @@ from . import fetchers as F
 from .common import (Http, Paths, read_json, read_jsonl, utcnow, write_json, write_jsonl)
 from .prefilter import classify, compile_filters, run_prefilter, wtp_regexes
 from .report import render_report, render_summary
+from .report_html import render_html
 from .state import (Seen, active_theme_hints, breaker, commit_pages, load_history, log_dlq,
                     read_feedback, save_history, theme_strength, update_themes)
 from .verify import verify_gaps, verify_outputs
@@ -328,6 +329,7 @@ def report(cfg: dict, paths: Paths, prev_report: Path | None) -> dict:
         "lang_share": _lang_share(verified),
     }
     paths.report.write_text(render_report(ctx), encoding="utf-8")
+    paths.report_html.write_text(render_html(ctx, str(paths.report)), encoding="utf-8")
     summary = render_summary(ctx, paths.report)
     paths.summary.write_text(summary, encoding="utf-8")
 
