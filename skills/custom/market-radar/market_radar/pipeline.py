@@ -10,18 +10,17 @@
 from __future__ import annotations
 
 import re
-from itertools import zip_longest
 from pathlib import Path
 
 from . import community as K
 from . import fetchers as F
 from .common import (Http, Paths, read_json, read_jsonl, utcnow, write_json, write_jsonl)
-from .prefilter import classify, compile_filters, run_prefilter, wtp_regexes
+from .prefilter import compile_filters, select_for_agent, wtp_regexes
 from .report import render_report, render_summary
 from .report_html import render_html
 from .state import (Seen, active_theme_hints, breaker, commit_pages, load_history, log_dlq,
                     read_feedback, save_history, theme_strength, update_themes)
-from .verify import verify_gaps, verify_outputs
+from .verify import theme_categories, verify_gaps, verify_outputs
 
 TEXT_LIMIT = 1500
 QUESTION = re.compile(r"\?|？|(어떻게|없나요|있나요|되나요|추천|알려주|궁금|how do|is there|any (app|tool))", re.I)
@@ -81,10 +80,8 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
 
     seen = Seen(paths)
     filters = compile_filters(cfg)
-    over_source = 0
-    raw, pending, errors, videos = [], {}, {}, []
+    raw, fresh, pending, errors, videos = [], [], {}, {}, []
     per_source_raw: dict[str, int] = {}
-    fresh_by_source: list[list[dict]] = []
     uniq: set[str] = set()
     dup = 0
     for r in results:
@@ -94,27 +91,18 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
         for k, v in r.pending_state.items():
             pending.setdefault(k, {}).update(v)
         videos += r.youtube_videos
-        bucket = []
         for it in r.items:
             raw.append(it)
             if seen.is_seen(it) or it["source_id"] in uniq or it["content_hash"] in uniq:
                 dup += 1
                 continue
             uniq |= {it["source_id"], it["content_hash"]}
-            bucket.append(it)
-        # signal-bearing items first (stable), then the per-source cap: a large source such as
-        # reddit keeps its matching posts instead of whatever came first
-        bucket.sort(key=lambda it: classify(it, filters)[0] != "pass")
-        over_source += max(0, len(bucket) - per_cap)
-        fresh_by_source.append(bucket[:per_cap])
-    # round-robin across sources so one large source cannot starve the others at the cap
-    max_raw = rt.get("max_raw_items_per_run", 300)
-    fresh = [it for group in zip_longest(*fresh_by_source) for it in group if it is not None]
-    over_raw = max(0, len(fresh) - max_raw) + over_source
-    fresh = fresh[:max_raw]
+            fresh.append(it)
 
-    queue, fstats = run_prefilter(fresh, filters, rt.get("max_llm_items_per_run", 80),
-                                  rt.get("audit_sample_rate", 0.05), seed=paths.week)
+    # every fresh item is classified; the agent budget is spread across strata (subreddit,
+    # board, query) with a random panel, so the regexes rank instead of gate
+    queue, fstats = select_for_agent(fresh, filters, rt.get("max_llm_items_per_run", 80),
+                                     rt.get("random_sample_share", 0.3), seed=paths.week)
     page_diffs = [it for it in queue if it["kind"] == "page_diff"]
     agent_queue = [it for it in queue if it["kind"] != "page_diff"]
 
@@ -126,12 +114,14 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
             old.unlink()
     size = rt.get("batch_size", 12)
     hints = active_theme_hints(paths)
+    categories = theme_categories(c)
     batches = []
     for n, i in enumerate(range(0, len(agent_queue), size), start=1):
         bid = f"batch_{n:02d}"
         write_json(bd / f"{bid}.input.json", {
             "batch_id": bid, "week": paths.week, "contract": "references/extract-contract.md",
             "output_file": f"{bid}.output.json", "theme_hints": hints,
+            "theme_categories": categories,
             "items": [_agent_item(it) for it in agent_queue[i:i + size]]})
         batches.append(bid)
 
@@ -156,7 +146,7 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
     manifest = {
         "week": paths.week, "cluster": cluster, "collected_at": utcnow().isoformat(timespec="seconds"),
         "stage": "collected", "http_requests": http.requests, "youtube_quota_units": quota.get("units", 0),
-        "counts": {"raw": len(raw), "duplicate": dup, "over_raw_cap": over_raw, "fresh": len(fresh),
+        "counts": {"raw": len(raw), "duplicate": dup, "fresh": len(fresh),
                    "filter": fstats, "page_diffs": len(page_diffs), "agent_items": len(agent_queue),
                    "youtube_videos": len(videos)},
         "per_source_raw": per_source_raw, "errors": errors, "pending_state": pending,
@@ -206,7 +196,8 @@ def verify(cfg: dict, paths: Paths) -> dict:
             res = {"verified": [], "irrelevant": [], "failed": [], "missing_ids": sorted(inputs)}
             reason = err
         else:
-            res = verify_outputs(outputs, inputs, wtp)
+            cats = {c["key"] for c in inp["theme_categories"]} if inp.get("theme_categories") else None
+            res = verify_outputs(outputs, inputs, wtp, cats)
             reason = "missing_output_row"
         verified += res["verified"]
         irrelevant += res["irrelevant"]
@@ -240,6 +231,7 @@ def verify(cfg: dict, paths: Paths) -> dict:
         write_json(bd / "retry_01.input.json", {
             "batch_id": "retry_01", "week": paths.week, "contract": "references/extract-contract.md",
             "output_file": "retry_01.output.json", "theme_hints": active_theme_hints(paths),
+            "theme_categories": theme_categories(cfg["clusters"][m["cluster"]]),
             "previous_errors": {sid: pending_retry[sid]["reasons"] for sid in retry_ids},
             "items": [_agent_item(by_id[sid]) for sid in retry_ids]})
         m["retry_round"] = 1
@@ -264,10 +256,16 @@ def verify(cfg: dict, paths: Paths) -> dict:
     final_ok = {v["source_id"]: v for v in verified}
     dlq = [d for d in dlq if d.get("source_id") not in final_ok]
     write_jsonl(paths.week_file("verified"), final_ok.values())
+    # every id the agent answered validly: the base for relevance rates and the seen ledger
+    answered = [{"source_id": v["source_id"], "relevant": True, "author_role": v["author_role"],
+                 **{k: v[k] for k in ("source", "stratum", "sample", "regex_match")}}
+                for v in final_ok.values()]
+    answered += [{**i, "relevant": False} for i in irrelevant]
+    write_jsonl(paths.week_file("extracted"), answered)
     log_dlq(paths, dlq + [{"stage": "gap", **g} for g in gaps["failed"]])
     m["verify"] = {"status": status, "verified": len(final_ok), "irrelevant": len(irrelevant),
+                   "relevance_rate": round(len(final_ok) / len(answered), 3) if answered else None,
                    "dlq": len(dlq), "retry_ids": len(retry_ids),
-                   "audit_relevant": sum(1 for i in final_ok.values() if i["audit_sample"]),
                    "gaps_verified": len(gaps["verified"]), "gaps_failed": len(gaps["failed"]),
                    "gaps_unverifiable": len(gaps["unverifiable"])}
     m["stage"] = "verified" if status == "done" else "retry_pending"
@@ -302,7 +300,9 @@ def report(cfg: dict, paths: Paths, prev_report: Path | None) -> dict:
     v = m["verify"]
     failed_ids = {d["source_id"] for d in dlq if d.get("source_id")}
     fail_rate = (len(failed_ids) / agent_items) if agent_items else None
-    reasons = breaker(paths, cfg, m["per_source_raw"], m["errors"], m["counts"]["raw"], fail_rate)
+    answered = list(read_jsonl(paths.week_file("extracted")))
+    reasons = breaker(paths, cfg, m["per_source_raw"], m["errors"], m["counts"]["raw"], fail_rate,
+                      relevance=(len(answered), v.get("relevance_rate")))
     status = "DEGRADED" if reasons else "OK"
 
     themes = update_themes(paths, verified)
@@ -314,7 +314,9 @@ def report(cfg: dict, paths: Paths, prev_report: Path | None) -> dict:
         theme_rows.append({"theme_key": k, "label_ko": t["label_ko"], **theme_strength(t)})
     theme_rows.sort(key=lambda r: (r["weeks"], r["authors"], r["mentions"]), reverse=True)
 
-    audit_n = m["counts"]["filter"].get("audit_sample", 0)
+    cats = theme_categories(cfg["clusters"][m["cluster"]])
+    weeks = [r["week"] for r in load_history(paths) if r.get("week") != paths.week][-3:] + [paths.week]
+    cat_rows = category_table(paths, cats, weeks)
     ctx = {
         "week": paths.week, "cluster": m["cluster"], "status": status, "reasons": reasons,
         "counts": m["counts"], "verify": v, "fail_rate": fail_rate,
@@ -322,7 +324,7 @@ def report(cfg: dict, paths: Paths, prev_report: Path | None) -> dict:
         "verified": verified, "dlq": dlq, "gaps": gaps, "page_diffs": page_diffs,
         "hook_min_views": (cfg["clusters"][m["cluster"]].get("youtube") or {}).get("hook_min_views", 10000),
         "videos": videos, "themes": theme_rows,
-        "audit": {"sampled": audit_n, "relevant": v.get("audit_relevant", 0)},
+        "panel": panel_stats(answered), "categories": cat_rows, "category_weeks": weeks,
         "feedback": read_feedback(prev_report) if prev_report else {},
         "youtube_quota_units": m.get("youtube_quota_units", 0),
         "generated_at": utcnow().isoformat(timespec="seconds"),
@@ -333,10 +335,16 @@ def report(cfg: dict, paths: Paths, prev_report: Path | None) -> dict:
     summary = render_summary(ctx, paths.report)
     paths.summary.write_text(summary, encoding="utf-8")
 
-    Seen(paths).commit(paths, filtered)
+    # only items with a final decision become "seen": rule drops, page diffs and agent answers.
+    # DLQ rows and items outside this week's sample stay eligible for a later run.
+    done = {a["source_id"] for a in answered}
+    Seen(paths).commit(paths, [it for it in filtered
+                               if it["source_id"] in done or it["kind"] == "page_diff"
+                               or (it.get("filter") or {}).get("decision") in ("short", "noise", "deleted")])
     commit_pages(paths, m.get("pending_state", {}))
     save_history(paths, {"week": paths.week, "status": status, "per_source_raw": m["per_source_raw"],
                          "counts": m["counts"], "verify": v, "fail_rate": fail_rate,
+                         "answered": len(answered), "relevance_rate": v.get("relevance_rate"),
                          "finalized_at": ctx["generated_at"]})
     m["stage"] = "reported"
     m["status"] = status
@@ -345,6 +353,82 @@ def report(cfg: dict, paths: Paths, prev_report: Path | None) -> dict:
                                                      "fail_rate", "per_source_raw", "errors",
                                                      "youtube_quota_units", "generated_at")})
     return {"status": status, "report": str(paths.report), "summary": summary}
+
+
+STAR_AUTHORS = 3
+
+
+def _next_action(r: dict) -> str:
+    if r["demand_authors"] >= STAR_AUTHORS and r["solo_yes"] and r["wtp_explicit"]:
+        act = "검증 착수: 작성자 인터뷰·랜딩 테스트"
+    elif r["demand_authors"] >= STAR_AUTHORS and r["solo_yes"]:
+        act = "지불 의사 확인: 지금 쓰는 돈·대안을 묻기"
+    elif r["demand_authors"] >= STAR_AUTHORS:
+        act = "1인 빌드 어려움: 좁은 틈새를 찾거나 보류"
+    elif r["demand_authors"]:
+        act = "관찰: 다음 주 반복되는지 보기"
+    else:
+        act = "수요 근거 없음: 공급 동향만"
+    if r["supply"] > r["demand_mentions"]:
+        act += " · 만드는 사람 글이 더 많음"
+    return act
+
+
+def category_table(paths: Paths, cats: list[dict], weeks: list[str]) -> list[dict]:
+    """Cross-week counts per fixed theme category from the verified files of `weeks`.
+
+    Demand counts only end users (and unclear authors); builders and vendors posting about
+    their own product are counted apart as supply.
+    """
+    label = {c["key"]: c["label_ko"] for c in cats}
+    rows: dict[str, dict] = {}
+    for w in weeks:
+        for x in read_jsonl(paths.data / "verified" / f"{w}.jsonl"):
+            key = x.get("theme_category") or "other"
+            key = key if key in label else "other"
+            r = rows.setdefault(key, {"key": key, "label_ko": label[key], "weeks": set(), "authors": set(),
+                                      "sources": set(), "demand_mentions": 0, "supply": 0,
+                                      "wtp_explicit": 0, "solo_yes": 0, "this_week": 0})
+            if x.get("author_role") in ("builder", "vendor"):
+                r["supply"] += 1
+                continue
+            r["demand_mentions"] += 1
+            r["weeks"].add(w)
+            r["authors"].add(x.get("author_hash") or x["source_id"])
+            r["sources"].add(x["source"].split("/")[0])
+            r["wtp_explicit"] += x.get("wtp_level") == "explicit"
+            r["solo_yes"] += x.get("buildable_by_solo") == "yes"
+            r["this_week"] += w == paths.week
+    out = []
+    for r in rows.values():
+        r = {**r, "weeks": len(r["weeks"]), "demand_authors": len(r["authors"]),
+             "source_types": len(r["sources"])}
+        del r["authors"], r["sources"]
+        # "other" is a catch-all, not a theme: never starred, ranked last
+        r["star"] = (r["key"] != "other" and r["demand_authors"] >= STAR_AUTHORS
+                     and (r["source_types"] >= 2 or r["weeks"] >= 2))
+        r["next_action"] = _next_action(r)
+        out.append(r)
+    out.sort(key=lambda r: (r["key"] != "other", r["star"], r["demand_authors"], r["wtp_explicit"],
+                            r["solo_yes"], -r["supply"]), reverse=True)
+    return out
+
+
+def panel_stats(answered: list[dict]) -> dict:
+    """Random-panel rates: share of real signal per source, and how much the regexes catch."""
+    panel = [a for a in answered if a.get("sample") == "random"]
+    by_src: dict[str, dict] = {}
+    for a in panel:
+        s = by_src.setdefault(a["source"].split("/")[0], {"n": 0, "relevant": 0, "demand": 0})
+        s["n"] += 1
+        s["relevant"] += a["relevant"]
+        s["demand"] += a["relevant"] and a.get("author_role") in ("end_user", "unclear")
+    rel = [a for a in panel if a["relevant"]]
+    return {"n": len(panel), "relevant": len(rel),
+            "regex_caught": sum(1 for a in rel if a.get("regex_match")),
+            "by_source": by_src,
+            "roles": {r: sum(1 for a in answered if a.get("author_role") == r)
+                      for r in ("end_user", "builder", "vendor", "unclear")}}
 
 
 def _lang_share(verified: list[dict]) -> dict:

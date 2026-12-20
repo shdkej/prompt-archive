@@ -156,6 +156,12 @@ class FetchTest(unittest.TestCase):
         self.assertIn("robots.txt disallows", res.errors[0])
         self.assertEqual(http.calls, ["https://disquiet.io/robots.txt"])
 
+    def test_robots_server_error_denies_missing_allows(self):
+        http = FakeHttp({"/robots.txt": 503})
+        self.assertFalse(C.Robots(http).allowed("https://disquiet.io/"))
+        http = FakeHttp({})  # 404 -> no robots.txt -> allowed
+        self.assertTrue(C.Robots(http).allowed("https://disquiet.io/"))
+
     def test_dc_min_comments_and_svr_full_text(self):
         http = FakeHttp({"/robots.txt": "User-agent: *\nAllow: /", "lists/?id=programming": DC_LIST,
                          "view/?id=programming&no=2945824": DC_POST})

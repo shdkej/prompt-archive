@@ -90,12 +90,15 @@ def save_history(paths: Paths, row: dict) -> None:
 
 
 def breaker(paths: Paths, cfg: dict, per_source_raw: dict, source_errors: dict,
-            total_raw: int, verify_fail_rate: float | None) -> list[str]:
+            total_raw: int, verify_fail_rate: float | None,
+            relevance: tuple[int, float | None] = (0, None)) -> list[str]:
     cb = cfg.get("runtime", {}).get("circuit_breaker", {})
     reasons = []
     if total_raw < cb.get("min_raw_fetched", 5):
         reasons.append(f"총 수집 {total_raw}건 < 최소 {cb.get('min_raw_fetched', 5)}건")
-    hist = [r for r in load_history(paths) if r.get("week") != paths.week][-4:]
+    # baselines come from healthy weeks only, so a slow decline cannot lower its own bar
+    hist = [r for r in load_history(paths)
+            if r.get("week") != paths.week and r.get("status", "OK") == "OK"][-4:]
     for src in sorted(set(per_source_raw) | set(source_errors)):
         n = per_source_raw.get(src, 0)
         past = [r.get("per_source_raw", {}).get(src, 0) for r in hist]
@@ -107,6 +110,15 @@ def breaker(paths: Paths, cfg: dict, per_source_raw: dict, source_errors: dict,
     mx = cb.get("max_verify_fail_rate", 0.3)
     if verify_fail_rate is not None and verify_fail_rate > mx:
         reasons.append(f"검증 실패율 {verify_fail_rate:.0%} > {mx:.0%}")
+    # an agent that answers "not relevant" to everything produces valid but empty output
+    answered, rate = relevance
+    min_answered = cb.get("min_answered_for_relevance", 20)
+    past_rates = [r["relevance_rate"] for r in hist if r.get("relevance_rate") is not None]
+    med_rate = statistics.median(past_rates) if past_rates else None
+    if answered >= min_answered and rate == 0:
+        reasons.append(f"관련 판정 0건 (에이전트 응답 {answered}건)")
+    elif answered >= min_answered and rate is not None and med_rate and rate < med_rate * 0.3:
+        reasons.append(f"관련 판정 비율 {rate:.0%} (직전 정상 주 중앙값 {med_rate:.0%}의 30% 미만)")
     return reasons
 
 

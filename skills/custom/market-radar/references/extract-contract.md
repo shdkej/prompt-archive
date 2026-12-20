@@ -12,6 +12,7 @@
     {
       "source_id": "입력의 source_id 그대로",
       "is_relevant": true,
+      "author_role": "end_user | builder | vendor | unclear",
       "signal_type": "pain_point | feature_gap | pricing_complaint | workaround",
       "wtp_level": "none | implicit | explicit",
       "exact_quote": "입력 text(또는 title)에서 한 글자도 바꾸지 않고 복사한 1~2문장",
@@ -19,10 +20,13 @@
       "persona_basis": "quoted | inferred",
       "current_workaround": "원문에 나온 현재 임시방편, 없으면 null",
       "summary_ko": "핵심 문제와 제품화 힌트, 120자 이내",
+      "theme_category": "입력 theme_categories의 key 하나",
       "theme_key": "kebab-case 영문 슬러그, 예: notion-too-complex",
-      "theme_label_ko": "테마 한국어 이름, 40자 이내"
+      "theme_label_ko": "테마 한국어 이름, 40자 이내",
+      "buildable_by_solo": "yes | no",
+      "solo_reason_ko": "1인 빌드 가능 여부의 이유, 60자 이내"
     },
-    { "source_id": "…", "is_relevant": false }
+    { "source_id": "…", "is_relevant": false, "author_role": "builder" }
   ]
 }
 ```
@@ -30,10 +34,19 @@
 ### 판정 규칙
 
 - `is_relevant: true`는 **작성자 본인이 겪는** 미충족 문제·불만·대안 탐색·임시방편이 원문에 있을 때만. 뉴스 요약, 홍보, 성공담, 단순 질문 없는 정보글은 `false`.
+- 입력의 약 30%는 규칙 정규식과 무관한 **무작위 표본**이다. 대부분 `false`가 정상이며, 억지로 신호를 찾지 않는다. 이 표본으로 소스별 실제 신호 비율을 잰다.
+- `author_role`은 **모든 행**에 쓴다. 글의 목적으로 정한다.
+  - `end_user`: 자기가 겪는 문제를 말한다. 창업자가 자기 사업의 고충(고객 확보 등)을 말해도 여기다.
+  - `builder`: 자기가 만든 제품·프로젝트를 소개하거나 출시한다("I built", "Show HN", "만들었습니다", "소개합니다").
+  - `vendor`: 판매·영업·광고가 목적이다.
+  - `unclear`: 판단할 근거가 없다.
+  - `builder`·`vendor` 글은 관련 신호여도 수요가 아니라 **공급 동향**으로 집계된다.
+- `buildable_by_solo`: 한 사람이 3개월 안에 팔 수 있는 해결책을 만들 수 있으면 `yes`. 기업 영업, 규제 인허가, 하드웨어, 대규모 데이터·네트워크 효과가 필요하면 `no`. `solo_reason_ko`에 이유를 한 줄로 쓴다.
+- `theme_category`: 입력 `theme_categories`의 `key` 중 하나만 쓴다. 맞는 것이 없으면 `other`. 목록 밖의 값은 실패한다. 이 분류로 주를 넘어 수요를 센다.
 - `exact_quote`: 번역·요약·줄임표·따옴표 추가 금지. 공백·대소문자 차이만 허용된다. 한국어 10자, 영어 20자 이상, 400자 이하.
 - `wtp_level: explicit`: 돈을 내겠다/냈다/구독을 끊었다를 **인용문 안에서** 말할 때만. 인용문이 지불 표현 정규식과 맞지 않으면 코드가 `implicit`로 내린다.
 - `persona_basis`: 원문에 사용자군이 직접 나오면 `quoted`, 추론이면 `inferred`(리포트에 "추정" 표시).
-- `theme_key`: 입력의 `theme_hints`에 같은 문제가 있으면 **그 키를 재사용**한다. 새 문제일 때만 새 키를 만든다. 테마는 "같은 해결책으로 풀릴 문제" 단위로 묶는다.
+- `theme_key`: `theme_category` 아래의 세부 문제다. 입력의 `theme_hints`에 같은 문제가 있으면 **그 키를 재사용**한다. 새 문제일 때만 새 키를 만든다. 테마는 "같은 해결책으로 풀릴 문제" 단위로 묶는다.
 - `url` 필드를 쓰지 않는다. URL·작성일·점수는 코드가 `source_id`로 붙인다. `url` 필드가 있으면 그 행은 실패한다.
 - 재시도 파일(`retry_01`)에는 `previous_errors`가 있다. 사유를 보고 고친다. 재시도는 한 번뿐이다.
 

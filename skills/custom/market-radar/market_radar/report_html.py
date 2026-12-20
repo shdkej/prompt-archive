@@ -1,8 +1,8 @@
 """One-page A4 HTML digest of the weekly report. Code-only rendering (no LLM).
 
 The full Markdown report stays the source of truth. This page keeps the few
-things worth reading first: pipeline health, strongest signals, themes,
-competitor changes and YouTube hooks. Item counts are capped so the sheet
+things worth reading first: the week's judgement, the cross-week theme ranking,
+demand signals a solo builder can act on, supply posts and competitor changes. Item counts are capped so the sheet
 fits one A4 page; the inline script sets ``data-fit`` so a headless render can
 verify it (``ok`` | ``overflow``).
 """
@@ -11,11 +11,13 @@ from __future__ import annotations
 
 from html import escape
 
+from .report import ROLE_KO, judgement, split_signals
+
 SIGNAL_KO = {"pain_point": "불편·고통", "feature_gap": "기능 공백",
              "pricing_complaint": "가격 불만", "workaround": "임시방편"}
 STATUS_TONE = {"OK": "ok", "DEGRADED": "warn"}
 
-MAX_WTP, MAX_WORKAROUND, MAX_THEMES, MAX_DIFFS, MAX_VIDEOS, MAX_GAPS = 4, 3, 5, 3, 3, 3
+MAX_SIGNALS, MAX_CATS, MAX_SUPPLY, MAX_DIFFS, MAX_VIDEOS, MAX_GAPS = 5, 6, 4, 3, 3, 3
 
 
 def _e(s) -> str:
@@ -36,11 +38,12 @@ def _pct(x: float | None) -> str:
     return "-" if x is None else f"{x:.0%}"
 
 
-def _signal(v: dict) -> str:
+def _signal(v: dict, cat_label: dict) -> str:
     href = _href(v.get("url"))
     src = _e(v["source"])
     link = f'<a href="{href}">{src}</a>' if href else src
-    meta = [SIGNAL_KO.get(v["signal_type"], v["signal_type"]), f"WTP {v['wtp_level']}"]
+    meta = [cat_label.get(v.get("theme_category"), "기타"),
+            SIGNAL_KO.get(v["signal_type"], v["signal_type"]), f"WTP {v['wtp_level']}"]
     if v.get("target_persona"):
         meta.append("대상 " + _cut(v["target_persona"], 24) + (" (추정)" if v.get("persona_basis") == "inferred" else ""))
     return (f'<li><p class="sum">{_e(_cut(v["summary_ko"], 90))}</p>'
@@ -50,32 +53,37 @@ def _signal(v: dict) -> str:
 
 def render_html(c: dict, report_path: str = "") -> str:
     k, v = c["counts"], c["verify"]
-    ver = c["verified"]
-    wtp = [x for x in ver if x["wtp_level"] == "explicit"]
-    wk = [x for x in ver if x["wtp_level"] != "explicit"
-          and (x["signal_type"] == "workaround" or x.get("current_workaround"))]
-    themes = sorted(c["themes"], key=lambda t: (t["weeks"] >= 2 or t["authors"] >= 3, t["authors"], t["mentions"]),
-                    reverse=True)[:MAX_THEMES]
+    cat_label = {r["key"]: r["label_ko"] for r in c["categories"]}
+    fit, _unfit, supply = split_signals(c["verified"])
     tone = STATUS_TONE.get(c["status"], "warn")
     reasons = _cut("; ".join(c["reasons"]), 150)
 
-    funnel = [("수집", k["raw"]), ("신규", k["fresh"]), ("필터 통과", k["filter"].get("pass", 0)),
-              ("검증 통과", v["verified"]), ("DLQ", v["dlq"])]
+    funnel = [("수집", k["raw"]), ("신규", k["fresh"]), ("에이전트 판정", k["agent_items"]),
+              ("검증 통과", v["verified"]), ("1인 가능 수요", len(fit))]
     funnel_html = "".join(f'<div><b>{n}</b><span>{_e(t)}</span></div>' for t, n in funnel)
+    judge = "".join(f"<li>{_e(_cut(x.replace('**', ''), 140))}</li>" for x in judgement(c))
 
-    def block(title: str, items: list[str], empty: str) -> str:
-        body = f'<ul>{"".join(items)}</ul>' if items else f'<p class="empty">{_e(empty)}</p>'
+    def block(title: str, items: list[str], empty: str, cls: str = "") -> str:
+        body = f'<ul class="{cls}">{"".join(items)}</ul>' if items else f'<p class="empty">{_e(empty)}</p>'
         return f'<section><h2>{_e(title)}</h2>{body}</section>'
 
-    s_wtp = block(f"지불 의사 명시 ({len(wtp)})", [_signal(x) for x in wtp[:MAX_WTP]], "이번 주 해당 없음")
-    s_wk = block(f"임시방편으로 버티는 신호 ({len(wk)})", [_signal(x) for x in wk[:MAX_WORKAROUND]], "이번 주 해당 없음")
+    s_fit = block(f"수요 신호 · 1인 빌드 가능 ({len(fit)})", [_signal(x, cat_label) for x in fit[:MAX_SIGNALS]],
+                  "이번 주 해당 없음")
+    s_sup = block(f"공급 동향 · 만드는 사람 글 ({len(supply)})",
+                  [f'<li>{_e(_cut(x["summary_ko"], 60))} <span class="meta">{_e(ROLE_KO.get(x.get("author_role"), ""))}'
+                   f' · {_e(x["source"])}</span></li>' for x in supply[:MAX_SUPPLY]], "이번 주 해당 없음", "plain")
 
+    weeks = c["category_weeks"]
+    rows = c["categories"][:MAX_CATS]
     th_rows = "".join(
-        f'<tr><td>{"★ " if t["weeks"] >= 2 or t["authors"] >= 3 else ""}{_e(_cut(t["label_ko"], 34))}</td>'
-        f'<td>{t["weeks"]}</td><td>{t["authors"]}</td><td>{t["mentions"]}</td></tr>' for t in themes)
-    s_th = (f'<section><h2>테마 (★ 2주 이상 또는 작성자 3명 이상)</h2>'
-            + (f'<table><thead><tr><th>테마</th><th>주</th><th>작성자</th><th>언급</th></tr></thead>'
-               f'<tbody>{th_rows}</tbody></table>' if th_rows else '<p class="empty">이번 주 테마 없음</p>')
+        f'<tr><td>{"★ " if r["star"] else ""}{_e(_cut(r["label_ko"], 20))}</td><td>{r["demand_authors"]}</td>'
+        f'<td>{r["weeks"]}</td><td>{r["wtp_explicit"]}</td><td>{r["solo_yes"]}</td><td>{r["supply"]}</td>'
+        f'<td class="act">{_e(_cut(r["next_action"], 44))}</td></tr>' for r in rows)
+    s_th = (f'<section><h2>테마 순위 · 최근 {len(weeks)}주 누적 ({_e(weeks[0])}~{_e(weeks[-1])})</h2>'
+            + (f'<table><thead><tr><th>테마</th><th>실사용자</th><th>주</th><th>WTP</th><th>1인</th><th>공급</th>'
+               f'<th>다음 행동</th></tr></thead><tbody>{th_rows}</tbody></table>'
+               if th_rows else '<p class="empty">아직 테마 없음</p>')
+            + '<p class="meta note">★ = 실사용자 3명 이상이면서 2주 이상 또는 소스 2종 이상. 만드는 사람·판매자 글은 공급으로 따로 셉니다.</p>'
             + '</section>')
 
     diffs = c["page_diffs"]
@@ -87,24 +95,14 @@ def render_html(c: dict, report_path: str = "") -> str:
               + (f'<ul class="plain">{d_items}</ul>{more}' if diffs else '<p class="empty">변경 없음 (첫 주는 기준선만 저장)</p>')
               + '</section>')
 
-    vids = c["videos"]
-    yt = ""
-    if vids:
-        pool = [x for x in vids if x["views"] >= c.get("hook_min_views", 10000)]
-        top = sorted(pool, key=lambda x: (x["outlier_ratio"] or 0, x["views"]), reverse=True)[:MAX_VIDEOS]
-        li = "".join(
-            f'<li><a href="{_href(x["url"])}">{_e(_cut(x["title"], 46))}</a> '
-            f'<span class="meta">{_e(_cut(x["channel"], 18))} · 조회 {x["views"]:,} · 비율 {x["outlier_ratio"]}</span></li>'
-            for x in top)
-        g = c["gaps"]
+    g = c["gaps"]
+    if g["verified"]:
         gl = "".join(f'<li><b>{_e(_cut(gp["topic_keyword"], 24))}</b> '
                      f'<span class="meta">{_e(_cut(gp.get("note_ko"), 60))}</span></li>'
                      for gp in g["verified"][:MAX_GAPS])
-        yt = (f'<section><h2>YouTube 후킹 상위 {len(top)}</h2><ul class="plain">{li or "<li class=empty>해당 없음</li>"}</ul>'
-              f'<h2 class="sub">내용 공백 (검증 {len(g["verified"])} · 미판정 {len(g["unverifiable"])})</h2>'
-              f'<ul class="plain">{gl or "<li class=empty>검증된 공백 없음</li>"}</ul></section>')
+        yt = f'<section><h2>YouTube 내용 공백 ({len(g["verified"])})</h2><ul class="plain">{gl}</ul></section>'
     else:
-        yt = '<section><h2>YouTube</h2><p class="empty">이번 주 수집 없음</p></section>'
+        yt = ""  # hooks and unverified gaps stay in the Markdown report
 
     errs = sorted(c["errors"])
     err_line = (f'소스 오류: {_e(", ".join(errs[:6]))}' if errs else "소스 오류 없음")
@@ -151,6 +149,10 @@ table {{ width:100%; border-collapse:collapse; font-size:8.5pt; }}
 th {{ text-align:right; font-weight:600; color:var(--muted); font-size:7.8pt; padding-bottom:.8mm; }}
 th:first-child,td:first-child {{ text-align:left; }}
 td {{ text-align:right; padding:.9mm 0; border-top:1px solid var(--line); }}
+.judge {{ font-size:9pt; line-height:1.4; gap:.8mm; padding-left:3mm; border-left:3px solid var(--ink); }}
+td.act {{ text-align:left; padding-left:3mm; color:var(--ink2); }}
+th:last-child {{ text-align:left; padding-left:3mm; }}
+.note {{ margin-top:1mm; }}
 footer {{ font-size:7.2pt; color:var(--muted); line-height:1.4; border-top:1px solid var(--line); padding-top:1.6mm; }}
 </style></head>
 <body><main class="sheet" id="sheet">
@@ -158,9 +160,11 @@ footer {{ font-size:7.2pt; color:var(--muted); line-height:1.4; border-top:1px s
 <div class="status {tone}">{_e(c["status"])}</div></header>
 {f'<p class="reason">점검: {_e(reasons)}</p>' if reasons else ''}
 <div class="funnel">{funnel_html}</div>
+<ul class="judge">{judge}</ul>
+{s_th}
 <div class="cols">
-<div class="col">{s_wtp}{s_wk}</div>
-<div class="col">{s_th}{s_diff}{yt}</div>
+<div class="col">{s_fit}</div>
+<div class="col">{s_sup}{s_diff}{yt}</div>
 </div>
 <footer>{footer}</footer>
 </main>

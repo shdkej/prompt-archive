@@ -7,6 +7,7 @@ Run from the skill folder (or set PYTHONPATH to it). Runtime data goes to --home
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import sys
@@ -27,7 +28,8 @@ def main(argv=None) -> int:
     ap.add_argument("--cluster", default="solo_agent")
     ap.add_argument("--week", default=None, help="ISO week like 2026-W51 (default: current UTC week)")
     ap.add_argument("--env-file", default=os.environ.get("MARKET_RADAR_ENV_FILE", "~/.env"))
-    ap.add_argument("--force", action="store_true", help="re-collect a week that was already reported")
+    ap.add_argument("--force", action="store_true",
+                    help="re-collect a week that already has a manifest (deletes its batch outputs)")
     a = ap.parse_args(argv)
 
     load_env_file(a.env_file)
@@ -38,10 +40,24 @@ def main(argv=None) -> int:
         return 2
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
 
+    # one run at a time per home: overlapping cron sessions must not interleave stages
+    lock = open(paths.home / ".lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print(f"another market_radar run holds {paths.home / '.lock'}", file=sys.stderr)
+        return 4
+    return _run(a, cfg, paths)
+
+
+def _run(a, cfg: dict, paths: Paths) -> int:
     if a.command == "collect":
         mp = batch_dir(paths) / "manifest.json"
-        if mp.exists() and json.loads(mp.read_text())["stage"] == "reported" and not a.force:
-            print(f"{paths.week} already reported; use --force to redo", file=sys.stderr)
+        if mp.exists() and not a.force:
+            stage = json.loads(mp.read_text())["stage"]
+            hint = ("already reported" if stage == "reported" else
+                    f"in progress (stage {stage}): run verify/report, or --force to discard agent outputs")
+            print(f"{paths.week} {hint}", file=sys.stderr)
             return 3
         if a.cluster not in cfg.get("clusters", {}):
             print(f"cluster not in config: {a.cluster}", file=sys.stderr)

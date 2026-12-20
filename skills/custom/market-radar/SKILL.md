@@ -51,7 +51,9 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
 작업 디렉터리는 이 스킬 폴더다. 환경 변수 `MARKET_RADAR_HOME`과 env 파일 위치는 [deploy.md](references/deploy.md)를 따른다. `$PY`는 서버 venv의 python이다.
 
 1. **수집**: `$PY -m market_radar collect`
-   - 출력 JSON의 `agent_tasks`에 채울 파일 목록이 있다. 이미 리포트한 주면 거절된다. 그 주를 다시 돌릴 때만 `--force`를 쓴다.
+   - 출력 JSON의 `agent_tasks`에 채울 파일 목록이 있다.
+   - 그 주의 수집 기록이 이미 있으면 거절한다(종료 코드 `3`). 진행 중이면 `verify`/`report`를 이어서 실행한다. `--force`는 에이전트가 채운 출력을 버리고 그 주를 처음부터 다시 돌릴 때만 쓴다.
+   - 다른 실행이 돌고 있으면 종료 코드 `4`로 바로 끝난다. 겹친 크론은 기다리지 말고 다음 일정에 맡긴다.
    - `errors`가 있어도 멈추지 않는다. 소스별 장애는 리포트 상태에 반영된다.
 2. **추출**: [extract-contract.md](references/extract-contract.md)를 읽고 `agent_tasks`의 파일을 하나씩 채운다.
    - `batch_NN.input.json`마다 같은 폴더에 `batch_NN.output.json`을 쓴다.
@@ -70,14 +72,16 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
 ## 사람의 주간 검토
 
 - 리포트 항목의 `- [ ] keep`을 유용하면 `[x]`로 바꾼다. 다음 주 리포트가 소스별 keep 비율을 집계한다. 쓸모없는 소스를 줄이는 근거다.
-- "필터 누락 추정"이 높으면(감사 샘플 중 관련 비율이 20% 이상이 계속되면) `include_signal_regex`에 실제 표현을 추가한다.
-- ★ 테마(2주 이상 또는 작성자 3명 이상)는 `customer-case-finder`로 넘겨 깊게 확인한다.
+- 리포트 맨 위 "이번 주 판단"과 1절 테마 순위(최근 4주 누적)부터 본다. 수요는 실사용자 글만 세고, 만드는 사람·판매자 글은 공급 동향으로 따로 센다.
+- ★ 테마(서로 다른 실사용자 3명 이상이면서 2주 이상 또는 소스 2종 이상)는 `customer-case-finder`로 넘겨 인터뷰 대상을 찾는다. 표의 "다음 행동"은 코드가 규칙으로 쓴 제안이다.
+- 8절 "표본 품질"은 규칙과 무관한 무작위 표본의 관련 비율이다. 정규식 재현율이 여러 주 낮으면 `include_signal_regex`에 표본에서 본 실제 표현을 추가한다. 관련 비율이 계속 0에 가까운 소스는 줄인다.
 - 리포트의 요약·대상·현재 대응은 AI 해석이다. 판단 근거는 인용문과 원문 링크로 확인한다.
 
 ## 설정 바꾸기
 
 - 대상 변경은 `$MARKET_RADAR_HOME/config/targets.yaml`만 고친다. 형식은 `targets.example.yaml`을 따른다.
-- 새 소스는 상한(`max_items_per_source`, `max_llm_items_per_run`) 안에서 추가한다. 상한을 올리면 에이전트 작업량이 늘어난다.
+- 에이전트가 한 번에 판정하는 양은 `max_llm_items_per_run`(기본 80)이다. 그중 `random_sample_share`(기본 0.3)는 층(서브레딧·게시판·검색어)별 무작위 표본이고, 나머지는 규칙 정규식 일치 글을 우선순위대로 채운다. 이번 주에 못 넣은 글은 본 것으로 기록하지 않아 다음 실행에서 다시 후보가 된다.
+- 테마 분류는 `theme_categories`로 고정한다. 키를 바꾸면 그 키의 주간 누적이 끊긴다.
 - 국내 커뮤니티는 `communities`에 둔다(`clien`, `svrforum`, `dcinside`, `disquiet`). 수집기는 정직한 User-Agent를 쓰고, URL마다 robots.txt를 확인한다. 막힌 URL은 요청하지 않고 오류로 남긴다. 아이보스(Cloudflare 확인 화면)와 에펨코리아(robots.txt 전체 차단)는 수집하지 않는다. 차단을 우회하는 수집기(브라우저 위장, 헤드리스 브라우저)는 추가하지 않는다.
 - 새 클러스터(wellness, minimal_routine 등)는 solo_agent를 4주 이상 돌려 keep 비율과 실패율을 본 뒤 `--cluster`로 추가한다.
 - 크론 일정·발송 채널·유료 API 키 변경은 사용자 승인 후에만 한다.
@@ -95,5 +99,9 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
 | community `bot challenge page` | Cloudflare 등 봇 확인 화면. 해당 사이트를 설정에서 뺀다 |
 | app_store `review feed empty` | 국가별 리뷰가 없거나 앱 ID 오류. `state/app_ids.json`에서 해당 키를 지우면 다시 찾는다 |
 | 검증 실패율 30% 초과 | 추출 계약 위반이 많다. DLQ 사유(리포트 9절)를 보고 계약 문서를 보완한다 |
+| "관련 판정 0건" 또는 "관련 판정 비율" 점검 | 에이전트가 거의 모두 "관련 없음"으로 답했다. 배치 출력을 열어 계약을 지켰는지 본다 |
+| `collect` 종료 코드 3 | 그 주 수집 기록이 이미 있다. `verify`/`report`를 이어서 실행한다 |
+| 종료 코드 4 | 다른 실행이 잠금을 쥐고 있다. 겹친 크론이면 무시한다 |
+| community robots.txt 5xx | 사이트가 robots.txt를 못 내줬다. 그 주는 수집하지 않고 오류로 남긴다 |
 
 테스트: 스킬 폴더에서 `python3 -m unittest discover -s tests`.

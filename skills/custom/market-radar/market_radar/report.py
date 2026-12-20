@@ -17,24 +17,45 @@ def _pct(x: float | None) -> str:
     return "-" if x is None else f"{x:.0%}"
 
 
-def _item(v: dict) -> list[str]:
+ROLE_KO = {"end_user": "실사용자", "builder": "만드는 사람", "vendor": "판매자", "unclear": "불명"}
+DEMAND_ROLES = ("end_user", "unclear")
+
+
+def is_demand(v: dict) -> bool:
+    return v.get("author_role", "unclear") in DEMAND_ROLES
+
+
+def split_signals(ver: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
+    """(demand buildable by one person, demand not buildable, supply posts), strongest first."""
+    rank = lambda x: (x["wtp_level"] == "explicit", x["signal_type"] == "workaround"
+                      or bool(x.get("current_workaround")), x["wtp_level"] == "implicit")
+    demand = sorted((x for x in ver if is_demand(x)), key=rank, reverse=True)
+    fit = [x for x in demand if x.get("buildable_by_solo") == "yes"]
+    unfit = [x for x in demand if x.get("buildable_by_solo") != "yes"]
+    supply = [x for x in ver if not is_demand(x)]
+    return fit, unfit, supply
+
+
+def _item(v: dict, cat_label: dict) -> list[str]:
     src = v["source"].replace(" ", "_")
     persona = v.get("target_persona") or "-"
     if v.get("persona_basis") == "inferred" and v.get("target_persona"):
         persona += " (추정)"
-    meta = [SIGNAL_KO.get(v["signal_type"], v["signal_type"]), f"WTP {v['wtp_level']}",
-            f"대상 {persona}"]
+    meta = [cat_label.get(v.get("theme_category"), "기타"),
+            SIGNAL_KO.get(v["signal_type"], v["signal_type"]), f"WTP {v['wtp_level']}", f"대상 {persona}"]
     if v.get("current_workaround"):
         meta.append(f"현재 대응 {_md(v['current_workaround'])}")
+    fit = [f"1인 {'가능' if v.get('buildable_by_solo') == 'yes' else '어려움'}: {_md(v.get('solo_reason_ko'))}",
+           f"작성자 {ROLE_KO.get(v.get('author_role'), '불명')}"]
     tail = [f"[{v['source']}]({v['url']})"]
     if v.get("created_at"):
         tail.append(str(v["created_at"])[:10])
     if v.get("score") is not None:
         tail.append(f"점수 {v['score']}")
-    if v.get("fidelity") != "full":
+    if v.get("fidelity", "full") != "full":
         tail.append(f"원문 {v['fidelity']}")
-    if v.get("audit_sample"):
-        tail.append("감사 샘플(필터 미통과)")
+    if v.get("sample") == "random":
+        tail.append("무작위 표본")
     if v.get("flags"):
         tail.append("플래그 " + ",".join(v["flags"]))
     return [
@@ -42,69 +63,77 @@ def _item(v: dict) -> list[str]:
         f"  > {_md(v['exact_quote'])}",
         f"  - 문맥: {_md(v.get('quote_context'))}",
         f"  - {' · '.join(meta)}",
+        f"  - {' · '.join(fit)}",
         f"  - {' · '.join(tail)}",
     ]
 
 
+def judgement(c: dict) -> list[str]:
+    """Three code-written lines on top of the report: what is strongest, what is new, what to drop."""
+    rows = [r for r in c["categories"] if r["key"] != "other"]
+    star = [r for r in rows if r["star"]]
+    demand = [r for r in rows if r["demand_authors"]]
+    out = []
+    if star:
+        r = star[0]
+        out.append(f"가장 강한 테마: **{r['label_ko']}** — 실사용자 {r['demand_authors']}명, {r['weeks']}주, "
+                   f"WTP 명시 {r['wtp_explicit']} → {r['next_action']}")
+    elif demand:
+        r = demand[0]
+        out.append(f"아직 ★ 테마 없음. 가장 많은 수요: **{r['label_ko']}** (실사용자 {r['demand_authors']}명) → {r['next_action']}")
+    else:
+        out.append("분류된 수요 신호 없음. 표본 품질 절에서 소스별 관련 비율을 확인하세요.")
+    new = [r["label_ko"] for r in rows if r["this_week"] and r["weeks"] == 1 and r["demand_authors"]]
+    if new:
+        out.append("이번 주 처음 나온 테마: " + ", ".join(new[:4]))
+    roles = c["panel"]["roles"]
+    total = sum(roles.values())
+    supply = roles.get("builder", 0) + roles.get("vendor", 0)
+    if total:
+        out.append(f"에이전트가 본 {total}건 중 만드는 사람·판매자 글 {supply}건 ({supply / total:.0%}): 수요 집계에서 뺐습니다.")
+    return out
+
+
 def render_report(c: dict) -> str:
     k, v = c["counts"], c["verify"]
+    cat_label = {r["key"]: r["label_ko"] for r in c["categories"]}
+    cat_label.update(c.get("category_labels", {}))
     L = [f"# Market Radar {c['week']} — {c['cluster']}", ""]
-    L.append(f"**상태: {c['status']}**" + (" — " + "; ".join(c["reasons"]) if c["reasons"] else ""))
-    L += ["", "## 파이프라인 상태", "",
-          "| 단계 | 건수 |", "| --- | ---: |",
-          f"| 수집 | {k['raw']} |",
-          f"| 과거 중복 제외 | {k['duplicate']} |",
-          f"| 신규 | {k['fresh']} |",
-          f"| 규칙 필터 통과 | {k['filter'].get('pass', 0)} |",
-          f"| 에이전트 추출 투입 (감사 샘플 {k['filter'].get('audit_sample', 0)} 포함) | {k['agent_items']} |",
-          f"| 검증 통과 | {v['verified']} |",
-          f"| 무관 판정 | {v['irrelevant']} |",
-          f"| DLQ 격리 | {v['dlq']} |",
-          f"| 검증 실패율 | {_pct(c['fail_rate'])} |", ""]
-    drops = {x: k["filter"].get(x, 0) for x in ("short", "noise", "no_signal", "deleted", "over_cap")}
-    L.append("필터 탈락: " + ", ".join(f"{a} {b}" for a, b in drops.items())
-             + f" · 수집 상한 초과 {k.get('over_raw_cap', 0)}"
-             + f" · YouTube 할당량 {c['youtube_quota_units']}유닛"
-             + f" · 통과 신호 언어 비중 ko {c['lang_share']['ko']:.0%} / en {c['lang_share']['en']:.0%}")
-    L += ["", "| 소스 | 수집 | 오류 |", "| --- | ---: | --- |"]
-    for src in sorted(set(c["per_source_raw"]) | set(c["errors"])):
-        errs = c["errors"].get(src, [])
-        L.append(f"| {src} | {c['per_source_raw'].get(src, 0)} | {_md('; '.join(errs)[:300]) or '-'} |")
-    if c["feedback"]:
-        L += ["", "지난주 keep 피드백: " + ", ".join(
-            f"{s} {f['keep']}/{f['shown']}" for s, f in sorted(c["feedback"].items()))]
+    L.append(f"상태 **{c['status']}**" + (" — 점검: " + "; ".join(c["reasons"]) if c["reasons"] else ""))
+    L += ["", "## 이번 주 판단", ""] + [f"- {x}" for x in judgement(c)]
+
+    weeks = c["category_weeks"]
+    L += ["", f"## 1. 테마 순위 (최근 {len(weeks)}주 누적: {weeks[0]}~{weeks[-1]})", "",
+          f"수요는 실사용자 글만 셉니다. ★ = 서로 다른 실사용자 {3}명 이상이면서 2주 이상 또는 소스 2종 이상.", "",
+          "| 테마 | 실사용자 | 주 | 소스 | WTP 명시 | 1인 가능 | 공급 글 | 이번 주 | 다음 행동 |",
+          "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
+    for r in c["categories"]:
+        L.append(f"| {'★ ' if r['star'] else ''}{_md(r['label_ko'])} | {r['demand_authors']} | {r['weeks']} | "
+                 f"{r['source_types']} | {r['wtp_explicit']} | {r['solo_yes']} | {r['supply']} | {r['this_week']} | "
+                 f"{_md(r['next_action'])} |")
+    if not c["categories"]:
+        L.append("| 없음 | | | | | | | | |")
 
     ver = c["verified"]
-    L += ["", "> 인용(>)은 원문 그대로이며 코드가 원문 포함 여부를 확인했습니다. 요약·대상·현재 대응은 AI 해석입니다.",
-          "> 유용한 항목은 `[ ]`를 `[x]`로 바꾸면 다음 주 리포트에 소스별 keep 비율로 집계됩니다.", ""]
-    sections = [
-        ("1. 지불 의사 명시 (WTP explicit)", [x for x in ver if x["wtp_level"] == "explicit"]),
-        ("2. 임시방편으로 버티는 신호", [x for x in ver if x["wtp_level"] != "explicit"
-                                    and (x["signal_type"] == "workaround" or x.get("current_workaround"))]),
-    ]
-    used = {x["source_id"] for _, xs in sections for x in xs}
-    rest = [x for x in ver if x["source_id"] not in used]
-    for name, xs in sections:
-        L += [f"## {name} ({len(xs)})", ""]
-        for x in xs:
-            L += _item(x)
-        L.append("")
-    L += [f"## 3. 기타 신호 ({len(rest)})", ""]
-    for st in SIGNAL_KO:
-        xs = [x for x in rest if x["signal_type"] == st]
-        if xs:
-            L += [f"### {SIGNAL_KO[st]} ({len(xs)})", ""]
-            for x in xs:
-                L += _item(x)
-            L.append("")
-
-    L += ["## 4. 테마 (이번 주 등장)", "",
-          "근거 강도는 언급 수가 아니라 서로 다른 작성자 수·소스 종류·등장 주 수로 봅니다. ★ = 2주 이상 또는 작성자 3명 이상.", "",
-          "| 테마 | 등장 주 | 작성자 | 소스 종류 | 언급 |", "| --- | ---: | ---: | ---: | ---: |"]
-    for t in c["themes"]:
-        star = "★ " if t["weeks"] >= 2 or t["authors"] >= 3 else ""
-        L.append(f"| {star}{_md(t['label_ko'])} `{t['theme_key']}` | {t['weeks']} | {t['authors']} | "
-                 f"{t['source_types']} | {t['mentions']} |")
+    fit, unfit, supply = split_signals(ver)
+    L += ["", "> 인용(>)은 원문 그대로이며 코드가 원문 포함 여부를 확인했습니다(사실 여부나 중요도는 확인하지 않습니다). "
+          "요약·대상·분류·1인 가능 여부는 AI 해석입니다.",
+          "> 유용한 항목은 `[ ]`를 `[x]`로 바꾸면 다음 주 리포트에 소스별 keep 비율로 집계됩니다.", "",
+          f"## 2. 수요 신호 — 1인 빌드 가능 ({len(fit)})", "",
+          "지불 의사 명시 → 임시방편 → 암묵적 지불 의사 순입니다.", ""]
+    for x in fit:
+        L += _item(x, cat_label)
+    L += ["", f"## 3. 수요 신호 — 1인 빌드 어려움 ({len(unfit)})", ""]
+    if unfit:
+        L += ["<details><summary>펼치기</summary>", ""]
+        for x in unfit:
+            L += _item(x, cat_label)
+        L += ["", "</details>"]
+    L += ["", f"## 4. 공급 동향 — 만드는 사람·판매자 글 ({len(supply)})", "",
+          "남들이 무엇을 만들고 있는지입니다. 수요 근거로 세지 않습니다.", ""]
+    for x in supply:
+        L.append(f"- {_md(x['summary_ko'])} · {cat_label.get(x.get('theme_category'), '기타')} · "
+                 f"[{x['source']}]({x['url']}) <!-- sid:{x['source_id']} -->")
     L.append("")
 
     L += [f"## 5. 경쟁사 페이지 변경 ({len(c['page_diffs'])})", "",
@@ -142,18 +171,48 @@ def render_report(c: dict) -> str:
             L.append("기각: " + ", ".join(f"{r} {n}" for r, n in rejected.most_common()))
         L.append("")
 
-    a = c["audit"]
-    L += ["## 8. 필터 누락 추정", ""]
-    if a["sampled"]:
-        L.append(f"규칙 필터 탈락분에서 무작위 {a['sampled']}건을 추출에 넣었고 {a['relevant']}건이 관련 신호로 검증됐습니다"
-                 f" ({a['relevant'] / a['sampled']:.0%}). 높으면 `include_signal_regex`에 표현을 추가할 때입니다.")
+    pn = c["panel"]
+    L += ["## 8. 표본 품질", ""]
+    if pn["n"]:
+        L.append(f"무작위 표본 {pn['n']}건 중 관련 신호 {pn['relevant']}건 ({pn['relevant'] / pn['n']:.0%}). "
+                 f"그중 규칙 정규식에 걸린 것은 {pn['regex_caught']}건입니다"
+                 + (f" (정규식 재현율 추정 {pn['regex_caught'] / pn['relevant']:.0%})." if pn["relevant"] else "."))
+        L.append("표본이 작아 소스별 비율은 여러 주를 모아 봐야 합니다.")
+        L += ["", "| 소스 | 표본 | 관련 | 실사용자 수요 |", "| --- | ---: | ---: | ---: |"]
+        for src, st in sorted(pn["by_source"].items()):
+            L.append(f"| {src} | {st['n']} | {st['relevant']} | {st['demand']} |")
     else:
-        L.append("감사 샘플 없음.")
+        L.append("무작위 표본 없음.")
     L.append("")
 
+    L += ["## 9. 파이프라인 상태", "",
+          "| 단계 | 건수 |", "| --- | ---: |",
+          f"| 수집 | {k['raw']} |",
+          f"| 과거 중복 제외 | {k['duplicate']} |",
+          f"| 신규 | {k['fresh']} |",
+          f"| 규칙 정규식 일치 | {k['filter'].get('pass', 0)} |",
+          f"| 에이전트 투입 (무작위 {k['filter'].get('selected_random', 0)} · 우선순위 "
+          f"{k['filter'].get('selected_ranked', 0)}) | {k['agent_items']} |",
+          f"| 이번 주 미투입 (다음 실행에서 다시 후보) | {k['filter'].get('not_selected', 0)} |",
+          f"| 검증 통과 | {v['verified']} |",
+          f"| 무관 판정 | {v['irrelevant']} |",
+          f"| DLQ 격리 | {v['dlq']} |",
+          f"| 검증 실패율 | {_pct(c['fail_rate'])} |", ""]
+    drops = {x: k["filter"].get(x, 0) for x in ("short", "noise", "deleted")}
+    L.append("규칙 제외: " + ", ".join(f"{a} {b}" for a, b in drops.items())
+             + f" · 표본 층 {k['filter'].get('strata', 0)}개"
+             + f" · YouTube 할당량 {c['youtube_quota_units']}유닛"
+             + f" · 통과 신호 언어 비중 ko {c['lang_share']['ko']:.0%} / en {c['lang_share']['en']:.0%}")
+    L += ["", "| 소스 | 수집 | 오류 |", "| --- | ---: | --- |"]
+    for src in sorted(set(c["per_source_raw"]) | set(c["errors"])):
+        errs = c["errors"].get(src, [])
+        L.append(f"| {src} | {c['per_source_raw'].get(src, 0)} | {_md('; '.join(errs)[:300]) or '-'} |")
+    if c["feedback"]:
+        L += ["", "지난주 keep 피드백: " + ", ".join(
+            f"{s} {f['keep']}/{f['shown']}" for s, f in sorted(c["feedback"].items()))]
+
     reasons = Counter(r for d in c["dlq"] if d.get("stage") != "gap" for r in (d.get("reasons") or []))
-    L += ["## 9. DLQ 사유", ""]
-    L += [f"- {r}: {n}" for r, n in reasons.most_common()] or ["- 없음"]
+    L += ["", "DLQ 사유: " + (", ".join(f"{r} {n}" for r, n in reasons.most_common()) or "없음")]
     L += ["", f"_생성 {c['generated_at']} · market-radar_", ""]
     return "\n".join(L)
 
@@ -161,16 +220,19 @@ def render_report(c: dict) -> str:
 def render_summary(c: dict, report_path: Path) -> str:
     k, v = c["counts"], c["verify"]
     ver = c["verified"]
-    wtp = sum(1 for x in ver if x["wtp_level"] == "explicit")
-    wk = sum(1 for x in ver if x["signal_type"] == "workaround" or x.get("current_workaround"))
-    rep = sum(1 for t in c["themes"] if t["weeks"] >= 2 or t["authors"] >= 3)
+    fit, _unfit, supply = split_signals(ver)
+    wtp = sum(1 for x in fit if x["wtp_level"] == "explicit")
+    rep = sum(1 for r in c["categories"] if r["star"])
     lines = [
         f"[market-radar {c['week']} {c['cluster']}] {c['status']}",
-        f"수집 {k['raw']} → 신규 {k['fresh']} → 필터 {k['filter'].get('pass', 0)} → 검증 통과 {v['verified']}"
+        f"수집 {k['raw']} → 신규 {k['fresh']} → 에이전트 {k['agent_items']} → 검증 통과 {v['verified']}"
         f" (DLQ {v['dlq']}, 실패율 {_pct(c['fail_rate'])})",
-        f"WTP 명시 {wtp} · 임시방편 {wk} · 반복 테마 {rep} · 경쟁사 변경 {len(c['page_diffs'])}"
+        f"1인 가능 수요 {len(fit)} (WTP 명시 {wtp}) · 공급 글 {len(supply)} · ★ 테마 {rep}"
+        f" · 경쟁사 변경 {len(c['page_diffs'])}"
         f" · 리포트 {report_path}",
     ]
+    top = judgement(c)[0].replace("**", "")
+    lines.insert(1, top[:200])
     if c["reasons"]:
         lines.append("점검: " + "; ".join(c["reasons"])[:300])
     return "\n".join(lines) + "\n"

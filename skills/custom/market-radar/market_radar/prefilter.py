@@ -1,4 +1,4 @@
-"""Rule-based noise filter before any LLM work. Pure functions."""
+"""Rule-based noise filter and agent sampling before any LLM work. Pure functions."""
 
 from __future__ import annotations
 
@@ -49,29 +49,76 @@ def priority(item: dict, groups: list[str]) -> tuple:
     )
 
 
-def run_prefilter(items: list[dict], filters: dict, max_llm: int, audit_rate: float,
-                  seed: str) -> tuple[list[dict], dict]:
-    """Return (llm_queue, stats). Adds `filter` metadata to every item in place.
+def stratum(item: dict) -> str:
+    """Sampling unit below the fetcher: subreddit, board, gallery or search query."""
+    m = item.get("meta") or {}
+    sub = m.get("board") or m.get("gallery") or m.get("query")
+    return f"{item['source']}/{sub}" if sub else item["source"]
 
-    audit_rate: share of `no_signal` drops sent to the LLM anyway to measure filter recall.
+
+def _round_robin(groups: dict[str, list[dict]], n: int) -> list[dict]:
+    out: list[dict] = []
+    lists = [list(v) for _, v in sorted(groups.items())]
+    while len(out) < n and any(lists):
+        for lst in lists:
+            if lst and len(out) < n:
+                out.append(lst.pop(0))
+    return out
+
+
+def select_for_agent(items: list[dict], filters: dict, budget: int, random_share: float,
+                     seed: str) -> tuple[list[dict], dict]:
+    """Pick the items the agent classifies. Adds `filter` metadata to every item in place.
+
+    The regexes rank items; they no longer decide alone what the agent sees.
+    - short / noise / deleted items are dropped (cheap, reliable rules);
+    - a random panel (random_share of the budget) is drawn evenly across strata from every
+      eligible item, regex match or not: it measures each source's base rate of real signal
+      and how much the regexes miss;
+    - the rest of the budget goes to regex matches by priority, then to unmatched items,
+      again round-robin across strata so one large subreddit cannot fill the queue.
+    Page diffs are passed through outside the budget.
     """
     stats: dict[str, int] = {}
-    passed, no_signal = [], []
+    eligible: dict[str, list[dict]] = {}
+    page_diffs = []
     for it in items:
         decision, groups = classify(it, filters)
-        it["filter"] = {"decision": decision, "groups": groups, "audit_sample": False}
+        it["filter"] = {"decision": decision, "groups": groups, "audit_sample": False,
+                        "sample": None, "stratum": stratum(it)}
         stats[decision] = stats.get(decision, 0) + 1
-        if decision == "pass":
-            passed.append(it)
-        elif decision == "no_signal":
-            no_signal.append(it)
-    passed.sort(key=lambda it: priority(it, it["filter"]["groups"]), reverse=True)
-    queue = passed[:max_llm]
-    stats["over_cap"] = max(0, len(passed) - max_llm)
+        if it["kind"] == "page_diff":
+            page_diffs.append(it)
+        elif decision in ("pass", "no_signal"):
+            eligible.setdefault(it["filter"]["stratum"], []).append(it)
     rng = random.Random(seed)
-    k = min(len(no_signal), max(1 if no_signal and audit_rate > 0 else 0, round(len(no_signal) * audit_rate)))
-    for it in rng.sample(no_signal, k):
+    n_random = min(sum(map(len, eligible.values())), round(budget * random_share))
+    panel = _round_robin({s: rng.sample(v, len(v)) for s, v in eligible.items()}, n_random)
+    for it in panel:
+        it["filter"]["sample"] = "random"
         it["filter"]["audit_sample"] = True
-        queue.append(it)
-    stats["audit_sample"] = k
-    return queue, stats
+    picked = {id(it) for it in panel}
+    ranked = {}
+    for s, v in eligible.items():
+        rest = [it for it in v if id(it) not in picked]
+        hits = sorted((it for it in rest if it["filter"]["decision"] == "pass"),
+                      key=lambda it: priority(it, it["filter"]["groups"]), reverse=True)
+        misses = [it for it in rest if it["filter"]["decision"] != "pass"]
+        ranked[s] = hits + rng.sample(misses, len(misses))
+    # matched items first across all strata, then unmatched, each round-robin
+    room = max(0, budget - len(panel))
+    first = _round_robin({s: [it for it in v if it["filter"]["decision"] == "pass"] for s, v in ranked.items()}, room)
+    second = _round_robin({s: [it for it in v if it["filter"]["decision"] != "pass"] for s, v in ranked.items()},
+                          room - len(first))
+    for it in first + second:
+        it["filter"]["sample"] = "ranked"
+    queue = panel + first + second
+    stats["selected_random"] = len(panel)
+    stats["selected_ranked"] = len(first) + len(second)
+    stats["not_selected"] = sum(map(len, eligible.values())) - len(queue)
+    stats["strata"] = len(eligible)
+    # kept for older readers of the stats
+    stats["audit_sample"] = len(panel)
+    stats["over_cap"] = stats["not_selected"]
+    return queue + page_diffs, stats
+

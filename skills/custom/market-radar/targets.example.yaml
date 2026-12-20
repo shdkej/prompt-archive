@@ -3,20 +3,43 @@
 version: "1.0"
 
 runtime:
-  max_raw_items_per_source: 120   # per-fetcher cap
-  max_raw_items_per_run: 300      # fresh (unseen) items kept per run, round-robin across sources
-  max_llm_items_per_run: 80       # rule-filter passes handed to the agent
+  max_raw_items_per_source: 120   # fetch limit handed to each fetcher
+  max_llm_items_per_run: 80       # items the agent classifies per run (budget)
+  random_sample_share: 0.3        # share of the budget drawn at random across strata (subreddit,
+                                  # board, query), regex match or not: base rate and regex recall.
+                                  # The rest goes to regex matches by priority, then unmatched items.
+                                  # Unselected items are not marked seen and can return next run.
   batch_size: 12                  # items per agent batch file
-  audit_sample_rate: 0.05         # share of filter drops sent anyway, to measure filter recall
   request_delay_sec: 2.5
   circuit_breaker:
     min_raw_fetched: 5            # below this total -> DEGRADED
     max_verify_fail_rate: 0.30    # agent outputs failing invariants -> DEGRADED
-    # per-source: 0 items with errors, or < 30% of its 4-week median -> DEGRADED
+    min_answered_for_relevance: 20  # with this many answers: 0 relevant, or < 30% of the usual
+                                    # relevance rate -> DEGRADED (agent answering "no" to all)
+    # per-source: 0 items with errors, or < 30% of its median over the last 4 OK weeks -> DEGRADED
 
 clusters:
   solo_agent:
     description: "1인 개발·사업자, 자동화, AI 에이전트, 웹 SaaS 운영"
+
+    # Fixed top-level themes the agent must pick from (theme_category). Demand is counted per
+    # category across the last 4 weeks. Keep the list short and stable; changing keys resets
+    # the cross-week counts for those keys. Omit to use the built-in list in verify.py.
+    theme_categories:
+      - { key: ai-cost,              label_ko: "AI·API 비용" }
+      - { key: ai-reliability,       label_ko: "AI 결과 품질·신뢰성" }
+      - { key: agent-automation,     label_ko: "에이전트·자동화 구축" }
+      - { key: integration-sync,     label_ko: "도구 연동·동기화" }
+      - { key: billing-payments,     label_ko: "결제·청구·정산" }
+      - { key: tax-admin,            label_ko: "세무·회계·행정" }
+      - { key: customer-acquisition, label_ko: "고객 확보·마케팅" }
+      - { key: pricing-monetization, label_ko: "가격 책정·수익화" }
+      - { key: tool-bloat,           label_ko: "도구 복잡·과잉 기능" }
+      - { key: subscription-fatigue, label_ko: "구독 피로·요금 불만" }
+      - { key: data-reporting,       label_ko: "데이터 정리·리포팅" }
+      - { key: ops-hosting,          label_ko: "호스팅·배포·운영" }
+      - { key: support-comms,        label_ko: "고객 응대·소통" }
+      - { key: other,                label_ko: "기타" }
 
     # Reddit backend: auto = OAuth when REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET are set
     # (free "script" app at https://www.reddit.com/prefs/apps), else the Arctic Shift public
@@ -98,12 +121,13 @@ clusters:
 
 filters:
   min_chars: { ko: 40, en: 80 }
-  # at least one group must match to reach the agent (reviews / page diffs bypass this gate)
+  # matching groups rank items for the agent budget; they no longer gate (see random_sample_share).
+  # short / noise / deleted items are still dropped.
   include_signal_regex:
     wtp_ko: '(돈\s*내고|유료\s*(결제|라도|버전)|구독\s*(취소|해지|끊|아깝|비싸)|가격\s*(인상|너무|부담)|월\s*\d+\s*원|평생\s*결제|돈\s*아깝)'
     wtp_en: '(?i)(i.?d pay for|willing to pay|cancel(ing|led)? my subscription|too expensive|pricing (hike|increase)|one-time (payment|purchase)|worth paying)'
     complexity_pain_ko: '(너무\s*복잡|기능이?\s*너무\s*많|무거워|심플한\s*(거|앱|툴|서비스)|가벼운\s*(거|앱|툴)|정착\s*못|갈아타|대체(할|제|품| 서비스| 앱))'
-    complexity_pain_en: '(?i)(too bloated|overcomplicated|simpler alternative|just want a simple|lightweight alternative|switching from|alternative to)'
+    complexity_pain_en: '(?i)(too bloated|overcomplicated|simpler alternative|just want a simple|lightweight alternative|switching from|alternatives? (to|for))'
     workaround_ko: '(매번\s*(수동|직접|복붙)|노가다|엑셀(로|에)\s*(정리|관리)|노션(으로|에)\s*직접|자동화\s*(하고\s*싶|어떻게|안\s*되)|일일이\s*(확인|정리|옮))'
     workaround_en: '(?i)(manually (doing|tracking|copying)|in a spreadsheet|hacked together|duct.?tape|wish (this|it) (was )?automated|tired of doing .* manually)'
     pain_ko: '(제일\s*불편|불편해|아쉬운\s*점|왜\s*이\s*기능이?\s*없|동기화\s*(안|오류|깨)|연동\s*(안|불가)|버그\s*(때문|심하)|포기했|때려치|없나요|있나요\?)'

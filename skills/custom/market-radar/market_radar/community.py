@@ -44,7 +44,9 @@ class Robots:
             rp = RobotFileParser()
             try:
                 r = self.http.get(host + "/robots.txt")
-                if r.status_code >= 400:
+                if r.status_code >= 500:
+                    rp = None  # server error: treat as disallow-all (RFC 9309 2.3.1.4)
+                elif r.status_code >= 400:
                     rp.parse([])  # no robots.txt: everything allowed
                 else:
                     rp.parse(r.text.splitlines())

@@ -9,6 +9,35 @@ from .common import normalize
 SIGNAL_TYPES = {"pain_point", "feature_gap", "pricing_complaint", "workaround"}
 WTP_LEVELS = {"none", "implicit", "explicit"}
 PERSONA_BASIS = {"quoted", "inferred"}
+AUTHOR_ROLES = {"end_user", "builder", "vendor", "unclear"}
+SOLO_FIT = {"yes", "no"}
+SOLO_REASON_MAX = 60
+
+# Fixed top-level themes for cross-week counting. A cluster can replace them with
+# `theme_categories` in targets.yaml; "other" is always available.
+DEFAULT_CATEGORIES = [
+    {"key": "ai-cost", "label_ko": "AI·API 비용"},
+    {"key": "ai-reliability", "label_ko": "AI 결과 품질·신뢰성"},
+    {"key": "agent-automation", "label_ko": "에이전트·자동화 구축"},
+    {"key": "integration-sync", "label_ko": "도구 연동·동기화"},
+    {"key": "billing-payments", "label_ko": "결제·청구·정산"},
+    {"key": "tax-admin", "label_ko": "세무·회계·행정"},
+    {"key": "customer-acquisition", "label_ko": "고객 확보·마케팅"},
+    {"key": "pricing-monetization", "label_ko": "가격 책정·수익화"},
+    {"key": "tool-bloat", "label_ko": "도구 복잡·과잉 기능"},
+    {"key": "subscription-fatigue", "label_ko": "구독 피로·요금 불만"},
+    {"key": "data-reporting", "label_ko": "데이터 정리·리포팅"},
+    {"key": "ops-hosting", "label_ko": "호스팅·배포·운영"},
+    {"key": "support-comms", "label_ko": "고객 응대·소통"},
+    {"key": "other", "label_ko": "기타"},
+]
+
+
+def theme_categories(cluster_cfg: dict) -> list[dict]:
+    cats = [dict(c) for c in cluster_cfg.get("theme_categories") or DEFAULT_CATEGORIES]
+    if not any(c["key"] == "other" for c in cats):
+        cats.append({"key": "other", "label_ko": "기타"})
+    return cats
 THEME_KEY = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+){0,7}$")
 SUMMARY_MAX = 120
 QUOTE_MIN = {"ko": 10, "en": 20}
@@ -29,14 +58,23 @@ def locate_quote(quote: str, text: str) -> tuple[int, str] | None:
     return i, ctx
 
 
-def check_schema(o: dict) -> list[str]:
+def check_schema(o: dict, categories: set[str] | None = None) -> list[str]:
     errs = []
     if not isinstance(o.get("source_id"), str):
         errs.append("source_id_missing")
     if not isinstance(o.get("is_relevant"), bool):
         errs.append("is_relevant_not_bool")
+    if o.get("author_role") not in AUTHOR_ROLES:
+        errs.append("author_role_enum")
     if o.get("is_relevant") is not True:
         return errs
+    if o.get("buildable_by_solo") not in SOLO_FIT:
+        errs.append("buildable_by_solo_enum")
+    sr = o.get("solo_reason_ko")
+    if not isinstance(sr, str) or not sr.strip() or len(sr) > SOLO_REASON_MAX:
+        errs.append("solo_reason_ko")
+    if categories is not None and o.get("theme_category") not in categories:
+        errs.append("theme_category_enum")
     if o.get("signal_type") not in SIGNAL_TYPES:
         errs.append("signal_type_enum")
     if o.get("wtp_level") not in WTP_LEVELS:
@@ -63,7 +101,8 @@ def check_schema(o: dict) -> list[str]:
     return errs
 
 
-def verify_outputs(outputs: list[dict], inputs: dict[str, dict], wtp_patterns: list) -> dict:
+def verify_outputs(outputs: list[dict], inputs: dict[str, dict], wtp_patterns: list,
+                   categories: set[str] | None = None) -> dict:
     """Check every output row against the batch input it claims to come from.
 
     inputs: {source_id: raw item} for the batch(es) the outputs answer.
@@ -74,8 +113,8 @@ def verify_outputs(outputs: list[dict], inputs: dict[str, dict], wtp_patterns: l
     seen: set[str] = set()
     for o in outputs:
         sid = o.get("source_id") if isinstance(o, dict) else None
-        reasons = check_schema(o) if isinstance(o, dict) else ["not_object"]
-        if sid not in inputs:
+        reasons = check_schema(o, categories) if isinstance(o, dict) else ["not_object"]
+        if not isinstance(sid, str) or sid not in inputs:
             reasons.append("source_id_unknown")
         elif sid in seen:
             reasons.append("source_id_duplicate")
@@ -85,7 +124,7 @@ def verify_outputs(outputs: list[dict], inputs: dict[str, dict], wtp_patterns: l
         seen.add(sid)
         raw = inputs[sid]
         if not o["is_relevant"]:
-            irrelevant.append({"source_id": sid, "audit_sample": raw["filter"]["audit_sample"]})
+            irrelevant.append({"source_id": sid, "author_role": o["author_role"], **_sample(raw)})
             continue
         quote = o["exact_quote"]
         nq = normalize(quote)
@@ -108,7 +147,9 @@ def verify_outputs(outputs: list[dict], inputs: dict[str, dict], wtp_patterns: l
         verified.append({
             **{k: o.get(k) for k in ("source_id", "signal_type", "exact_quote", "target_persona",
                                      "persona_basis", "current_workaround", "summary_ko",
-                                     "theme_key", "theme_label_ko")},
+                                     "theme_key", "theme_label_ko", "author_role",
+                                     "buildable_by_solo", "solo_reason_ko")},
+            "theme_category": o.get("theme_category") if categories is not None else "other",
             "wtp_level": wtp,
             "flags": flags,
             "quote_context": loc[1],
@@ -116,12 +157,19 @@ def verify_outputs(outputs: list[dict], inputs: dict[str, dict], wtp_patterns: l
             "url": raw["url"], "source": raw["source"], "kind": raw["kind"],
             "created_at": raw.get("created_at"), "score": raw.get("score"),
             "author_hash": raw.get("author_hash"), "fidelity": raw.get("fidelity", "full"),
-            "lang": lang, "audit_sample": raw["filter"]["audit_sample"],
+            "lang": lang, **_sample(raw),
             "title": raw.get("title", ""),
         })
     missing = sorted(set(inputs) - seen - {f["output"].get("source_id") for f in failed
                                             if isinstance(f["output"], dict)})
     return {"verified": verified, "irrelevant": irrelevant, "failed": failed, "missing_ids": missing}
+
+
+def _sample(raw: dict) -> dict:
+    f = raw.get("filter") or {}
+    return {"source": raw["source"], "audit_sample": bool(f.get("audit_sample")),
+            "sample": f.get("sample"), "stratum": f.get("stratum", raw["source"]),
+            "regex_match": f.get("decision") == "pass"}
 
 
 # ---------------------------------------------------------------- youtube gaps
