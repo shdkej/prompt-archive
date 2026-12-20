@@ -97,7 +97,21 @@ DOGDRIP_WEBZINE = """<ul><li> <span class="title"><a href="/cook/9?sort_index=po
 <li class="ed flex flex-left flex-middle webzine"><a href="/cook/400" data-document-srl="400">옛날 글</a>
  <span class="ed text-muted">12 일 전</span></li>"""
 
-DOGDRIP_POST = """<div class="document_500_0 rhymix_content xe_content"><p>앱 알림이 너무 많아요</p></div>"""
+DOGDRIP_POST = """<div class="document_500_0 rhymix_content xe_content"><p>앱 알림이 너무 많아요</p></div>
+<div class="ed comment-item clearfix" id="comment_77"><span class="ed text-muted"> 2 시간 전 </span>
+<!--BeforeComment(77,0)--><div class="comment_77_0 rhymix_content xe_content"><p>저도 알림 끄는 앱 찾고 있어요</p></div><!--AfterComment(77,0)-->
+<span class="count">4</span></div>
+<div class="ed comment-item clearfix" id="comment_78"><div class="comment_78_0 rhymix_content xe_content">ㅇㅇ</div></div>"""
+
+INSTIZ_COMMENTS = """<tr id="tr901" class="cmt_view"><td class="comment_memo"><div class="comment_line"><span id="n901">수면 앱 뭐 써?</span></span>
+<span class="minitext" onmouseover="$(this).html('2026/12/20 12:49:01')">17시간 전</span></div></td></tr>"""
+
+RULI_COMMENTS = """<tr class="comment_element parent best" id="ct_5"><td class="comment"><span class="text">베스트 댓글</span>
+<span class="time">26.12.21 05:59</span><button class="btn_like"><span class="num">10</span></button></td></tr>
+<tr class="comment_element normal" id="ct_5"><td class="comment"><span class="text">베스트 댓글</span></td></tr>"""
+
+PPOMPPU_COMMENTS = """<script>var initialCommentData = {"comments":[{"no":31,"memo":"<p>제육에 계란 &amp; 후라이</p>","vote_btn":{"vote_count":2}}]};
+</script>"""
 
 INSTIZ_LOCKED = """<meta property="article:published_time" content="2026-12-20T12:44:00+09:00">
 <div id="memo_content_1" class="memo_content">죄송해요, 회원에게만 공개된 글이에요 로그인 후 이용해 주세요</div>"""
@@ -177,8 +191,16 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(rows[0]["created"], NOW - dt.timedelta(hours=5))
         self.assertEqual(rows[1]["created"], NOW - dt.timedelta(days=12))
 
-
-class FetchTest(unittest.TestCase):
+    def test_comments_read_from_the_post_page(self):
+        c = C._comments_instiz(INSTIZ_COMMENTS, "1")
+        self.assertEqual([(x["id"], x["text"]) for x in c], [("901", "수면 앱 뭐 써?")])
+        self.assertEqual(c[0]["created"], dt.datetime(2026, 12, 20, 12, 49, 1, tzinfo=C.KST))
+        c = C._comments_ruliweb(RULI_COMMENTS, "1")  # BEST copy listed twice -> once
+        self.assertEqual([(x["id"], x["text"], x["likes"]) for x in c], [("5", "베스트 댓글", 10)])
+        self.assertEqual(c[0]["created"], dt.datetime(2026, 12, 21, 5, 59, tzinfo=C.KST))
+        c = C._comments_ppomppu(PPOMPPU_COMMENTS, "1")
+        self.assertEqual([(x["id"], x["text"], x["likes"]) for x in c], [("31", "제육에 계란 & 후라이", 2)])
+        self.assertEqual(C.parse_board_post("theqoo", THEQOO_POST, "4440")["comments"], [])  # loads by script
     def test_clien_end_to_end_with_window_and_comments(self):
         http = FakeHttp({"/robots.txt": "User-agent: *\nAllow:/service/board/\nDisallow:/service/mypage/",
                          "/service/board/cm_app?po=": CLIEN_LIST,
@@ -225,8 +247,10 @@ class FetchTest(unittest.TestCase):
         allow = "User-agent: *\nAllow: /"
         http = FakeHttp({"/robots.txt": allow, "/cook?page=": DOGDRIP_WEBZINE, "dogdrip.net/500": DOGDRIP_POST})
         res = C.fetch_community({"site": "dogdrip", "boards": ["cook"], "pages": 1}, http, 50, now=NOW)
-        self.assertEqual([(i["source_id"], i["text"], i["url"]) for i in res.items],
-                         [("dogdrip_cook_500", "앱 알림이 너무 많아요", "https://www.dogdrip.net/500")])
+        self.assertEqual([(i["source_id"], i["kind"], i["text"]) for i in res.items],
+                         [("dogdrip_cook_500", "post", "앱 알림이 너무 많아요"),
+                          ("dogdripc_77", "comment", "저도 알림 끄는 앱 찾고 있어요")])  # short "ㅇㅇ" dropped
+        self.assertEqual((res.items[1]["score"], res.items[1]["meta"]["parent"]), (4, "dogdrip_cook_500"))
         self.assertNotIn("https://www.dogdrip.net/400", http.calls)  # 12 days old: never fetched
         self.assertEqual(res.errors, [])
         http = FakeHttp({"/robots.txt": allow, "/name?page=": '<tr><a href="https://www.instiz.net/name/7">t</a></tr>',

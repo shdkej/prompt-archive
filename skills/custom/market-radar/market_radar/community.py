@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html as htmllib
+import json
 import re
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -388,7 +389,8 @@ def fetch_disquiet(cfg: dict, http: Http, robots: Robots, since: dt.datetime, re
 # These sites share one shape: a list page of rows (one link per post, sometimes a comment count)
 # and a post page whose body sits in one element. Lists rarely carry full dates, so the date comes
 # from the post page and posts outside the window are dropped after that fetch (bounded by
-# posts_per_run). Body text only: comments on these sites load by script or sit behind extra calls.
+# posts_per_run). Comments are read only when the post page itself carries them (instiz, ppomppu,
+# ruliweb, dogdrip); theqoo, bobaedream and inven load them by script from another URL, not fetched.
 # Checked 2026-12-21 (robots.txt allows the list and post paths; no bot challenge for our UA).
 # Members-only posts (login wall) are skipped; theqoo `talk` is entirely members-only, so it is not a target.
 # Left out: quasarzone (403 bot challenge), fmkorea, nate pann, mlbpark, naver cafe (robots.txt).
@@ -405,21 +407,21 @@ BOARD_SITES: dict[str, dict] = {
         "list": "https://www.instiz.net/{board}?page={page}",
         "row": "<tr", "id": r'instiz\.net/{board}/(\d+)', "post": "https://www.instiz.net/{board}/{id}",
         "comments": r'class="cmt3"[^>]*>(\d+)',
-        "body": 'id="memo_content_1"', "date": r'article:published_time" content="([^"]+)"',
+        "body": 'id="memo_content_1"', "page_comments": "_comments_instiz", "date": r'article:published_time" content="([^"]+)"',
     },
     "ppomppu": {
         "list": "https://www.ppomppu.co.kr/zboard/zboard.php?id={board}&page={page}",
         "row": "<tr", "id": r'view\.php\?id={board}&[^"]*?no=(\d+)',
         "post": "https://www.ppomppu.co.kr/zboard/view.php?id={board}&no={id}",
         "comments": r'baseList-c"[^>]*>(\d+)',
-        "body": "board-contents", "date": r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2})",
+        "body": "board-contents", "page_comments": "_comments_ppomppu", "date": r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2})",
     },
     "ruliweb": {  # board = "<section>/<number>", e.g. community/300034
         "list": "https://bbs.ruliweb.com/{board}?page={page}", "list_board": lambda b: b.replace("/", "/board/", 1),
         "row": '<tr class="table_body', "skip_row": r'^<tr class="table_body[^"]*\b(notice|best)',
         "id": r'/board/{num}/read/(\d+)', "post": "https://bbs.ruliweb.com/{board}/read/{id}",
         "comments": r'class="num_reply[^>]*>\D*(\d+)',
-        "body": 'class="view_content', "date": r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})",
+        "body": 'class="view_content', "page_comments": "_comments_ruliweb", "date": r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})",
     },
     "dogdrip": {
         "list": "https://www.dogdrip.net/{board}?page={page}",
@@ -427,7 +429,7 @@ BOARD_SITES: dict[str, dict] = {
         "row": ["<tr", '<li class="ed flex flex-left flex-middle webzine'],
         "id": r'data-document-srl="(\d+)"', "post": "https://www.dogdrip.net/{id}",
         "comments": r'<span class="ed text-primary(?: text-xxsmall)?">\s*(\d+)\s*</span>',
-        "body": 'document_{id}_0 rhymix_content', "date": None, "row_age": True,  # only "N 시간 전" anywhere
+        "body": 'document_{id}_0 rhymix_content', "page_comments": "_comments_dogdrip", "date": None, "row_age": True,  # only "N 시간 전" anywhere
     },
     "bobaedream": {
         "list": "https://www.bobaedream.co.kr/list?code={board}&page={page}",
@@ -444,6 +446,60 @@ BOARD_SITES: dict[str, dict] = {
         "body": 'id="powerbbsContent"', "date": r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2})",
     },
 }
+
+
+def _comments_instiz(raw: str, pid: str) -> list[dict]:
+    out = []
+    for m in re.finditer(r'<tr id="tr(\d+)" class="cmt_view">(.*?)</tr>', raw, re.S):
+        text = re.search(r'<span id="n\d+">(.*?)</span>', m.group(2), re.S)
+        when = re.search(r"'(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2})'", m.group(2))
+        out.append({"id": m.group(1), "text": html_to_text(text.group(1)) if text else "", "likes": 0,
+                    "created": _kst(when.group(1).replace("/", "-")) if when else None})
+    return out
+
+
+def _comments_dogdrip(raw: str, pid: str) -> list[dict]:
+    out, seen = [], set()
+    now = dt.datetime.now(dt.timezone.utc)
+    for m in re.finditer(r'class="ed comment-item[^"]*" id="comment_(\d+)"', raw):
+        cid = m.group(1)
+        if cid in seen:
+            continue
+        seen.add(cid)
+        head = raw[m.end():raw.find(f"comment_{cid}_0", m.end())]
+        tail = raw[raw.find(f"AfterComment({cid}", m.end()):][:800]
+        likes = re.search(r'class="count">(\d+)', tail)
+        out.append({"id": cid, "text": html_to_text(_element(raw, f'class="comment_{cid}_0')), "likes":
+                    int(likes.group(1)) if likes else 0, "created": _row_age(head, now)})
+    return out
+
+
+def _comments_ruliweb(raw: str, pid: str) -> list[dict]:
+    out, seen = [], set()
+    for m in re.finditer(r'<tr class="comment_element[^"]*" id="ct_(\d+)"(.*?)</tr>', raw, re.S):
+        if m.group(1) in seen:  # BEST comments are listed twice
+            continue
+        seen.add(m.group(1))
+        row = m.group(2)
+        text = re.search(r'<span class="text">(.*?)</span>', row, re.S)
+        when = re.search(r'class="time">\s*(\d{2})\.(\d{2})\.(\d{2}) (\d{2}:\d{2})', row)
+        likes = re.search(r'class="btn_like.*?class="num">(\d+)', row, re.S)
+        out.append({"id": m.group(1), "text": html_to_text(text.group(1)) if text else "",
+                    "likes": int(likes.group(1)) if likes else 0,
+                    "created": _kst("20{}-{}-{} {}".format(*when.groups())) if when else None})
+    return out
+
+
+def _comments_ppomppu(raw: str, pid: str) -> list[dict]:
+    m = re.search(r"var initialCommentData = (\{.*?\});\s*\n", raw, re.S)  # embedded in the page
+    if not m:
+        return []
+    try:
+        data = json.loads(m.group(1))
+    except ValueError:
+        return []
+    return [{"id": str(c.get("no")), "text": html_to_text(c.get("memo") or ""), "created": None,
+             "likes": (c.get("vote_btn") or {}).get("vote_count", 0)} for c in data.get("comments", [])]
 
 
 def _element(raw: str, marker: str) -> str:
@@ -524,7 +580,8 @@ def parse_board_list(site: str, board: str, raw: str, now: dt.datetime | None = 
 def parse_board_post(site: str, raw: str, pid: str) -> dict:
     spec = BOARD_SITES[site]
     body = _element(raw, spec["body"].format(id=pid))
-    return {"text": html_to_text(body).strip(), "created": _post_date(raw, spec.get("date"))}
+    comments = globals()[spec["page_comments"]](raw, pid) if spec.get("page_comments") else []
+    return {"text": html_to_text(body).strip(), "created": _post_date(raw, spec.get("date")), "comments": comments}
 
 
 def fetch_board_site(cfg: dict, http: Http, robots: Robots, since: dt.datetime, res: FetchResult) -> None:
@@ -571,6 +628,13 @@ def fetch_board_site(cfg: dict, http: Http, robots: Robots, since: dt.datetime, 
             source_id=f"{site}_{r['board'].replace('/', '_')}_{r['id']}", source=res.source, kind="post",
             url=url, title=r["title"], text=text, author=None, created_at=_iso(created),
             score=r["comments"], meta={"board": r["board"], "comments": r["comments"]}))
+        for c in post["comments"][:cfg.get("comments_per_post", 20)]:
+            if len(c["text"]) < 10:
+                continue
+            res.items.append(make_item(
+                source_id=f"{site}c_{c['id']}", source=res.source, kind="comment", url=f"{url}#c{c['id']}",
+                title=r["title"], text=c["text"], author=None, created_at=_iso(c["created"]),
+                score=c["likes"], meta={"parent": f"{site}_{r['board'].replace('/', '_')}_{r['id']}"}))
 
 
 # ---------------------------------------------------------------- entry point

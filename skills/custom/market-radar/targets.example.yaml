@@ -96,7 +96,8 @@ clusters:
         posts_per_run: 30
       - site: disquiet              # /posts list already carries the body; no post pages
         pages: 3
-      # Table-list boards: list -> post page, body only (comments load by script on these sites).
+      # Table-list boards: list -> post page. Comments come with the post page on instiz, ppomppu,
+      # ruliweb and dogdrip (comments_per_post, default 20); theqoo, bobaedream, inven: body only.
       - site: dogdrip
         boards: [computer]          # 컴퓨터 / IT 판
         posts_per_run: 15
