@@ -18,6 +18,7 @@ from .common import (Http, Paths, read_json, read_jsonl, utcnow, write_json, wri
 from .prefilter import compile_filters, select_for_agent, wtp_regexes
 from .report import render_report, render_summary
 from .report_html import render_html
+from .report_png import render_png
 from .state import (Seen, active_theme_hints, breaker, commit_pages, load_history, log_dlq,
                     read_feedback, save_history, theme_strength, update_themes)
 from .verify import theme_categories, verify_gaps, verify_outputs
@@ -332,6 +333,7 @@ def report(cfg: dict, paths: Paths, prev_report: Path | None) -> dict:
     }
     paths.report.write_text(render_report(ctx), encoding="utf-8")
     paths.report_html.write_text(render_html(ctx, str(paths.report)), encoding="utf-8")
+    png_ok, png_detail = render_png(paths.report_html, paths.report_png)
     summary = render_summary(ctx, paths.report)
     paths.summary.write_text(summary, encoding="utf-8")
 
@@ -352,7 +354,8 @@ def report(cfg: dict, paths: Paths, prev_report: Path | None) -> dict:
     write_json(paths.run_json, {k: ctx[k] for k in ("week", "status", "reasons", "counts", "verify",
                                                      "fail_rate", "per_source_raw", "errors",
                                                      "youtube_quota_units", "generated_at")})
-    return {"status": status, "report": str(paths.report), "summary": summary}
+    return {"status": status, "report": str(paths.report), "summary": summary,
+            "png": str(paths.report_png) if png_ok else None, "png_detail": png_detail}
 
 
 STAR_AUTHORS = 3

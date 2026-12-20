@@ -222,6 +222,7 @@ class TestPipelineCycle(unittest.TestCase):
         self.assertIn("<!-- sid:hn_0 src:hn -->", md)
         page = paths.report_html.read_text()
         self.assertIn("2026-W51", page)
+        self.assertTrue(r["png"] is None or paths.report_png.stat().st_size > 0)  # None only without Chrome
         self.assertIn("https://news.ycombinator.com/item?id=0", page)
         # next week: same items are seen -> nothing new
         paths2, m2 = self._collect("2026-W52")

@@ -80,6 +80,11 @@ def _run(a, cfg: dict, paths: Paths) -> int:
     if a.command == "report":
         r = report(cfg, paths, previous_week_report(paths))
         print(r["summary"], end="")
+        if not r["png"]:  # stderr: the cron reply stays summary-only, the agent still sees why
+            print(f"[market-radar] PNG not produced: {r['png_detail']}", file=sys.stderr)
+        elif r["png_detail"] != "ok":
+            print(f"[market-radar] PNG may be clipped (fit={r['png_detail']}); mention it when uploading",
+                  file=sys.stderr)
         return 0
     m = load_manifest(paths)
     print(json.dumps({k: m.get(k) for k in ("week", "stage", "status", "counts", "verify", "errors")},

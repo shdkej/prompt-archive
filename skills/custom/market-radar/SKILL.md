@@ -32,7 +32,7 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
   config/targets.yaml
   state/      seen_ids.jsonl · themes.json · run_history.jsonl · page_hashes.json · pages/ · app_ids.json
   data/       raw/ filtered/ batches/<주>/ verified/ dlq/
-  reports/    <주>.md · <주>.html · <주>.summary.txt · <주>.run.json
+  reports/    <주>.md · <주>.html · <주>.png · <주>.summary.txt · <주>.run.json
 ```
 
 원문 데이터에는 저작권과 작성자 정보가 있다. 운영 데이터는 저장소에 커밋하지 않는다. 작성자는 `MARKET_RADAR_AUTHOR_SALT`로 해시해서만 저장한다.
@@ -62,8 +62,8 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
 3. **검증**: `$PY -m market_radar verify`
    - 종료 코드 `10`이면 재시도가 남았다. 출력의 `retry_01.input.json`을 `previous_errors`를 보고 고쳐 채운 뒤 `verify`를 한 번 더 실행한다. 재시도는 한 번뿐이다.
 4. **리포트**: `$PY -m market_radar report`
-   - 표준 출력의 3~4줄 요약을 크론 결과로 그대로 전달한다. 전체 리포트는 `reports/<주>.md`, A4 한 장 요약 페이지는 `reports/<주>.html`이다(코드가 같은 데이터로 렌더하며 항목 수 상한이 있다).
-   - Slack 등으로 보낼 때는 `<주>.html`을 파일로 올린다. 마크다운 전문은 서버에 남긴다.
+   - 표준 출력의 3~4줄 요약을 크론 결과로 그대로 전달한다. 전체 리포트는 `reports/<주>.md`, A4 한 장 요약 페이지는 `reports/<주>.html`·`<주>.png`이다(코드가 같은 데이터로 렌더하며 항목 수 상한이 있다).
+   - Slack 등으로 보낼 때는 `<주>.png`(A4 한 장 요약 이미지)를 올린다. Slack은 HTML을 렌더하지 않아서 `report`가 headless Chrome으로 `<주>.html`을 PNG로 바꿔 둔다. Chrome이 없거나 실패하면 stderr에 이유가 나오고 PNG는 없다. 이때는 업로드하지 말고 그 사실을 알린다. 마크다운 전문은 서버에 남긴다.
    - 상태가 `DEGRADED`면 요약의 "점검:" 줄이 원인이다. 임의로 설정을 고치지 말고 그대로 보고한다.
 5. 언제든 `$PY -m market_radar status`로 현재 단계와 남은 파일을 확인할 수 있다.
 
