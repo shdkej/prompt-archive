@@ -13,6 +13,7 @@ import re
 from itertools import zip_longest
 from pathlib import Path
 
+from . import community as K
 from . import fetchers as F
 from .common import (Http, Paths, read_json, read_jsonl, utcnow, write_json, write_jsonl)
 from .prefilter import compile_filters, run_prefilter, wtp_regexes
@@ -68,6 +69,10 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
                                          paths.state / "app_ids.json"))
     for feed in c.get("feeds", []):
         results.append(F.fetch_feed(feed, http, per_cap))
+    if c.get("communities"):
+        robots = K.Robots(http)
+        for comm in c["communities"]:
+            results.append(K.fetch_community(comm, http, per_cap, robots))
     if c.get("competitor_diffs"):
         results.append(F.fetch_competitors(c["competitor_diffs"], http, paths.pages, hashes))
     if c.get("youtube", {}).get("enabled"):

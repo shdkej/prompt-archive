@@ -46,6 +46,30 @@ clusters:
     feeds:
       - { name: geeknews, feed_url: "https://news.hada.io/rss/news" }
 
+    # Korean communities (market_radar/community.py). Honest User-Agent, robots.txt checked
+    # per URL, request_delay_sec between requests, posts from the last `days` (default 7) only.
+    # Checked 2026-12-20: i-boss.co.kr serves a Cloudflare challenge and fmkorea.com disallows
+    # all bots in robots.txt, so neither is collected.
+    communities:
+      - site: clien                 # board list -> post page (body + comments)
+        boards: [cm_app]            # 개발한당. /service/search is disallowed by robots.txt
+        pages: 2
+        posts_per_run: 30
+        comments_per_post: 20
+      - site: svrforum              # per-board RSS -> post page for full text
+        boards: [ai, software, svr]
+        fetch_full_text: true
+        posts_per_run: 30
+      - site: dcinside              # mostly chatter: only posts with >= min_comments replies
+        galleries:
+          - { id: programming }                 # 프로그래밍 갤러리
+          - { id: aiagent, type: minor }        # AI 에이전트 마이너 갤러리
+        pages: 2
+        min_comments: 2
+        posts_per_run: 30
+      - site: disquiet              # /posts list already carries the body; no post pages
+        pages: 3
+
     competitor_diffs:             # main text hash; first run stores the baseline only
       - "https://n8n.io/pricing/"
       - "https://www.make.com/en/pricing"

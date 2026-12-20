@@ -1,6 +1,6 @@
 ---
 name: market-radar
-description: 매주 정해진 클러스터(기본 solo_agent)의 시장 불편·앱 리뷰·경쟁사 페이지 변경·YouTube 후킹/공백 신호를 코드로 수집·검증해 주간 리포트를 만든다. OpenClaw 크론의 주간 실행, 배치 추출 파일 채우기, 지난 리포트 피드백 반영, 수집 대상(targets.yaml) 조정 요청에 사용한다.
+description: 매주 정해진 클러스터(기본 solo_agent)의 시장 불편(해외·국내 커뮤니티)·앱 리뷰·경쟁사 페이지 변경·YouTube 후킹/공백 신호를 코드로 수집·검증해 주간 리포트를 만든다. OpenClaw 크론의 주간 실행, 배치 추출 파일 채우기, 지난 리포트 피드백 반영, 수집 대상(targets.yaml) 조정 요청에 사용한다.
 ---
 
 # Market Radar
@@ -77,6 +77,7 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
 
 - 대상 변경은 `$MARKET_RADAR_HOME/config/targets.yaml`만 고친다. 형식은 `targets.example.yaml`을 따른다.
 - 새 소스는 상한(`max_items_per_source`, `max_llm_items_per_run`) 안에서 추가한다. 상한을 올리면 에이전트 작업량이 늘어난다.
+- 국내 커뮤니티는 `communities`에 둔다(`clien`, `svrforum`, `dcinside`, `disquiet`). 수집기는 정직한 User-Agent를 쓰고, URL마다 robots.txt를 확인한다. 막힌 URL은 요청하지 않고 오류로 남긴다. 아이보스(Cloudflare 확인 화면)와 에펨코리아(robots.txt 전체 차단)는 수집하지 않는다. 차단을 우회하는 수집기(브라우저 위장, 헤드리스 브라우저)는 추가하지 않는다.
 - 새 클러스터(wellness, minimal_routine 등)는 solo_agent를 4주 이상 돌려 keep 비율과 실패율을 본 뒤 `--cluster`로 추가한다.
 - 크론 일정·발송 채널·유료 API 키 변경은 사용자 승인 후에만 한다.
 
@@ -87,6 +88,9 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
 | reddit 0건 + `text/html` 오류 | 익명 접근 차단. `REDDIT_CLIENT_ID/SECRET`(script 앱) 필요 |
 | youtube 자막 `IpBlocked` | 서버 IP 차단. 제목·설명·댓글로 계속 진행되고 공백은 "미판정"이 늘어난다. `transcript: off`로 꺼도 된다 |
 | competitor 403 / "JS-rendered or blocked" | 해당 URL은 정적 수집이 안 된다. 다른 공개 페이지(changelog, RSS)로 바꾼다 |
+| community `0 rows parsed (markup changed?)` | 사이트 마크업이 바뀌었다. `market_radar/community.py`의 해당 파서와 `tests/test_community.py` 예시 HTML을 함께 고친다 |
+| community `robots.txt disallows` | 사이트가 그 경로를 막았다. 설정에서 해당 게시판을 뺀다 |
+| community `bot challenge page` | Cloudflare 등 봇 확인 화면. 해당 사이트를 설정에서 뺀다 |
 | app_store `review feed empty` | 국가별 리뷰가 없거나 앱 ID 오류. `state/app_ids.json`에서 해당 키를 지우면 다시 찾는다 |
 | 검증 실패율 30% 초과 | 추출 계약 위반이 많다. DLQ 사유(리포트 9절)를 보고 계약 문서를 보완한다 |
 
