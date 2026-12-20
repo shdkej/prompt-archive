@@ -54,7 +54,7 @@ $PY -m market_radar verify      # 종료 코드 10이면 retry_01을 채우고 �
 $PY -m market_radar report
 ```
 
-`reports/<주>.md`가 렌더되고 `state/run_history.jsonl`에 한 줄이 생기면 성공이다. 첫 주는 경쟁사 페이지 기준선만 저장하므로 diff가 0건이다.
+클러스터마다 `clusters/<클러스터>/reports/<주>.md`가 렌더되고 `clusters/<클러스터>/state/run_history.jsonl`에 한 줄이 생기면 성공이다. 첫 주는 경쟁사 페이지 기준선만 저장하므로 diff가 0건이다.
 
 ## 5. OpenClaw 크론 (승인 후)
 
@@ -66,14 +66,14 @@ $PY -m market_radar report
 - 메시지(payload) 예시:
 
 ```text
-market-radar 스킬로 이번 주 solo_agent 리포트를 만든다.
+market-radar 스킬로 이번 주 모든 클러스터의 리포트를 만든다.
 작업 폴더 /home/ubuntu/workspace/prompt-archive/skills/custom/market-radar,
 MARKET_RADAR_HOME=/home/ubuntu/workspace/market-radar/data,
 MARKET_RADAR_ENV_FILE=/home/ubuntu/workspace/market-radar/.env,
 python은 /home/ubuntu/workspace/market-radar/venv/bin/python.
 SKILL.md의 "크론 실행 절차" 1~4단계를 순서대로 수행하고,
-report가 끝나면 reports/<주>.png(A4 한 장 요약 이미지)를 승인된 Slack 채널에
-message(action="upload-file")로 1회 올린다. 실패하면 그 사실을 답에 적는다.
+report가 끝나면 클러스터마다 clusters/<클러스터>/reports/<주>.png(A4 한 장 요약 이미지)를
+승인된 Slack 채널에 message(action="upload-file")로 1회씩 올린다. 실패하면 그 사실을 답에 적는다.
 최종 답은 report가 출력한 요약 줄만 적는다. 설정 파일은 수정하지 않는다.
 ```
 

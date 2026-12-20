@@ -119,6 +119,125 @@ clusters:
       hook_min_views: 10000         # ignore tiny videos when ranking views/subscribers outliers
       queries: ["1인 사업 자동화", "AI 에이전트 활용", "1인 개발 수익화"]
 
+  # Clusters below run in the same weekly pass (default --cluster all). Each has its own seen
+  # ledger, history and reports under <home>/clusters/<name>/, and its own agent budget.
+  # From the original design: fmkorea (robots.txt blocks all bots) and search-index scraping
+  # (site: queries) are left out; dcinside galleries need checked ids before they are added.
+  minimal_routine:
+    description: "디지털 미니멀리즘, 집중력, 습관, 시간관리, 워라밸"
+    theme_categories:
+      - { key: distraction-phone,  label_ko: "스마트폰·SNS 중독·주의 분산" }
+      - { key: focus-deep-work,    label_ko: "집중력·몰입" }
+      - { key: habit-tracking,     label_ko: "습관 만들기·유지" }
+      - { key: task-planning,      label_ko: "할 일·일정 관리" }
+      - { key: note-knowledge,     label_ko: "메모·지식 관리" }
+      - { key: burnout-balance,    label_ko: "번아웃·워라밸" }
+      - { key: decluttering,       label_ko: "정리·소유 줄이기" }
+      - { key: tool-bloat,         label_ko: "도구 복잡·과잉 기능" }
+      - { key: sync-platform,      label_ko: "기기·앱 간 동기화" }
+      - { key: subscription-fatigue, label_ko: "구독 피로·요금 불만" }
+      - { key: other,              label_ko: "기타" }
+    reddit_backend: auto
+    reddit:
+      - { subreddit: minimalism,        max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: digitalminimalism, max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: productivity,      max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: nosurf,            max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+    app_store_reviews:
+      countries: ["kr", "us"]
+      max_rating: 3
+      pages: 2
+      targets:
+        - { app_name: "Todoist" }
+        - { app_name: "TickTick" }
+        - { app_name: "Forest" }
+        - { app_name: "Opal" }
+        - { app_name: "one sec" }
+        - { app_name: "투두메이트" }
+        - { app_name: "마이루틴" }
+    communities:
+      - site: clien                 # 모두의공원: busy general board, the agent's random panel shows its yield
+        boards: [park]
+        pages: 2
+        posts_per_run: 30
+        comments_per_post: 20
+    competitor_diffs:
+      - "https://todoist.com/pricing"
+      - "https://www.notion.so/pricing"
+      - "https://www.opal.so/pricing"
+      - "https://sunsama.com/pricing"
+    youtube:
+      enabled: true
+      api_key_env: GOG_YOUTUBE_API_KEY
+      region: KR
+      language: ko
+      order: viewCount
+      published_within_days: 30
+      videos_per_query: 10
+      comments_per_video: 20
+      transcript_delay_sec: 6
+      transcript: auto
+      transcript_languages: ["ko", "en"]
+      hook_seconds: 45
+      hook_min_views: 10000
+      queries: ["루틴 앱 추천", "디지털 디톡스", "갓생 루틴"]
+
+  wellness:
+    description: "수면, 러닝/운동 기록, 멘탈 케어, 식단/건강 관리"
+    theme_categories:
+      - { key: sleep,              label_ko: "수면" }
+      - { key: exercise-tracking,  label_ko: "운동·러닝 기록" }
+      - { key: training-plan,      label_ko: "운동 계획·코칭" }
+      - { key: mental-care,        label_ko: "멘탈 케어·명상" }
+      - { key: diet-nutrition,     label_ko: "식단·영양 기록" }
+      - { key: wearable-data,      label_ko: "웨어러블 데이터·정확도" }
+      - { key: data-export-sync,   label_ko: "기록 내보내기·앱 연동" }
+      - { key: motivation-habit,   label_ko: "동기·꾸준함" }
+      - { key: subscription-fatigue, label_ko: "구독 피로·요금 불만" }
+      - { key: other,              label_ko: "기타" }
+    reddit_backend: auto
+    reddit:
+      - { subreddit: sleep,          max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: running,        max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: QuantifiedSelf, max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+      - { subreddit: Biohackers,     max_posts: 100, max_comments: 100, sort: top, time_filter: week, limit: 25, comments_top_posts: 3 }
+    app_store_reviews:
+      countries: ["kr", "us"]
+      max_rating: 3
+      pages: 2
+      targets:
+        - { app_name: "AutoSleep" }
+        - { app_name: "Strava" }
+        - { app_name: "Nike Run Club" }
+        - { app_name: "Calm" }
+        - { app_name: "코끼리 명상" }
+        - { app_name: "인아웃 식단" }
+    communities:
+      - site: clien
+        boards: [park]
+        pages: 2
+        posts_per_run: 30
+        comments_per_post: 20
+    competitor_diffs:
+      - "https://www.strava.com/subscribe"
+      - "https://www.whoop.com/membership"
+      - "https://ouraring.com/membership"
+    youtube:
+      enabled: true
+      api_key_env: GOG_YOUTUBE_API_KEY
+      region: KR
+      language: ko
+      order: viewCount
+      published_within_days: 30
+      videos_per_query: 10
+      comments_per_video: 20
+      transcript_delay_sec: 6
+      transcript: auto
+      transcript_languages: ["ko", "en"]
+      hook_seconds: 45
+      hook_min_views: 10000
+      queries: ["러닝 앱 추천", "수면 개선", "식단 기록 앱"]
+
 filters:
   min_chars: { ko: 40, en: 80 }
   # matching groups rank items for the agent budget; they no longer gate (see random_sample_share).

@@ -44,13 +44,16 @@ def load_env_file(path: str | os.PathLike | None) -> None:
 class Paths:
     """Runtime data layout under MARKET_RADAR_HOME (never inside the skill repo)."""
 
-    def __init__(self, home: str | os.PathLike, week: str):
+    def __init__(self, home: str | os.PathLike, week: str, cluster: str | None = None):
         self.home = Path(home).expanduser().resolve()
         self.week = week
-        self.state = self.home / "state"
+        self.cluster = cluster
+        # each cluster keeps its own seen ledger, history and reports; config and lock stay shared
+        self.root = self.home / "clusters" / cluster if cluster else self.home
+        self.state = self.root / "state"
         self.pages = self.state / "pages"
-        self.data = self.home / "data"
-        self.reports = self.home / "reports"
+        self.data = self.root / "data"
+        self.reports = self.root / "reports"
         for d in (self.state, self.pages, self.data / "raw", self.data / "filtered",
                   self.data / "extracted", self.data / "verified", self.data / "dlq",
                   self.reports):
@@ -78,6 +81,25 @@ class Paths:
     @property
     def run_json(self) -> Path:
         return self.reports / f"{self.week}.run.json"
+
+
+LEGACY_CLUSTER = "solo_agent"
+
+
+def migrate_flat_layout(home: str | os.PathLike) -> str | None:
+    """Move a pre-cluster layout (<home>/{data,state,reports}) under clusters/solo_agent once.
+
+    Only solo_agent ever ran on the flat layout. Returns the cluster moved into, or None.
+    """
+    home = Path(home).expanduser().resolve()
+    old = [home / d for d in ("data", "state", "reports") if (home / d).exists()]
+    dest = home / "clusters" / LEGACY_CLUSTER
+    if not old or dest.exists():
+        return None
+    dest.mkdir(parents=True)
+    for d in old:
+        d.rename(dest / d.name)
+    return LEGACY_CLUSTER
 
 
 def iso_week(now: dt.datetime | None = None) -> str:

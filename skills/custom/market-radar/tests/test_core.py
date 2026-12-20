@@ -1,5 +1,7 @@
 """Offline tests: invariants, prefilter, diff, gaps, and a full collect->verify->report cycle."""
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -322,6 +324,67 @@ class TestPipelineCycle(unittest.TestCase):
                            cwd=ROOT, env=env, capture_output=True, text=True)
         self.assertEqual(r.returncode, 3, r.stderr + r.stdout)
         self.assertIn("--force", r.stdout + r.stderr)
+
+
+class TestAllClusters(unittest.TestCase):
+    """One CLI pass runs every cluster with its own data folder."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name)
+        cfg = {"runtime": {"batch_size": 5, "max_llm_items_per_run": 10, "circuit_breaker": {"min_raw_fetched": 1}},
+               "filters": CFG["filters"],
+               "clusters": {"solo_agent": {"hacker_news": {"queries": ["x"]}},
+                            "wellness": {"hacker_news": {"queries": ["y"]}}}}
+        (self.home / "config").mkdir()
+        (self.home / "config" / "targets.yaml").write_text(yaml.safe_dump(cfg))
+        items = [make_item(source_id=f"hn_{i}", source="hn", kind="comment", url=f"https://x/{i}",
+                           text=TEXT_EN + f" #{i}", author=f"u{i}") for i in range(2)]
+        self.fetch = mock.patch.object(F, "fetch_hn",
+                                       side_effect=lambda *a, **k: F.FetchResult("hn", items=[dict(i) for i in items]))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def cli(self, *args):
+        from market_radar.__main__ import main
+        out = io.StringIO()
+        with self.fetch, contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = main([*args, "--home", str(self.home), "--week", "2026-W51", "--env-file", "/nonexistent"])
+        return code, out.getvalue()
+
+    def test_collect_verify_report_every_cluster(self):
+        code, out = self.cli("collect")
+        self.assertEqual(code, 0)
+        tasks = json.loads(out)["agent_tasks"]
+        self.assertEqual(len(tasks), 2)
+        self.assertTrue(any("/clusters/wellness/" in t for t in tasks))
+        for t in tasks:
+            inp = json.loads(Path(t).read_text())
+            Path(t.replace(".input.", ".output.")).write_text(json.dumps(
+                {"items": [good_row(x["source_id"]) for x in inp["items"]]}))
+        self.assertEqual(self.cli("verify")[0], 0)
+        code, out = self.cli("report")
+        self.assertIn("solo_agent] OK", out)
+        self.assertIn("wellness] OK", out)
+        self.assertTrue((self.home / "clusters" / "wellness" / "reports" / "2026-W51.html").exists())
+        # a second collect refuses every cluster
+        self.assertEqual(self.cli("collect")[0], 3)
+
+    def test_one_cluster_done_others_still_collected(self):
+        self.assertEqual(self.cli("collect", "--cluster", "solo_agent")[0], 0)
+        code, out = self.cli("collect")
+        self.assertEqual(code, 0)
+        res = {c["cluster"]: c for c in json.loads(out)["clusters"]}
+        self.assertIn("skipped", res["solo_agent"])
+        self.assertIn("counts", res["wellness"])
+
+    def test_flat_layout_moves_under_solo_agent(self):
+        old = Paths(self.home, "2026-W50")
+        old.week_file("verified").write_text("{}\n")
+        self.cli("status")
+        self.assertFalse((self.home / "data").exists())
+        self.assertTrue((self.home / "clusters" / "solo_agent" / "data" / "verified" / "2026-W50.jsonl").exists())
 
 
 class TestBreaker(unittest.TestCase):
