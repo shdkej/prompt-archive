@@ -35,7 +35,7 @@ python3 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/revi
 | 2 | `문서 반영 내역` + `## 항목별 연결 문서` — 잡상을 의미 단위로 분류해 정본에 반영, 재조회 | 두 절 존재 |
 | 3 | 카드 PNG 1080×1350 + HTML + `validation.txt` | `~/.openclaw/workspace/outputs/managed/날짜/daily-receipt/`, PASS |
 | 4 | `회고` 캘린더에만 다음 날 21:00–23:59 명언(최근 30일 중복 금지, 출처 검증), 재조회 | `캘린더 재조회` 기록 |
-| 5 | Threads 후보 1개 → `threads_gate.py` 통과 또는 생략 사유. Slack 스레드 답글로만, 공개 발행 금지 | gate 기록 |
+| 5 | Threads 후보 1개(`WRITING.md` 「데일리 리뷰 초안: 에세이 형식」) → `threads_gate.py` 통과 또는 생략 사유. Slack 스레드 답글로만, 공개 발행 금지 | gate 기록 |
 | 6 | Slack 전달 — 원 스레드에 본문 텍스트, 같은 스레드에 PNG `upload-file` 한 번, 스레드 재조회로 PNG 1장 확인 | `마감 검증: PASS` |
 | 7 | KL 커밋 `Daily review closeout YYYY-MM-DD` → pull --rebase → push → HEAD=origin/main | origin/main에 커밋 |
 
