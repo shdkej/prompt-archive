@@ -491,6 +491,34 @@
       "agent": "main"
     },
     {
+      "path": "skills/custom/weekly-review",
+      "scope": "main",
+      "openclaw": [
+        "workspace/skills/weekly-review"
+      ],
+      "codex": [
+        {
+          "name": "weekly-review",
+          "path": "skills/custom/weekly-review"
+        }
+      ],
+      "agent": "main"
+    },
+    {
+      "path": "skills/custom/monthly-review",
+      "scope": "main",
+      "openclaw": [
+        "workspace/skills/monthly-review"
+      ],
+      "codex": [
+        {
+          "name": "monthly-review",
+          "path": "skills/custom/monthly-review"
+        }
+      ],
+      "agent": "main"
+    },
+    {
       "path": "skills/custom/daily-review-closeout",
       "scope": "main",
       "openclaw": [
