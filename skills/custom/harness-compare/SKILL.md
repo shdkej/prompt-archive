@@ -107,7 +107,7 @@ GitHub의 AI 관련 레포를 클론하여 내 시스템과 비교 분석한다.
 |----------|-------------------|
 | Claude Code 하네스 | `~/.claude/skills/`, `~/.claude/agents/`, `settings.json` |
 | 멀티에이전트 오케스트레이션 | workflow-master, 역할별 워크플로우 문서, 팀 파이프라인 |
-| 자동 개선/자율 시스템 | infinity (agent-first), heartbeat, daily-feedback-system |
+| 자동 개선/자율 시스템 | infinity (agent-first), heartbeat, daily-review |
 | AI 워크플로우 | CLAUDE.md 워크플로우, 스킬 체이닝 구조 |
 | 프롬프트 아카이브 | prompt-archive 레포, 스킬 description 패턴 |
 
