@@ -39,6 +39,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - 특정 독자에게 편지형 존댓말로 작성 — [subtractive-content-persona](custom/subtractive-content-persona/SKILL.md)
 - 고정 프레임의 세로 쇼츠 제작 — [fixed-shell-shorts](custom/fixed-shell-shorts/SKILL.md)
 - 미니멀 모으기 릴스 스토리보드 — [minimal-collection-reels](custom/minimal-collection-reels/SKILL.md)
+- 6장 슬라이드쇼 제작과 지표 피드백 루프 — [slideshow-growth-loop](custom/slideshow-growth-loop/SKILL.md)
 - 유튜브용 가로 설명 컷 제작 — [youtube-explainer-motion](custom/youtube-explainer-motion/SKILL.md)
 - 한 주의 산출물로 김노즈·미모 주제·후킹 후보 5개를 뽑고 고른 것만 대본 작성 — [weekly-episode](custom/weekly-episode/SKILL.md). Hermes 예약이 월요일에 실행한다.
 - 사진·짧은 여행 영상 업로드 — [image-upload](custom/image-upload/SKILL.md)

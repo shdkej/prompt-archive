@@ -152,6 +152,19 @@
       ]
     },
     {
+      "path": "skills/custom/slideshow-growth-loop",
+      "scope": "shared",
+      "openclaw": [
+        "skills/slideshow-growth-loop"
+      ],
+      "codex": [
+        {
+          "name": "slideshow-growth-loop",
+          "path": "skills/custom/slideshow-growth-loop"
+        }
+      ]
+    },
+    {
       "path": "skills/custom/youtube-explainer-motion",
       "scope": "shared",
       "openclaw": [
