@@ -54,8 +54,10 @@ EPISODE = {
 }
 TOPICS = {"type": "object", "required": ["topics"], "properties": {
     "topics": {"type": "array", "minItems": 1, "maxItems": 5, "items": {
-        "type": "object", "required": ["brand", "topic", "hook", "evidence", "ids"],
-        "properties": {"brand": {"enum": list(NAMES)}, "topic": {"type": "string"}, "hook": {"type": "string"},
+        "type": "object", "required": ["brand", "topic", "drafts", "hook", "evidence", "ids"],
+        "properties": {"brand": {"enum": list(NAMES)}, "topic": {"type": "string"},
+                       "drafts": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string"}},
+                       "hook": {"type": "string"},
                        "evidence": {"type": "string"}, "ids": {"type": "array", "items": {"type": "string"}}}}}}}
 
 
@@ -223,6 +225,8 @@ def check_topics(data, evidence):
     for i, topic in enumerate(topics, 1):
         if not topic["hook"].strip() or len(topic["hook"]) > HOOK_LIMIT:
             problems.append(f"후보 {i}: 후킹 문장은 1~{HOOK_LIMIT}자여야 한다")
+        if not topic["hook"].strip().endswith("기"):
+            problems.append(f"후보 {i}: 후킹 문장은 '~하기'로 끝나는 도전 제목이어야 한다")
         if len(topic["evidence"]) > EVIDENCE_LIMIT:
             problems.append(f"후보 {i}: 근거 요약은 {EVIDENCE_LIMIT}자 이내여야 한다")
         source = squash(" ".join(index[x]["text"] for x in topic["ids"] if x in index))

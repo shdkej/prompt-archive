@@ -27,7 +27,7 @@ def episode(**extra):
 
 
 def topic(**extra):
-    return {"brand": "kimnoz", "topic": "미루기로 한 일", "hook": "마지막에 하기로 한 일을 먼저 했다",
+    return {"brand": "kimnoz", "topic": "미루기로 한 일", "hook": "미루기로 한 일 하루 동안 안 건드리기",
             "evidence": "수요일 노트에 “시스템 개선은 마지막에 한다”고 적었다.", "ids": ["N-01", "S-01"], **extra}
 
 
@@ -37,7 +37,7 @@ class EpisodeTest(unittest.TestCase):
         self.assertEqual(we.check_topics({"topics": [topic()]}, EVIDENCE), [])
 
     def test_topics_reject_unsupported_facts(self):
-        for change in ({"hook": "100개를 버렸다"}, {"hook": ""}, {"hook": "가" * 41}, {"evidence": "가" * 141},
+        for change in ({"hook": "100개 버리기"}, {"hook": ""}, {"hook": "가" * 40 + "기"}, {"hook": "미룬 일을 먼저 했다"}, {"evidence": "가" * 141},
                        {"evidence": "“시스템은 버린다”고 적었다."}, {"ids": []}, {"ids": ["N-99"]},
                        {"topic": "가족 이야기"}):
             with self.subTest(change):
