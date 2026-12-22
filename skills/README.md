@@ -33,8 +33,6 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 - GeekNews 뉴스레터와 선별 피드백 — [daily-news](custom/daily-news/SKILL.md)
 - 키워드·제목·이름 후보 생성 — [keyword-title](custom/keyword-title/SKILL.md)
-- 여행·제품 경험을 1인 메이커 문체로 작성 — [nomad-product-content](custom/nomad-product-content/SKILL.md)
-- 특정 독자에게 편지형 존댓말로 작성 — [subtractive-content-persona](custom/subtractive-content-persona/SKILL.md)
 - 고정 프레임의 세로 쇼츠 제작 — [fixed-shell-shorts](custom/fixed-shell-shorts/SKILL.md)
 - 미니멀 모으기 릴스 스토리보드 — [minimal-collection-reels](custom/minimal-collection-reels/SKILL.md)
 - 발행 후 콘텐츠 성과·유지율·댓글 피드백 루프 — [content-feedback-loop](custom/content-feedback-loop/SKILL.md)
@@ -57,10 +55,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - 일일 운영 감사와 와처 처리 — [daily-ops-audit](custom/daily-ops-audit/SKILL.md). OpenClaw main의 05:00 크론이 읽는다.
 - Knowledge Lab 리뷰·린트 — [knowledge-lab-review](custom/knowledge-lab-review/SKILL.md). OpenClaw main의 05:00 크론이 읽는다.
 - GitHub 저장소·외부 스킬 다운로드 전 보안 점검 — [download-check](custom/download-check/SKILL.md)
-- 디스크 정리 후보와 영향 점검 — [disk-cleanup-audit](custom/disk-cleanup-audit/SKILL.md)
-- tmux에서 Claude 세션 조작 — [pt-session-tmux](custom/pt-session-tmux/SKILL.md). Codex·Claude의 `--profile main` 설치는 선택한 도구의 옛 `pt-claude-tmux` 링크가 이 checkout의 이전 원본을 직접 가리킬 때만 백업으로 옮긴다. 미리보기에는 `operation: retire`로 나타나며 같은 이름의 사용자 폴더나 다른 대상을 가리키는 링크는 보존한다. OpenClaw의 기존 문서 경로는 `workspace/skills/pt-claude-tmux`입니다. 기존 설치에서 이 링크의 이전 원본이 사라졌다면 설치 미리보기로 충돌 목록을 확인하고, 해당 링크만 충돌할 때 `--apply --replace`로 백업 후 다시 연결합니다.
 - GPX 경로 지도 생성 — [gpx-route-map](custom/gpx-route-map/SKILL.md)
-- TrustedHousesitters 공고 수집 — [trustedhousesitters-scraper](custom/trustedhousesitters-scraper/SKILL.md)
 - Worldpackers 공고 수집 — [worldpackers-scraper](custom/worldpackers-scraper/SKILL.md)
 
 ## 스킬 선택 순서 — OpenClaw·Codex·Claude 공통

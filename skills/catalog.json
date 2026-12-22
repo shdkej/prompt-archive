@@ -671,24 +671,6 @@
       "agent": "main"
     },
     {
-      "path": "skills/custom/pt-session-tmux",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/pt-claude-tmux"
-      ],
-      "codex": [
-        {
-          "name": "pt-session-tmux",
-          "path": "skills/custom/pt-session-tmux",
-          "previous_binding": {
-            "name": "pt-claude-tmux",
-            "path": "skills/custom/pt-claude-tmux"
-          }
-        }
-      ],
-      "agent": "main"
-    },
-    {
       "path": "skills/external/thinking-partner",
       "scope": "main",
       "openclaw": [
@@ -729,20 +711,6 @@
         }
       ],
       "agent": "main"
-    },
-    {
-      "path": "skills/custom/trustedhousesitters-scraper",
-      "scope": "hj",
-      "openclaw": [
-        "workspace-hj/skills/trustedhousesitters-scraper"
-      ],
-      "codex": [
-        {
-          "name": "trustedhousesitters-scraper",
-          "path": "skills/custom/trustedhousesitters-scraper"
-        }
-      ],
-      "agent": "hj"
     },
     {
       "path": "skills/custom/worldpackers-scraper",
@@ -1654,51 +1622,6 @@
         }
       ],
       "agent": "marketing"
-    },
-    {
-      "path": "skills/custom/disk-cleanup-audit",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/disk-cleanup-audit"
-      ],
-      "codex": [
-        {
-          "name": "disk-cleanup-audit",
-          "path": "skills/custom/disk-cleanup-audit"
-        }
-      ],
-      "agent": "main",
-      "promoted_from": "agents/main/agent/workshop-skills/disk-cleanup-audit"
-    },
-    {
-      "path": "skills/custom/nomad-product-content",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/nomad-product-content"
-      ],
-      "codex": [
-        {
-          "name": "nomad-product-content",
-          "path": "skills/custom/nomad-product-content"
-        }
-      ],
-      "agent": "main",
-      "promoted_from": "agents/main/agent/workshop-skills/nomad-product-content"
-    },
-    {
-      "path": "skills/custom/subtractive-content-persona",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/subtractive-content-persona"
-      ],
-      "codex": [
-        {
-          "name": "subtractive-content-persona",
-          "path": "skills/custom/subtractive-content-persona"
-        }
-      ],
-      "agent": "main",
-      "promoted_from": "agents/main/agent/workshop-skills/subtractive-content-persona"
     },
     {
       "path": "skills/external/hallmark",
