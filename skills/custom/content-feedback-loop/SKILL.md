@@ -1,9 +1,9 @@
 ---
-name: metric-readout
+name: content-feedback-loop
 description: 콘텐츠·캠페인의 누적 지표 스냅샷(조회·답글·저장·공유·전환 등)을 기준선·증가분·같은 창 비교로 판독하고, 릴스·틱톡·유튜브 숏츠·슬라이드쇼의 훅·CTA·유지율·댓글 메모까지 묶어 4사분면(SCALE/FIX_CTA/FIX_HOOK/RESET) 진단과 다음 편 변경점 하나로 정리한다. "조회수 어때?", "이 글 반응 분석", "어느 글이 나았어?", "발행 후 피드백", "숏폼 성과 루프", "수치 보고 다음에 뭘 바꿀까" 같은 요청에 쓴다. 추적 설계는 analytics, 매출 기여는 attribution, 실험 설계·유의성은 ab-testing, 영상 제작은 minimal-collection-reels·fixed-shell-shorts·youtube-explainer-motion이 맡는다.
 ---
 
-# 지표 판독 · 콘텐츠 피드백 루프 (metric-readout)
+# 콘텐츠 피드백 루프 · 지표 판독 (content-feedback-loop)
 
 이미 모은 수치를 일관된 규칙으로 읽고 **다음 콘텐츠에서 바꿀 것 하나**까지 내는 스킬이다. 일반 스냅샷 판독(`readout.py`)과 숏폼·릴스·틱톡·유튜브 숏츠의 4사분면·정성 피드백 루프(`feedback_loop.py`)를 함께 다룬다. 자동 수집·게시·유료 BI 도구는 범위 밖이다. 사람이 화면에서 읽어 기록하는 수동 관측은 포함한다.
 

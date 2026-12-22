@@ -2,9 +2,9 @@
 
 모든 숏폼(릴스·틱톡 슬라이드쇼·유튜브 숏츠·캐러셀)의 발행 후 수치를 일관된 기준으로 해석해 **다음 편 변경점 1개**를 뽑는 규칙이다.
 
-## 1. 지표 수집 경계 (`metric-readout` 상속)
+## 1. 지표 수집 경계 (`readout.py` 상속)
 
-- 조회수(`views`)와 핵심 행동 지표(`saves`, `shares`, PostHog `deed_saved`, `signup`, `apply` 등)는 모두 `metric-readout` long CSV에 기록한다.
+- 조회수(`views`)와 핵심 행동 지표(`saves`, `shares`, PostHog `deed_saved`, `signup`, `apply` 등)는 모두 long CSV(`assets/snapshot-template.csv`)에 기록한다.
 - **필수 관측 창:** 게시 후 **24h(±2.4h), 같은 화면**. 보간·누적 합산·`null=0` 치환 금지.
 - **중복 귀속 금지:** 하루 여러 편 발행 시 72시간 창 전체 전환을 모든 글에 중복 합산하지 않는다. 고유 UTM·설문·단일 게시 구간으로 확인된 값만 해당 `item_id`에 기록한다.
 - 전환·저장 지표가 없으면 조회 단독(`VIEWS_HIGH_ONLY`/`VIEWS_LOW_ONLY`)으로 훅 신호만 보고 CTA 판정은 보류한다.
@@ -14,7 +14,7 @@
 - 고정 10,000뷰 대신 **같은 24h 창에 들어온 현재 계정 항목들의 중앙값**을 기준선으로 쓴다.
   - `views >= median(views)` → 고조회
   - `action >= median(action)` 그리고 `action > 0` → 고행동(고전환/고저장)
-- `metric-readout` 판정이 `가설 후보`(같은 창·같은 화면 `n >= min_n`, 기본 3)일 때만 **가설 후보**로 표시한다.
+- `readout.py` 판정이 `가설 후보`(같은 창·같은 화면 `n >= min_n`, 기본 3)일 때만 **가설 후보**로 표시한다.
 - `n < min_n`이거나 화면이 섞이면 **신호(판단 보류)**로 강등한다.
 
 ## 3. 4사분면 진단과 "다음 편 1개 변경"

@@ -3,10 +3,10 @@
 Content Feedback Loop Analyzer (stdlib only).
 
 Works across Reels, TikTok slideshows, YouTube Shorts, and Carousels without Postiz/RevenueCat:
-  - Calls sibling skill `metric-readout/scripts/readout.py --format json`
+  - Calls bundled `readout.py --format json`
   - Joins optional `hooks.json` (hook category, CTA, subtitle style, retention/swiped/comment notes)
   - Uses account-relative 24h median baselines (no hardcoded 10K threshold)
-  - Preserves metric-readout's `판단 보류` guardrail when n < min_n or surfaces are mixed
+  - Preserves `readout.py`'s `판단 보류` guardrail when n < min_n or surfaces are mixed
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def run_readout(
     min_n: int,
 ) -> dict[str, Any]:
     if not readout_script.exists():
-        raise FileNotFoundError(f"metric-readout script not found: {readout_script}")
+        raise FileNotFoundError(f"readout script not found: {readout_script}")
     windows_arg = f"1,{window_h:g}" if window_h != 1 else "1"
     proc = subprocess.run(
         [
@@ -301,14 +301,14 @@ def render_markdown(res: dict[str, Any]) -> str:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Post-publish Content Feedback Loop analyzer backed by metric-readout.")
-    p.add_argument("csv", type=Path, help="metric-readout long format CSV path")
+    p = argparse.ArgumentParser(description="Post-publish Content Feedback Loop analyzer backed by readout.py.")
+    p.add_argument("csv", type=Path, help="Snapshot long format CSV path")
     p.add_argument("--hooks", type=Path, default=None, help="Optional hooks.json metadata path")
     p.add_argument("--views-metric", default="views", help="Views metric name (default: views)")
     p.add_argument("--conversion-metric", default="deed_saved", help="Core action metric name (e.g. saves, deed_saved; empty for views-only)")
     p.add_argument("--window", type=float, default=24.0, help="Target comparison window in hours (default: 24)")
     p.add_argument("--min-n", type=int, default=3, help="Minimum items per window for hypothesis stage (default: 3)")
-    p.add_argument("--readout-script", type=Path, default=DEFAULT_READOUT, help="Path to metric-readout readout.py")
+    p.add_argument("--readout-script", type=Path, default=DEFAULT_READOUT, help="Path to readout.py")
     p.add_argument("--format", choices=["md", "json"], default="md", help="Output format")
     p.add_argument("--out", type=Path, default=None, help="Optional output file path")
     return p.parse_args(argv)

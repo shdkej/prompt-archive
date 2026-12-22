@@ -104,13 +104,15 @@
       ]
     },
     {
-      "path": "skills/custom/metric-readout",
+      "path": "skills/custom/content-feedback-loop",
       "scope": "shared",
-      "openclaw": [],
+      "openclaw": [
+        "skills/content-feedback-loop"
+      ],
       "codex": [
         {
-          "name": "metric-readout",
-          "path": "skills/custom/metric-readout"
+          "name": "content-feedback-loop",
+          "path": "skills/custom/content-feedback-loop"
         }
       ]
     },

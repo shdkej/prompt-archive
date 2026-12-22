@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""metric-readout: 누적 지표 스냅샷 CSV를 기준선·증가분·같은 창 비교·판정으로 요약한다.
+"""content-feedback-loop (readout): 누적 지표 스냅샷 CSV를 기준선·증가분·같은 창 비교·판정으로 요약한다.
 
 표준 라이브러리만 사용한다.
 사용: python3 readout.py snapshots.csv [--format md|json] [--windows 1,24] [--min-n 3]
