@@ -111,8 +111,8 @@ In Review로 옮기고 댓글 첫 줄을 `대기: <담당> — <필요한 것>`�
 
 1. **결과 확정:** 요청·`성공 증거`와 대조한다. 산출물은 `/home/sam/workspace/outputs/managed/YYYY-MM-DD/<이슈ID>/`에 요약·근거·관측 시각·변화·다음 행동·`.managed-output.json`과 함께 둔다. 중간물은 `work/`, 사용자에게 줄 답은 `final/`.
 2. **Red 검증:** 산출물이 있는 리서치와 리서치 외 납품물은 독립 Red 검토 `PASS`가 필요하다. 미해결 P0·timeout·미응답은 PASS가 아니다.
-3. **리포트:** 리서치는 전체 Markdown 원문(`final/<slug>-report.md`)과 HTML 요약을 함께 둔다. HTML은 [리포트 템플릿](assets/report-template.html)을 쓰고 `python3 <skill-dir>/scripts/validate_research_report.py <report.html>`을 통과해야 한다. 형식은 [산출물 계약](references/deliverables.md).
-   - 산출물이 있으면 Done·In Review 모두 `--execute attach <ID> <report.html>`로 리포트 이미지와 HTML을 이슈에 올린다. 리포트 맨 위에는 사용자가 정해 줄 것과 실제 결과물(초안·샘플·비교표)을 둔다. PC 경로만 남기지 않는다.
+3. **리포트:** 리서치는 전체 Markdown 원문(`final/<slug>-report.md`)과 A4 HTML 리포트를 함께 둔다. HTML은 [리포트 템플릿](assets/report-template.html)을 쓰고 `python3 <skill-dir>/scripts/validate_research_report.py <report.html>`을 통과해야 한다. 형식은 [산출물 계약](references/deliverables.md).
+   - 산출물이 있으면 Done·In Review 모두 `--execute attach <ID> <report.html>`로 A4 장별 이미지와 HTML을 이슈에 올린다. 1장에서 결론과 정해 줄 것이 끝나고, 다음 장에 실제 결과물(초안·샘플)이나 사례·비교를 둔다. PC 경로만 남기지 않는다.
 4. **결과 댓글(Archive Card):** 아래 형식으로 남긴다.
 
    ```md

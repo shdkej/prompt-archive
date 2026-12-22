@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Reject thin or visually incomplete final HTML reports for research intents."""
+"""Check an A4 (a4-v1) Infinity HTML report before it is attached to a Linear issue.
+
+Research reports are checked in full. Pass --kind result for implementation, design or operations
+reports, which need no case table or external sources. Page overflow is measured at render time by
+workspace-maestro/scripts/linear_extra.py.
+"""
 
 from __future__ import annotations
 
@@ -10,110 +15,116 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
+MAX_PAGES = 4
+VOID = {"meta", "img", "br", "hr", "link", "input", "col", "source", "wbr"}
+COMMON_PARTS = ("answer", "decide", "findings", "apply")
+RESEARCH_PARTS = ("cases", "unknown", "sources")
+# Bookkeeping the reader cannot use. It belongs in the issue's result comment.
+INTERNAL = {
+    "로컬 경로": r"/home/|/tmp/|\b(?:work|final|outputs)/\S+",
+    "검증 기록": r"\bRed\b|\bPASS\b|validate_\w+|\.csv\b.*판정|matrix\.\w+",
+    "기준 코드": r"\b[MS]\d\b",
+    "실행 메타": r"서브에이전트|세션 ID|실행 방식:|Archive Card",
+}
 
-def visible_text(html: str) -> str:
-    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html))).strip()
 
-
-class LayoutParser(HTMLParser):
-    """Capture rendered-structure signals without trusting literal strings."""
-
+class ReportParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
-        self.rich_v1 = False
-        self.viewport = False
-        self.stack: list[tuple[str, set[str]]] = []
-        self.axis_roles: set[str] = set()
-        self.callout_in_sheet = False
-        self.details_in_sheet = 0
-        self.summaries_in_details = 0
-        self._in_style = False
-        self.styles: list[str] = []
+        self.version: str | None = None
+        self.stack: list[tuple[str, str | None]] = []
+        self.pages = 0
+        self.parts: dict[str, list[str]] = {}
+        self.part_pages: dict[str, int] = {}
+        self.items: dict[str, int] = {}
+        self.links: set[str] = set()
+        self.text: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
-        if tag == "html" and values.get("data-infinity-report") == "rich-v1":
-            self.rich_v1 = True
-        if tag == "meta" and values.get("name", "").lower() == "viewport":
-            self.viewport = True
-        classes = set((values.get("class") or "").split())
-        inside_sheet = any("sheet" in ancestor_classes for _, ancestor_classes in self.stack)
-        inside_details = any(ancestor_tag == "details" for ancestor_tag, _ in self.stack)
-        if tag == "style":
-            self._in_style = True
-        if inside_sheet and {"axis", "ax1"}.issubset(classes):
-            self.axis_roles.add("ax1")
-        if inside_sheet and {"axis", "ax2"}.issubset(classes):
-            self.axis_roles.add("ax2")
-        if inside_sheet and "callout" in classes:
-            self.callout_in_sheet = True
-        if tag == "details" and inside_sheet:
-            self.details_in_sheet += 1
-        if tag == "summary" and inside_sheet and inside_details:
-            self.summaries_in_details += 1
-        self.stack.append((tag, classes))
+        if tag == "html":
+            self.version = values.get("data-infinity-report")
+        if tag == "section" and "page" in (values.get("class") or "").split():
+            self.pages += 1
+        part = values.get("data-part")
+        if part:
+            self.parts.setdefault(part, [])
+            self.part_pages.setdefault(part, self.pages)
+        if tag in ("li", "tr"):
+            for name in {p for _, p in self.stack if p}:
+                self.items[name] = self.items.get(name, 0) + 1
+        if tag == "a" and (values.get("href") or "").startswith("http"):
+            self.links.add(values["href"] or "")
+        if tag not in VOID:
+            self.stack.append((tag, part))
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "style":
-            self._in_style = False
         for index in range(len(self.stack) - 1, -1, -1):
             if self.stack[index][0] == tag:
                 del self.stack[index:]
                 break
 
     def handle_data(self, data: str) -> None:
-        if self._in_style:
-            self.styles.append(data)
+        if any(tag in ("style", "script", "title") for tag, _ in self.stack):
+            return
+        self.text.append(data)
+        for name in {p for _, p in self.stack if p}:
+            self.parts[name].append(data)
+
+
+def squeeze(chunks: list[str]) -> str:
+    return re.sub(r"\s+", " ", unescape(" ".join(chunks))).strip()
+
+
+def check(html: str, kind: str = "research") -> list[str]:
+    report = ReportParser()
+    report.feed(html)
+    text = squeeze(report.text)
+    errors: list[str] = []
+
+    if report.version != "a4-v1":
+        errors.append("A4 양식이 아님: assets/report-template.html(a4-v1)로 다시 작성")
+    if not 1 <= report.pages <= MAX_PAGES:
+        errors.append(f"A4 장수는 1~{MAX_PAGES}장이어야 함 (현재 {report.pages}장)")
+    if re.search(r"{{.*?}}", html, flags=re.S):
+        errors.append("채우지 않은 {{...}} 자리가 남음")
+
+    for name in COMMON_PARTS + (RESEARCH_PARTS if kind == "research" else ()):
+        if not squeeze(report.parts.get(name, [])):
+            errors.append(f'빠진 내용: data-part="{name}"')
+    for name in ("answer", "decide"):
+        if report.part_pages.get(name, 1) != 1:
+            errors.append(f'data-part="{name}"은 1장에 있어야 함')
+
+    if kind == "research":
+        if report.items.get("findings", 0) < 3:
+            errors.append("핵심 근거가 3개보다 적음")
+        if report.items.get("cases", 0) < 4:
+            errors.append("사례·비교가 3개보다 적음 (표는 머리행 제외 3행 이상)")
+        if len(report.links) < 3:
+            errors.append("서로 다른 출처 링크가 3개보다 적음")
+        if len(text) < 1400:
+            errors.append(f"본문이 얇음 ({len(text)}자, 1400자 이상): 구체 사실·사례·적용을 보강")
+
+    for label, pattern in INTERNAL.items():
+        found = re.search(pattern, text)
+        if found:
+            errors.append(f"내부 기록이 본문에 있음({label}): {found.group(0)[:40]}")
+    return errors
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--kind", choices=("research", "result"), default="research")
     args = parser.parse_args()
-    html = args.report.read_text(encoding="utf-8")
-    text = visible_text(html)
-    errors: list[str] = []
-
-    required = ("핵심 내용", "핵심 발견", "근거 · 소스", "다음 판단")
-    for marker in required:
-        if marker not in text:
-            errors.append(f"missing required research section: {marker}")
-    findings = re.findall(r"<li\b[^>]*>(.*?)</li>", html, flags=re.I | re.S)
-    substantial = [visible_text(item) for item in findings if len(visible_text(item)) >= 70]
-    if len(substantial) < 3:
-        errors.append("research report needs at least 3 substantial, decision-useful findings")
-    if len(re.findall(r"<a\b[^>]*href=", html, flags=re.I)) < 3:
-        errors.append("research report needs at least 3 linked sources")
-    if len(text) < 1400:
-        errors.append("research report body is too thin; synthesize the findings, comparison, limits, and next decision")
-
-    # Research reports are read in the Infinity dashboard, not merely parsed as
-    # HTML. Require the shared rich template's responsive, hierarchy-bearing
-    # structure so a bare collection of headings cannot pass as a final report.
-    layout = LayoutParser()
-    layout.feed(html)
-    if not layout.rich_v1:
-        errors.append("missing rich report marker: html[data-infinity-report=rich-v1]")
-    if not layout.viewport:
-        errors.append("missing responsive viewport metadata")
-    if layout.axis_roles != {"ax1", "ax2"}:
-        errors.append("rich report needs both conclusion axes inside the sheet")
-    if not layout.callout_in_sheet:
-        errors.append("rich report needs a callout inside the sheet")
-    styles = "".join(layout.styles)
-    if "@media (max-width:640px)" not in styles:
-        errors.append("missing 390px-oriented responsive layout rule")
-    if layout.details_in_sheet < 2 or layout.summaries_in_details < 2:
-        errors.append("rich research report needs an open reading surface and a separate detail surface")
-    if re.search(r"{{[A-Z0-9_]+}}", html):
-        errors.append("rich report contains unresolved template placeholders")
-
+    errors = check(args.report.read_text(encoding="utf-8"), args.kind)
     if errors:
         print("FAIL", file=sys.stderr)
         for error in errors:
             print(f"- {error}", file=sys.stderr)
         return 1
-    print(f"PASS research report quality: {args.report}")
+    print(f"PASS A4 report: {args.report}")
     return 0
 
 

@@ -52,6 +52,6 @@
 ## 보존과 검증
 
 - 모든 리서치는 원 질문에 답하는 **전체 Markdown 원문**을 `final/<slug>-report.md`에 두고, 같은 내용을 읽기 좋게 요약한 HTML 리포트를 함께 만든다. HTML은 원문을 대체하지 않는다.
-- HTML은 질문에 직접 답하는 축, 실질 발견 3개 이상, 연결된 출처 3개 이상, 근거·해석 구분, 다음 탐색 또는 판단을 담고 `scripts/validate_research_report.py`를 통과해야 한다. 수를 채우려고 반복하지 않는다.
+- HTML은 [A4 리포트 계약](deliverables.md#html-리포트)대로 질문에 대한 답, 실질 발견 3개 이상, 사례·비교 3개 이상, 연결된 출처 3개 이상, 근거·해석 구분, 다음 탐색 또는 판단을 담고 `scripts/validate_research_report.py`를 통과해야 한다. 수를 채우려고 반복하지 않는다.
 - 두 모드 모두 Red `PASS`가 필요하다. 탐색형 Red는 근거·범위·불확실성·가독성·실제 렌더를 보고, 추천이나 결론 수렴을 강요하지 않는다. 의사결정형은 `work/candidate/`의 후보와 HTML을 Red가 함께 읽고, PASS 뒤에 같은 원문을 `final/`로 옮긴다.
 - `work/` 문서·후보·HTML만으로는 리서치 완료가 아니다.
