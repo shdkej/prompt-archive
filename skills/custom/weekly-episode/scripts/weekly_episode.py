@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """한 주의 산출물에서 주제와 후킹 문장 후보 5개를 뽑고, 고른 후보만 대본으로 만든다.
 
-발행하지 않는다. 근거 수집(코드) → 작성(claude, 도구 없음) → 사실 검사(코드) → HTML 저장 순서다.
+SNS에 발행하지 않는다. 근거 수집(코드) → 작성(claude, 도구 없음) → 사실 검사(코드) → HTML 저장 순서다.
 """
 import argparse
 from datetime import date, datetime, timedelta
@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,8 @@ REFERENCES = Path(__file__).resolve().parent.parent / "references"
 NAMES = {"kimnoz": "김노즈", "mimo": "미모"}
 WEEKDAYS = "월화수목금토일"
 MAX_FAILURES = 2
+MAX_SENDS = 3
+CHROME = "/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
 HOOK_LIMIT, EVIDENCE_LIMIT = 40, 140
 # 모델에 넘기기 전에 줄 단위로 제외한다.
 PRIVATE = re.compile(r"수면|취침|기상|연봉|급여|대출|계좌|병원|약 복용|가족|아내|남편|부모님|비밀번호|"
@@ -319,7 +322,7 @@ h1{{font-size:1rem;font-weight:500}}h2{{font-size:1.5rem;line-height:1.35;margin
 section{{margin:2.6rem 0}}p{{margin:.3rem 0}}.note,details,footer{{opacity:.72;font-size:.9rem}}
 blockquote{{margin:.7rem 0;padding-left:.9rem;border-left:2px solid}}summary{{cursor:pointer;padding:.5rem 0}}.alert{{font-weight:700}}</style>
 <h1>{week} · {start:%m.%d}~{start + timedelta(days=6):%m.%d} · 비공개 주제 후보</h1>{''.join(out)}
-<footer>콘텐츠 조회수·좋아요는 자동 수집 경로가 없어 포함하지 않았어요.<ul>{foot}</ul></footer></html>"""
+<footer>콘텐츠 조회수·좋아요는 자동 수집 경로가 없어 포함하지 않았어요.<ul>{foot}</ul></footer><script>document.documentElement.dataset.height=document.documentElement.scrollHeight</script></html>"""
 
 
 def publish_local(week, page):
@@ -363,11 +366,52 @@ def save(week, start, now, record):
           folder, flush=True)
 
 
+def make_png(week, start, record, target):
+    """후보 화면 전체를 한 장으로 찍는다. 대본은 넣지 않는다. WSL에서 Windows Chrome을 쓴다."""
+    def windows(path):
+        return run(["wslpath", "-w", str(path)]).strip()
+
+    temp = run(["/mnt/c/Windows/System32/cmd.exe", "/c", "echo %TEMP%"], cwd="/mnt/c", stdin=subprocess.DEVNULL).strip()
+    windows_temp = run(["wslpath", "-u", temp]).strip()
+    with tempfile.TemporaryDirectory(dir=windows_temp, ignore_cleanup_errors=True) as folder:
+        page, shot = Path(folder) / "topics.html", Path(folder) / "topics.png"
+        page.write_text(render(week, start, {**record, "episodes": {}}))
+        base = [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+                f"--user-data-dir={windows(folder)}\\profile"]
+        url = "file:///" + windows(page).replace("\\", "/")
+        dom = run([*base, "--window-size=680,600", "--dump-dom", url], timeout=60, stdin=subprocess.DEVNULL)
+        height = int(re.search(r'data-height="(\d+)"', dom)[1])
+        run([*base, f"--window-size=680,{height}", "--force-device-scale-factor=2",
+             f"--screenshot={windows(folder)}\\topics.png", url], timeout=60, stdin=subprocess.DEVNULL)
+        if not shot.is_file() or not shot.stat().st_size:
+            raise ValueError("이미지가 비어 있음")
+        shutil.copyfile(shot, target)
+
+
+def notify_once(week, start, target):
+    """후보 PNG를 Hermes로 한 번만 보낸다. 실패하면 다음 실행에서 다시 보낸다."""
+    marker = STATE / f"{week}.notify"
+    state = marker.read_text() if marker.exists() else "0"
+    if state == "sent" or int(state) >= MAX_SENDS:
+        return
+    marker.write_text(str(int(state) + 1))
+    record = json.loads((STATE / f"{week}.json").read_text())
+    image = STATE / f"{week}.png"
+    make_png(week, start, record, image)
+    text = f"{start:%m.%d}~{start + timedelta(days=6):%m.%d} 주제 후보 {len(record['topics'])}개가 나왔어요."
+    reply = json.loads(run(["hermes", "send", "--json", "--to", target, f"{text}\nMEDIA:{image}"]))
+    if reply.get("error") or reply.get("warnings") or not reply.get("success"):
+        raise ValueError("알림 전송 실패")
+    marker.write_text("sent")
+    print(datetime.now().isoformat(timespec="seconds"), week, "notified", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--week", help="예: 2026-W51. 생략하면 지난주")
     parser.add_argument("--force", action="store_true", help="후보를 다시 뽑는다. 그 주의 대본도 비운다")
     parser.add_argument("--pick", type=int, metavar="번호", help="고른 후보를 대본으로 만든다")
+    parser.add_argument("--notify", metavar="대상", help="후보 PNG를 Hermes로 보낸다. 예: slack:#desk")
     parser.add_argument("--collect-only", action="store_true", help="모델을 부르지 않고 근거만 출력한다")
     args = parser.parse_args()
     os.umask(0o077)
@@ -407,6 +451,8 @@ def main():
         done, failures = STATE / f"{week}.json", STATE / f"{week}.failures"
         failed = int(failures.read_text()) if failures.exists() else 0
         if not args.force and (done.exists() or failed >= MAX_FAILURES):
+            if args.notify and done.exists():
+                notify_once(week, start, args.notify)
             return
         try:
             evidence = collect(start, warnings)
@@ -421,6 +467,8 @@ def main():
         save(week, start, now, {"topics": result["topics"], "evidence": evidence, "problems": problems,
                                 "warnings": warnings, "episodes": {}})
         failures.unlink(missing_ok=True)
+        if args.notify:
+            notify_once(week, start, args.notify)
 
 
 if __name__ == "__main__":

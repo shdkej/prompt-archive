@@ -1,5 +1,9 @@
 from datetime import date
+import json
+from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 import weekly_episode as we
 
@@ -70,9 +74,33 @@ class EpisodeTest(unittest.TestCase):
         page = we.render("2026-W51", date(2026, 12, 14), {
             "topics": [topic(hook="<script>")], "evidence": EVIDENCE, "problems": ["문제"], "warnings": [],
             "episodes": {"1": {**episode(), "brand": "kimnoz", "problems": []}}})
-        self.assertNotIn("<script>", page)
+        self.assertNotIn("<h2><script>", page)
+        self.assertEqual(page.count("<script>"), 1)  # 높이를 재는 스크립트 하나뿐이다
         self.assertIn("통과하지 못했어요", page)
         self.assertIn("1번 대본", page)
+
+    def notify(self, replies):
+        """실제 전송 없이 매시간 실행을 흉내 내고 전송 명령 목록을 돌려준다."""
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(we, "STATE", Path(folder)), \
+                mock.patch.object(we, "make_png"), \
+                mock.patch.object(we, "run", side_effect=[json.dumps(x) for x in replies]) as run:
+            (Path(folder) / "2026-W51.json").write_text(json.dumps({"topics": [topic()]}))
+            for _ in range(5):
+                try:
+                    we.notify_once("2026-W51", date(2026, 12, 14), "slack:#desk")
+                except ValueError:
+                    pass
+            return [call.args[0] for call in run.call_args_list]
+
+    def test_notification_is_sent_once(self):
+        sent = self.notify([{"success": True}])
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0][:5], ["hermes", "send", "--json", "--to", "slack:#desk"])
+        self.assertIn("MEDIA:", sent[0][5])
+
+    def test_failed_notification_retries_then_stops(self):
+        self.assertEqual(len(self.notify([{"error": "x"}, {"success": True}])), 2)
+        self.assertEqual(len(self.notify([{"error": "x"}] * 3)), we.MAX_SENDS)
 
 
 if __name__ == "__main__":
