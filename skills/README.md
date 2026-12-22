@@ -14,7 +14,7 @@ OpenClaw 제품 오너의 표시 이름은 피오이며 안정 agent ID와 역�
 
 마케팅 에이전트의 53개 연결은 `external/marketingskills/skills`를 함께 참조한다. OpenClaw에서는 시스템 프롬프트를 줄이려고 이 53개와 `blender-skills` 28개를 `~/.openclaw/openclaw.json`의 `skills.entries.<이름>.enabled: false`로 끄고, 마케팅은 안내 스킬 [marketing-skills](custom/marketing-skills/SKILL.md)로 필요할 때만 하위 스킬을 읽는다(2026-12-13 사용자 요청). Codex·Claude 연결과 원본은 그대로다. 패키지 갱신으로 스킬이 바뀌면 안내 표와 비활성 목록을 함께 갱신한다. 외부 패키지는 라이선스·지원 파일을 포함한 내부 구조를 보존한다. `external/frontend-design/`은 공용·main이 함께 사용하는 단일 원본이다. 공용 버전의 타이포·색·배치 기준과 main 버전의 계획·검토·UI 문구·접근성 지침을 통합했다. 사용자 요구와 기존 브랜드를 우선하며, 라이선스는 원문 그대로 유지한다. 카탈로그의 shared·main 항목은 같은 원본에 대한 설치 연결이며 별도 스킬이 아니다. `external/deep-research/`도 한 원본에 main·genie 연결을 유지한다.
 
-2026-11-26 사용자 요청으로 기존 `shared/`와 `agents/main/`·`agents/hj/`의 원본을 `skills/<스킬명>/`으로 모았다. `archive/main-workshop/daily-review-closeout`의 유효한 절차는 [`custom/daily-review-closeout/SKILL.md`](custom/daily-review-closeout/SKILL.md)에 통합하고 보관본과 카탈로그 중복 항목은 제거했다. 본문 선발송·크레용 카드·Tomorrow Expectation의 명언 대체 등 현행 정본과 충돌하는 과거 지침은 채택하지 않았다. 과거 원문은 Git 이력에서 확인한다. 이어서 `native/`의 7개 원본도 같은 깊이로 옮기고 빈 `native/`를 제거했다. 기존 `codex-home/skills` 실행 경로와 역할별 범위는 유지한다.
+2026-11-26 사용자 요청으로 기존 `shared/`와 `agents/main/`·`agents/hj/`의 원본을 `skills/<스킬명>/`으로 모았다. `archive/main-workshop/daily-review-closeout`의 유효한 절차는 [`custom/daily-review/SKILL.md`](custom/daily-review/SKILL.md)에 통합하고 보관본과 카탈로그 중복 항목은 제거했다. 본문 선발송·크레용 카드·Tomorrow Expectation의 명언 대체 등 현행 정본과 충돌하는 과거 지침은 채택하지 않았다. 과거 원문은 Git 이력에서 확인한다. 이어서 `native/`의 7개 원본도 같은 깊이로 옮기고 빈 `native/`를 제거했다. 기존 `codex-home/skills` 실행 경로와 역할별 범위는 유지한다.
 
 OpenClaw는 `codex-home/skills/`를 스킬 검색 루트로 사용하지 않는다. native 전용 스킬도 해당 역할의 `<workspace>/skills/`에 같은 원본 링크를 등록해야 `skills_search`·`skills_read`로 발견된다. 이미 공용 검색에서 발견되는 `frontend-design`·`daily-news`·마케팅 스킬은 역할 워크스페이스에 중복 등록하지 않는다. native 실행 링크는 기존 호출 호환을 위해 유지한다.
 
@@ -45,7 +45,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 ### 회고·워크플로우
 
-- 하루 회고 마감·비공개 카드 제작 — [daily-review-closeout](custom/daily-review-closeout/SKILL.md)
+- 하루 회고 마감·비공개 카드 제작 — [daily-review](custom/daily-review/SKILL.md)
 - 주간 회고 작성·저장 — [weekly-review](custom/weekly-review/SKILL.md). OpenClaw main의 일요일 크론이 읽는다.
 - 월간 회고 작성·저장·일별 회고 월별 병합 — [monthly-review](custom/monthly-review/SKILL.md). OpenClaw main의 매월 1일 크론이 읽는다.
 - 역할별 작업 조율과 검증 — [workflow-master](custom/workflow-master/SKILL.md)
