@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "item_id": "EXAMPLE_ep01",
+      "channel": "instagram",
+      "format": "reels",
+      "hook_text": "좁은 책상, 조명은 어디에 두세요?",
+      "hook_category": "질문형",
+      "cta_text": "다음 발견도 함께 살펴봐요",
+      "subtitle_style": "kr-note",
+      "viewed_vs_swiped": "62% viewed",
+      "avg_watch_sec": "12.4s / 18s",
+      "retention_dip": "9초 설명 구간에서 15% 하락",
+      "rewatch_spike": "3초 조명 팔 접는 컷 재시청 높음",
+      "comment_notes": "제품명·가격 묻는 댓글 5건"
+    }
+  ]
+}

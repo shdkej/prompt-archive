@@ -152,15 +152,15 @@
       ]
     },
     {
-      "path": "skills/custom/slideshow-growth-loop",
+      "path": "skills/custom/content-feedback-loop",
       "scope": "shared",
       "openclaw": [
-        "skills/slideshow-growth-loop"
+        "skills/content-feedback-loop"
       ],
       "codex": [
         {
-          "name": "slideshow-growth-loop",
-          "path": "skills/custom/slideshow-growth-loop"
+          "name": "content-feedback-loop",
+          "path": "skills/custom/content-feedback-loop"
         }
       ]
     },
