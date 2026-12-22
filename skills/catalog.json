@@ -657,20 +657,6 @@
       "agent": "main"
     },
     {
-      "path": "skills/custom/photo-decision",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/photo-decision"
-      ],
-      "codex": [
-        {
-          "name": "photo-decision",
-          "path": "skills/custom/photo-decision"
-        }
-      ],
-      "agent": "main"
-    },
-    {
       "path": "skills/external/thinking-partner",
       "scope": "main",
       "openclaw": [
