@@ -1,6 +1,6 @@
 ---
 name: image-upload
-description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudflare에 업로드하고 공개 URL을 검증·기록한다. 파일 링크화, 문서에 넣을 이미지 URL, 일일 트래킹용 여행 미디어 보존 요청에 사용한다.
+description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudflare에 업로드하고 공개 URL을 검증·기록한다. 설명 없이 올린 사진, 사진 분류(추억 기록·회고 관찰·반복 인사이트·적용 후보), 스크린타임·수면·지출·건강·습관 캡처 기록, 파일 링크화, 문서에 넣을 이미지 URL, 일일 트래킹용 여행 미디어 보존 요청에 사용한다.
 ---
 
 # Image Upload
@@ -10,6 +10,8 @@ description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudf
 - [기본 원칙](#기본-원칙)
 - [작업 흐름](#작업-흐름)
 - [단독 사진 기본 처리](#단독-사진-기본-처리)
+- [사진 네 분류](#사진-네-분류)
+- [생활 캡처](#생활-캡처)
 - [분석 요청이 있을 때](#분석-요청이-있을-때)
 - [카드뉴스와 생성 이미지](#카드뉴스와-생성-이미지)
 - [보고 형식](#보고-형식)
@@ -54,7 +56,7 @@ description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudf
 5. 결과를 연결합니다.
    - 문서 요청이면 반환 URL을 대상 문서에 삽입합니다.
    - 카드뉴스면 라이브러리 `items/index`나 템플릿 데이터에 최종 카드 URL을 반영합니다.
-   - 단독 사진이면 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/photo-insights/captures/YYYY-MM-DD.md`에 타임스탬프, 최소 맥락, URL을 남깁니다.
+   - 단독 사진이면 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/photo-insights/captures/YYYY-MM-DD.md`에 타임스탬프, 최소 맥락, URL, [네 분류](#사진-네-분류) 중 하나를 남깁니다.
 
 ## 단독 사진 기본 처리
 
@@ -63,9 +65,27 @@ description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudf
 - `?kind=original`로 업로드합니다.
 - 반환 URL을 검증합니다.
 - `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/photo-insights/captures/YYYY-MM-DD.md`에 같은 타임스탬프 아래 기록합니다.
-- 요청받지 않은 OCR, 감상, 분류, 분석은 하지 않습니다.
+- 가벼운 카테고리와 [네 분류](#사진-네-분류) 중 하나만 붙입니다. 요청받지 않은 OCR, 감상, 긴 분석은 하지 않습니다. 생활 수치가 담긴 캡처만 [생활 캡처](#생활-캡처)를 따릅니다.
 
 여러 장이 함께 도착하면 모든 이미지를 같은 흐름으로 처리하고, 같은 타임스탬프 묶음 아래에 기록합니다.
+
+## 사진 네 분류
+
+사용자가 준 사진은 별도 스크립트나 분류 API 없이 직접 보고 주된 분류 하나를 고릅니다. 카드뉴스와 생성 이미지에는 적용하지 않습니다.
+
+- **추억 기록 (`memory`)**: 개인적으로 의미 있지만 당장 다시 쓸 내용은 없습니다. 날짜와 한 줄 맥락만 남기고 분석하지 않습니다.
+- **회고 관찰 (`observation`)**: 수치, 선택, 불편, 성취처럼 하루·주간 회고에 쓸 구체적인 신호가 있습니다. 보이는 사실과 해석을 나눠 적습니다.
+- **반복 인사이트 (`insight`)**: 과거 기록에서 같은 패턴을 확인했습니다. 그 기록과 날짜를 함께 적고, 찾지 못하면 이 분류를 쓰지 않습니다.
+- **적용 후보 (`application`)**: 해볼 만한 작고 구체적인 변화가 있습니다. 후보일 뿐 실행·게시 승인이 아닙니다.
+
+다시 쓸 가치가 있거나 반복되는 신호만 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/photo-insights/`의 관찰·가설·적용 후보로 올립니다. 승격 기준과 파일별 역할은 그 폴더의 `README.md`를 따릅니다.
+
+## 생활 캡처
+
+스크린타임, 수면, 지출, 건강, 습관 캡처는 일일 기록에 남기고 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/weekly_review.md`의 해당 ISO 주에도 요약합니다.
+
+- 필요한 수치, 라벨, 짧은 요약만 뽑습니다.
+- 업로드한 이미지 URL을 근거로 남깁니다.
 
 ## 분석 요청이 있을 때
 
