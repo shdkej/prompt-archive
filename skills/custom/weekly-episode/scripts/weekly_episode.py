@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""한 주의 산출물에서 주제와 후킹 문장 후보 5개를 뽑고, 고른 후보만 대본으로 만든다.
+"""한 주의 산출물을 글쓰기 자료로 묶고, 에이전트가 쓴 주제 후보와 대본을 검사해 저장한다.
 
-SNS에 발행하지 않는다. 근거 수집(코드) → 작성(claude, 도구 없음) → 사실 검사(코드) → HTML 저장 순서다.
+글은 이 스킬을 읽은 에이전트가 쓴다. 이 프로그램은 모델을 부르지 않고 SNS에 발행하지 않는다.
 """
 import argparse
 from datetime import date, datetime, timedelta
-import fcntl
 import html
 import json
 import os
@@ -23,8 +22,6 @@ WWW = Path.home() / ".local/share/weekly-episode/www"
 REFERENCES = Path(__file__).resolve().parent.parent / "references"
 NAMES = {"kimnoz": "김노즈", "mimo": "미모"}
 WEEKDAYS = "월화수목금토일"
-MAX_FAILURES = 2
-MAX_SENDS = 3
 CHROME = "/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
 HOOK_LIMIT, EVIDENCE_LIMIT = 40, 140
 # 모델에 넘기기 전에 줄 단위로 제외한다.
@@ -263,28 +260,31 @@ def check_episode(episode, evidence):
     return problems
 
 
-def ask(prompt, schema):
-    with tempfile.TemporaryDirectory() as folder:
-        reply = json.loads(run(
-            ["claude", "-p", "--tools", "", "--setting-sources", "project", "--strict-mcp-config",
-             "--no-session-persistence", "--model", "opus", "--output-format", "json",
-             "--json-schema", json.dumps(schema)], input=prompt, cwd=folder, timeout=900))
-    if reply.get("is_error") or not reply.get("structured_output"):
-        raise ValueError("응답이 비어 있음")
-    return reply["structured_output"]
+def check_shape(value, schema, where="결과"):
+    """제출한 JSON이 정해진 필드를 지키는지 본다. 사실 검사보다 먼저 한다."""
+    kinds = {"object": dict, "array": list, "string": str}
+    if "enum" in schema:
+        return [] if value in schema["enum"] else [f"{where}: {schema['enum']} 중 하나여야 한다"]
+    if not isinstance(value, kinds[schema["type"]]):
+        return [f"{where}: {schema['type']} 형식이어야 한다"]
+    problems = []
+    if schema["type"] == "object":
+        for key in schema["required"]:
+            problems += (check_shape(value[key], schema["properties"][key], f"{where}.{key}") if key in value
+                         else [f"{where}.{key}: 빠졌다"])
+    elif schema["type"] == "array":
+        if not schema.get("minItems", 0) <= len(value) <= schema.get("maxItems", len(value)):
+            problems.append(f"{where}: 개수가 맞지 않다")
+        for i, item in enumerate(value, 1):
+            problems += check_shape(item, schema["items"], f"{where}[{i}]")
+    return problems
 
 
-def write(guide, context, evidence, schema, check):
-    """작성하고 검사한다. 틀리면 문제를 알려주고 한 번만 다시 쓴다."""
+def brief(guide, context, evidence, schema):
+    """작성 기준, 제출 형식, 근거를 에이전트가 읽을 글 하나로 묶는다."""
     lines = "\n".join(f"[{e['id']}] ({e['date']}) {e['text']}" for e in evidence)
-    prompt = f"{(REFERENCES / guide).read_text()}\n{context}\n\n## 근거\n{lines}\n"
-    result = ask(prompt, schema)
-    problems = check(result, evidence)
-    if problems:
-        result = ask(prompt + "\n## 직전 결과\n" + json.dumps(result, ensure_ascii=False)
-                     + "\n\n## 고칠 문제\n- " + "\n- ".join(problems) + "\n문제를 고친 전체 결과를 다시 낸다.\n", schema)
-        problems = check(result, evidence)
-    return result, problems
+    return (f"{(REFERENCES / guide).read_text()}\n{context}\n\n## 제출 형식 (JSON Schema)\n"
+            f"{json.dumps(schema, ensure_ascii=False)}\n\n## 근거\n{lines}\n\n## 근거 끝\n")
 
 
 def day_name(day, start):
@@ -298,17 +298,13 @@ def render(week, start, record):
         rows = "".join(f"<li>{e(i)} · {e(index[i]['date'])} · {e(index[i]['text'])}</li>" for i in ids if i in index)
         return f"<details><summary>근거 {len(ids)}개</summary><ul>{rows}</ul></details>"
 
-    def alert(problems):
-        return ("<p class=alert>사실 검사를 통과하지 못했어요. 아래를 고치기 전에는 쓰지 마세요.</p><ul>"
-                + "".join(f"<li>{e(p)}</li>" for p in problems) + "</ul>") if problems else ""
-
-    out = [alert(record["problems"])]
+    out = []
     for i, t in enumerate(record["topics"], 1):
         out.append(f"<section><p class=note>{i} · {NAMES[t['brand']]} · {e(t['topic'])}</p><h2>{e(t['hook'])}</h2>"
                    f"<p class=note>근거: {e(t['evidence'])}</p></section>")
     for number, ep in sorted(record["episodes"].items()):
         out.append(f"<hr><section><p class=note>{number}번 대본 · {NAMES[ep['brand']]}</p><h2>{e(ep['title'])}</h2>"
-                   f"<p class=note>{e(ep['viewer'])}</p>{alert(ep['problems'])}")
+                   f"<p class=note>{e(ep['viewer'])}</p>")
         for s in ep["scenes"]:
             quote = f"<blockquote>{e(s['quote'])}</blockquote>" if s["quote"].strip() else ""
             out.append(f"<article><h3>{day_name(s['date'], start)}요일</h3><p>{e(s['narration'])}</p>{quote}"
@@ -343,7 +339,7 @@ def publish_local(week, page):
 def previous_bets(week):
     past = sorted(p for p in STATE.glob("20*-W*.json") if p.stem < week)
     episodes = json.loads(past[-1].read_text())["episodes"].values() if past else []
-    return "\n".join(f"- {NAMES[e['brand']]}: {e['next_bet']}" for e in episodes if not e["problems"]) or "- 없음"
+    return "\n".join(f"- {NAMES[e['brand']]}: {e['next_bet']}" for e in episodes) or "- 없음"
 
 
 def save(week, start, now, record):
@@ -355,19 +351,16 @@ def save(week, start, now, record):
     (folder / "episode.json").write_text(text)
     rows = "".join(f"{i}. [{NAMES[t['brand']]}] {t['topic']}\n   - 후킹: {t['hook']}\n   - 근거: {t['evidence']}\n"
                    for i, t in enumerate(record["topics"], 1))
-    problems = record["problems"] + [p for e in record["episodes"].values() for p in e["problems"]]
     picked = ", ".join(sorted(record["episodes"])) or "없음"
     (folder / "summary.md").write_text(
         f"# {week} 주제 후보\n\n관측: {now:%Y-%m-%d %H:%M} KST\n\n{rows}\n대본을 만든 후보: {picked}\n"
-        f"사실 검사: {'통과' if not problems else '미통과 ' + str(len(problems)) + '건'}\n다음 행동: 후보 선택(미발행)\n")
+        f"사실 검사: 통과\n다음 행동: 후보 선택(미발행)\n")
     (folder / ".managed-output.json").write_text(json.dumps(
         {"task_id": folder.name, "date": str(now.date()), "observed_at": now.astimezone().isoformat(timespec="seconds"),
          "period": f"{start}..{start + timedelta(days=6)}", "status": "draft-private",
          "files": ["summary.md", "episode.html", "episode.json"]}, ensure_ascii=False))
     publish_local(week, page)
     (STATE / f"{week}.json").write_text(text)
-    print(now.isoformat(timespec="seconds"), week, "passed" if not problems else f"problems={len(problems)}",
-          folder, flush=True)
 
 
 def make_png(week, start, record, target):
@@ -392,31 +385,12 @@ def make_png(week, start, record, target):
         shutil.copyfile(shot, target)
 
 
-def notify_once(week, start, target):
-    """후보 PNG를 Hermes로 한 번만 보낸다. 실패하면 다음 실행에서 다시 보낸다."""
-    marker = STATE / f"{week}.notify"
-    state = marker.read_text() if marker.exists() else "0"
-    if state == "sent" or int(state) >= MAX_SENDS:
-        return
-    marker.write_text(str(int(state) + 1))
-    record = json.loads((STATE / f"{week}.json").read_text())
-    image = STATE / f"{week}.png"
-    make_png(week, start, record, image)
-    text = f"{start:%m.%d}~{start + timedelta(days=6):%m.%d} 주제 후보 {len(record['topics'])}개가 나왔어요."
-    reply = json.loads(run(["hermes", "send", "--json", "--to", target, f"{text}\nMEDIA:{image}"]))
-    if reply.get("error") or reply.get("warnings") or not reply.get("success"):
-        raise ValueError("알림 전송 실패")
-    marker.write_text("sent")
-    print(datetime.now().isoformat(timespec="seconds"), week, "notified", flush=True)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["prepare", "submit"], help="prepare: 자료를 묶는다. submit: 쓴 글을 검사해 저장한다")
     parser.add_argument("--week", help="예: 2026-W51. 생략하면 지난주")
-    parser.add_argument("--force", action="store_true", help="후보를 다시 뽑는다. 그 주의 대본도 비운다")
-    parser.add_argument("--pick", type=int, metavar="번호", help="고른 후보를 대본으로 만든다")
-    parser.add_argument("--notify", metavar="대상", help="후보 PNG를 Hermes로 보낸다. 예: slack:#desk")
-    parser.add_argument("--collect-only", action="store_true", help="모델을 부르지 않고 근거만 출력한다")
+    parser.add_argument("--pick", type=int, metavar="번호", help="후보 대신 고른 후보의 대본을 다룬다")
+    parser.add_argument("--force", action="store_true", help="대본이 있는 주의 후보도 바꾼다. 그 주의 대본은 비운다")
     args = parser.parse_args()
     os.umask(0o077)
     os.environ["TZ"] = "Asia/Seoul"
@@ -427,59 +401,55 @@ def main():
     start = week_start(week)
     if start + timedelta(days=7) > now.date():
         parser.error("아직 끝나지 않은 주")
-    # 일요일 대화 기록이 월요일 00:10에 올라오므로 자동 실행은 1시부터 만든다.
-    if not args.week and now < datetime.combine(start + timedelta(days=7), datetime.min.time()) + timedelta(hours=1):
-        return
     extra_private[:] = [w.strip() for w in PRIVATE_WORDS.read_text().splitlines() if w.strip()]
-    warnings = []
-    if args.collect_only:
-        for item in collect(start, warnings):
-            print(f"[{item['id']}] ({item['date']}) {item['text']}")
-        print(*warnings, sep="\n", file=sys.stderr)
-        return
-    with (STATE / "lock").open("a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return
+    done, collected = STATE / f"{week}.json", STATE / f"{week}.evidence.json"
+    record = json.loads(done.read_text()) if done.exists() else {"topics": [], "episodes": {}}
+    if args.pick is not None and not 1 <= args.pick <= len(record["topics"]):
+        parser.error("없는 후보 번호")
+    if args.pick is None and record["episodes"] and not args.force:
+        parser.error("이미 대본이 있는 주. 후보를 바꾸려면 --force")
+    name = f"{week}.pick-{args.pick}" if args.pick is not None else f"{week}.topics"
+    material, draft = STATE / f"{name}.md", STATE / f"{name}.draft.json"
+
+    if args.action == "prepare":
         if args.pick is not None:
-            record = json.loads((STATE / f"{week}.json").read_text())
-            if not 1 <= args.pick <= len(record["topics"]):
-                parser.error("없는 후보 번호")
-            topic = record["topics"][args.pick - 1]
-            episode, problems = write("episode.md", "## 고른 주제\n" + json.dumps(topic, ensure_ascii=False),
-                                      record["evidence"], EPISODE, check_episode)
-            record["episodes"][str(args.pick)] = {**episode, "brand": topic["brand"], "problems": problems}
-            save(week, start, now, record)
-            return
-        done, failures = STATE / f"{week}.json", STATE / f"{week}.failures"
-        failed = int(failures.read_text()) if failures.exists() else 0
-        if not args.force and (done.exists() or failed >= MAX_FAILURES):
-            if args.notify and done.exists():
-                notify_once(week, start, args.notify)
-            return
-        try:
+            text = brief("episode.md", "## 고른 주제\n" + json.dumps(record["topics"][args.pick - 1], ensure_ascii=False),
+                         record["evidence"], EPISODE)
+        else:
+            warnings = []
             evidence = collect(start, warnings)
-            result, problems = write("topics.md", "## 지난 화의 질문\n" + previous_bets(week), evidence,
-                                     TOPICS, check_topics)
-        except Exception:
-            failures.write_text(str(failed + 1))
-            if failed + 1 >= MAX_FAILURES and not done.exists():
-                publish_local(week, "<!DOCTYPE html><html lang=ko><meta charset=utf-8><title>생성 실패</title>"
-                              f"<p>{week} 주제 후보를 만들지 못했어요. 자동 재시도도 멈췄어요.</p></html>")
-            raise
-        save(week, start, now, {"topics": result["topics"], "evidence": evidence, "problems": problems,
-                                "warnings": warnings, "episodes": {}})
-        failures.unlink(missing_ok=True)
-        if args.notify:
-            notify_once(week, start, args.notify)
+            collected.write_text(json.dumps({"evidence": evidence, "warnings": warnings}, ensure_ascii=False))
+            text = brief("topics.md", "## 지난 화의 질문\n" + previous_bets(week), evidence, TOPICS)
+        material.write_text(text)
+        draft.unlink(missing_ok=True)
+        print(f"자료: {material} ({len(text.splitlines())}줄, 마지막 줄은 '## 근거 끝')\n초안 저장 위치: {draft}")
+        return
+
+    source = json.loads(collected.read_text()) if args.pick is None else record
+    schema, check = (TOPICS, check_topics) if args.pick is None else (EPISODE, check_episode)
+    try:
+        result = json.loads(draft.read_text())
+    except ValueError as error:
+        sys.exit(f"저장하지 않음. JSON 오류: {error}")
+    problems = check_shape(result, schema) or check(result, source["evidence"])
+    if problems:
+        sys.exit("저장하지 않음. 고칠 문제:\n- " + "\n- ".join(problems))
+    if args.pick is None:
+        record = {"topics": result["topics"], **source, "episodes": {}}
+        image = STATE / f"{week}.png"
+        make_png(week, start, record, image)
+        save(week, start, now, record)
+        print(f"{start:%m.%d}~{start + timedelta(days=6):%m.%d} 주제 후보 {len(record['topics'])}개가 나왔어요.\nMEDIA:{image}")
+    else:
+        record["episodes"][str(args.pick)] = {**result, "brand": record["topics"][args.pick - 1]["brand"]}
+        save(week, start, now, record)
+        print(f"저장: {WWW / week}.html")
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        # 명령에 계정 정보가 들어갈 수 있어 실패 종류만 남긴다.
-        print(datetime.now().isoformat(timespec="seconds"), type(error).__name__,
-              error.cmd[0:1] if isinstance(error, subprocess.SubprocessError) else "", file=sys.stderr)
+        # 명령에 계정 정보가 들어갈 수 있어 실행 파일 이름만 남긴다.
+        print(type(error).__name__, error.cmd[:1] if isinstance(error, subprocess.SubprocessError) else error, file=sys.stderr)
         sys.exit(1)

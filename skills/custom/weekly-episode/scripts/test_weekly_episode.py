@@ -27,7 +27,7 @@ def episode(**extra):
 
 
 def topic(**extra):
-    return {"brand": "kimnoz", "topic": "미루기로 한 일", "hook": "미루기로 한 일 하루 동안 안 건드리기",
+    return {"brand": "kimnoz", "topic": "미루기로 한 일", "drafts": ["가", "나", "다"], "hook": "미루기로 한 일 하루 동안 안 건드리기",
             "evidence": "수요일 노트에 “시스템 개선은 마지막에 한다”고 적었다.", "ids": ["N-01", "S-01"], **extra}
 
 
@@ -70,37 +70,43 @@ class EpisodeTest(unittest.TestCase):
         self.assertEqual(we.week_start("2026-W51"), date(2026, 12, 14))
         self.assertEqual(we.week_start("2026-W53"), date(2026, 12, 28))
 
-    def test_render_escapes_and_flags_failures(self):
+    def test_render_escapes(self):
         page = we.render("2026-W51", date(2026, 12, 14), {
-            "topics": [topic(hook="<script>")], "evidence": EVIDENCE, "problems": ["문제"], "warnings": [],
-            "episodes": {"1": {**episode(), "brand": "kimnoz", "problems": []}}})
+            "topics": [topic(hook="<script>")], "evidence": EVIDENCE, "warnings": [],
+            "episodes": {"1": {**episode(), "brand": "kimnoz"}}})
         self.assertNotIn("<h2><script>", page)
         self.assertEqual(page.count("<script>"), 1)  # 높이를 재는 스크립트 하나뿐이다
-        self.assertIn("통과하지 못했어요", page)
         self.assertIn("1번 대본", page)
 
-    def notify(self, replies):
-        """실제 전송 없이 매시간 실행을 흉내 내고 전송 명령 목록을 돌려준다."""
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(we, "STATE", Path(folder)), \
-                mock.patch.object(we, "make_png"), \
-                mock.patch.object(we, "run", side_effect=[json.dumps(x) for x in replies]) as run:
-            (Path(folder) / "2026-W51.json").write_text(json.dumps({"topics": [topic()]}))
-            for _ in range(5):
-                try:
-                    we.notify_once("2026-W51", date(2026, 12, 14), "slack:#desk")
-                except ValueError:
-                    pass
-            return [call.args[0] for call in run.call_args_list]
+    def test_shape_is_checked_before_facts(self):
+        self.assertEqual(we.check_shape({"topics": [topic()]}, we.TOPICS), [])
+        self.assertEqual(we.check_shape(episode(), we.EPISODE), [])
+        missing = topic()
+        del missing["ids"]
+        for bad in ([], {}, {"topics": []}, {"topics": [topic()] * 6}, {"topics": [missing]},
+                    {"topics": [topic(brand="x")]}, {"topics": [topic(ids="N-01")]}, {"topics": [topic(drafts=["가"])]}):
+            with self.subTest(bad):
+                self.assertTrue(we.check_shape(bad, we.TOPICS))
 
-    def test_notification_is_sent_once(self):
-        sent = self.notify([{"success": True}])
-        self.assertEqual(len(sent), 1)
-        self.assertEqual(sent[0][:5], ["hermes", "send", "--json", "--to", "slack:#desk"])
-        self.assertIn("MEDIA:", sent[0][5])
-
-    def test_failed_notification_retries_then_stops(self):
-        self.assertEqual(len(self.notify([{"error": "x"}, {"success": True}])), 2)
-        self.assertEqual(len(self.notify([{"error": "x"}] * 3)), we.MAX_SENDS)
+    def test_submit_saves_only_checked_topics(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "words").write_text("비밀사업\n")
+            (root / "2026-W50.evidence.json").write_text(json.dumps({"evidence": EVIDENCE, "warnings": []}))
+            draft, done = root / "2026-W50.topics.draft.json", root / "2026-W50.json"
+            self.addCleanup(we.extra_private.clear)
+            with mock.patch.multiple(we, STATE=root, WWW=root / "www", WORKSPACE=root, PRIVATE_WORDS=root / "words",
+                                     make_png=mock.DEFAULT), \
+                    mock.patch("sys.argv", ["x", "submit", "--week", "2026-W50"]), mock.patch("builtins.print") as out:
+                for bad in ("{", json.dumps({"topics": [topic(hook="100개 버리기")]})):
+                    draft.write_text(bad)
+                    with self.assertRaises(SystemExit):
+                        we.main()
+                    self.assertFalse(done.exists())
+                draft.write_text(json.dumps({"topics": [topic()]}))
+                we.main()
+                self.assertTrue(done.exists())
+                self.assertIn(f"MEDIA:{root / '2026-W50.png'}", out.call_args[0][0])
 
 
 if __name__ == "__main__":
