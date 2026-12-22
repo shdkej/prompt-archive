@@ -4,17 +4,22 @@
 글은 이 스킬을 읽은 에이전트가 쓴다. 이 프로그램은 모델을 부르지 않고 SNS에 발행하지 않는다.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 import html
+from itertools import combinations, product
 import json
 import os
 from pathlib import Path
+import random
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
+import urllib.request
 
 WORKSPACE = Path.home() / "workspace"
 STATE = Path.home() / ".local/state/weekly-episode"
@@ -24,6 +29,12 @@ NAMES = {"kimnoz": "김노즈", "mimo": "미모"}
 WEEKDAYS = "월화수목금토일"
 CHROME = "/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
 HOOK_LIMIT, EVIDENCE_LIMIT = 40, 140
+SHAPES = ["도전", "결과", "고백", "반전"]
+READERS, RANKED, ROUNDS = 3, 24, 2
+# 뒤를 감추기만 하는 끝맺음. 초안 전체에서 각각 두 번까지만 쓴다.
+STOCK_ENDINGS = ["생기는 일", "생긴 일", "벌어진 일", "이유", "결과"]
+SNS_ITEMS = WORKSPACE / "space/infra-aws-static-sites/sites/sns/dist/data/items.json"
+HOOK_PATTERNS = "source/minimal-collect/references/korean-sns-hooks.md"
 # 모델에 넘기기 전에 줄 단위로 제외한다.
 PRIVATE = re.compile(r"수면|취침|기상|연봉|급여|대출|계좌|병원|약 복용|가족|아내|남편|부모님|비밀번호|"
                      r"api[ _-]?key|token=|secret|[\w.+-]+@[\w-]+\.\w+", re.I)
@@ -50,11 +61,12 @@ EPISODE = {
     },
 }
 TOPICS = {"type": "object", "required": ["topics"], "properties": {
-    "topics": {"type": "array", "minItems": 1, "maxItems": 5, "items": {
-        "type": "object", "required": ["brand", "topic", "drafts", "hook", "evidence", "ids"],
+    "topics": {"type": "array", "minItems": 6, "maxItems": 8, "items": {
+        "type": "object", "required": ["brand", "topic", "drafts", "evidence", "ids"],
         "properties": {"brand": {"enum": list(NAMES)}, "topic": {"type": "string"},
-                       "drafts": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string"}},
-                       "hook": {"type": "string"},
+                       "drafts": {"type": "array", "minItems": 4, "maxItems": 4, "items": {
+                           "type": "object", "required": ["shape", "hook"],
+                           "properties": {"shape": {"enum": SHAPES}, "hook": {"type": "string"}}}},
                        "evidence": {"type": "string"}, "ids": {"type": "array", "items": {"type": "string"}}}}}}}
 
 
@@ -217,22 +229,88 @@ def check_parts(parts, index):
 def check_topics(data, evidence):
     index = {e["id"]: e for e in evidence}
     topics = data["topics"]
-    problems = check_parts([(f"후보 {i}", " ".join([t["topic"], t["hook"], t["evidence"]]), t["ids"])
+    problems = check_parts([(f"주제 {i}", " ".join([t["topic"], t["evidence"], *(d["hook"] for d in t["drafts"])]), t["ids"])
                             for i, t in enumerate(topics, 1)], index)
     for i, topic in enumerate(topics, 1):
-        if not topic["hook"].strip() or len(topic["hook"]) > HOOK_LIMIT:
-            problems.append(f"후보 {i}: 후킹 문장은 1~{HOOK_LIMIT}자여야 한다")
-        if not topic["hook"].strip().endswith("기"):
-            problems.append(f"후보 {i}: 후킹 문장은 '~하기'로 끝나는 도전 제목이어야 한다")
-        if len(topic["evidence"]) > EVIDENCE_LIMIT:
-            problems.append(f"후보 {i}: 근거 요약은 {EVIDENCE_LIMIT}자 이내여야 한다")
         source = squash(" ".join(index[x]["text"] for x in topic["ids"] if x in index))
-        for quote in re.findall(r"[“\"]([^”\"]+)[”\"]", topic["hook"] + " " + topic["evidence"]):
+        for draft in topic["drafts"]:
+            hook = draft["hook"].strip()
+            if not 0 < len(hook) <= HOOK_LIMIT:
+                problems.append(f"주제 {i}: 문구는 1~{HOOK_LIMIT}자여야 한다 ({hook})")
+            if draft["shape"] == "도전" and not hook.endswith("기"):
+                problems.append(f"주제 {i}: 도전 문구는 '~하기'로 끝나야 한다 ({hook})")
+        shapes = [d["shape"] for d in topic["drafts"]]
+        if shapes.count("도전") != 2 or len(set(shapes)) != 3:
+            problems.append(f"주제 {i}: 도전 2개와 서로 다른 나머지 틀 2개를 쓴다")
+        if len(topic["evidence"]) > EVIDENCE_LIMIT:
+            problems.append(f"주제 {i}: 근거 요약은 {EVIDENCE_LIMIT}자 이내여야 한다")
+        for quote in re.findall(r"[“\"]([^”\"]+)[”\"]", " ".join([topic["evidence"], *(d["hook"] for d in topic["drafts"])])):
             if squash(quote).rstrip(".") not in source:
-                problems.append(f"후보 {i}: 큰따옴표 인용이 원문과 다르다")
-    if len({squash(t["hook"]) for t in topics}) != len(topics):
-        problems.append("후킹 문장이 겹친다")
+                problems.append(f"주제 {i}: 큰따옴표 인용이 원문과 다르다")
+    hooks = [squash(d["hook"]) for t in topics for d in t["drafts"]]
+    if len(set(hooks)) != len(hooks):
+        problems.append("문구가 겹친다")
+    problems += [f"'{ending}'로 끝나는 문구는 두 개까지만 쓴다" for ending in STOCK_ENDINGS
+                 if sum(h.rstrip("?.!").endswith(ending) for h in hooks) > 2]
     return problems
+
+
+def shuffled(topics, anchors, week):
+    """심사 번호 순서대로 (주제 순번, 초안)을 돌려준다. 순번이 없으면 비교하려고 섞은 기준 문구다."""
+    entries = [(i, draft) for i, topic in enumerate(topics) for draft in topic["drafts"]]
+    entries += [(None, {"shape": "기준", "hook": hook}) for hook in anchors]
+    random.Random(week).shuffle(entries)
+    return entries
+
+
+def check_votes(votes, count):
+    problems = []
+    if not isinstance(votes, list) or len(votes) != READERS:
+        return [f"독자 {READERS}명의 결과가 필요하다"]
+    for i, vote in enumerate(votes, 1):
+        ranking, unclear = (vote.get("ranking"), vote.get("unclear")) if isinstance(vote, dict) else (None, None)
+        if not isinstance(ranking, list) or not isinstance(unclear, list):
+            problems.append(f"독자 {i}: ranking과 unclear 목록이 필요하다")
+        elif any(type(n) is not int or not 1 <= n <= count for n in ranking + unclear):
+            problems.append(f"독자 {i}: 목록에 없는 번호가 있다")
+        elif len(ranking) != RANKED or len(set(ranking)) != RANKED:
+            problems.append(f"독자 {i}: 서로 다른 번호 {RANKED}개를 순위대로 적어야 한다")
+    return problems
+
+
+def points(number, votes):
+    """순위 점수의 합. 독자 절반 이상이 뜻을 모르면 0점이다."""
+    if sum(number in v["unclear"] for v in votes) * 2 > len(votes):
+        return 0
+    return sum(RANKED - v["ranking"].index(number) for v in votes if number in v["ranking"])
+
+
+def standings(topics, anchors, votes, week):
+    """점수순 (점수, 주제 순번, 초안, 뜻을 모른 독자 수). 고쳐 쓸 때 본다."""
+    rows = [(points(n, votes), i, draft, sum(n in v["unclear"] for v in votes))
+            for n, (i, draft) in enumerate(shuffled(topics, anchors, week), 1)]
+    return sorted(rows, key=lambda row: -row[0])
+
+
+def choose(topics, anchors, votes, week):
+    """독자 순위로 주제 5개와 문구를 고른다. 브랜드와 틀이 쏠리지 않는 조합을 먼저, 그 안에서 점수를 본다."""
+    options = {}
+    for score, i, draft, _ in standings(topics, anchors, votes, week):
+        if i is not None and score:
+            options.setdefault(i, {}).setdefault(draft["shape"], (score, i, draft))
+
+    def value(group):
+        brands = [topics[i]["brand"] for _, i, _ in group]
+        shapes = [draft["shape"] for _, _, draft in group]
+        return (min(brands.count(b) for b in NAMES) >= 2, max(map(shapes.count, shapes)) <= 2,
+                shapes.count("도전") == 2, sum(score for score, _, _ in group))
+
+    if not options:
+        return []
+    groups = (group for picked in combinations(sorted(options), min(5, len(options)))
+              for group in product(*(options[i].values() for i in picked)))
+    return [{**topics[i], **draft, "score": score}
+            for score, i, draft in sorted(max(groups, key=value), key=lambda row: -row[0])]
 
 
 def check_episode(episode, evidence):
@@ -285,6 +363,59 @@ def brief(guide, context, evidence, schema):
     lines = "\n".join(f"[{e['id']}] ({e['date']}) {e['text']}" for e in evidence)
     return (f"{(REFERENCES / guide).read_text()}\n{context}\n\n## 제출 형식 (JSON Schema)\n"
             f"{json.dumps(schema, ensure_ascii=False)}\n\n## 근거\n{lines}\n\n## 근거 끝\n")
+
+
+def real_titles(warnings):
+    """SNS 대시보드가 모은 영상 가운데 구독자보다 훨씬 많이 본 영상의 원제목. 대시보드 제목은 요약이라 쓰지 않는다."""
+    try:
+        items = json.loads(SNS_ITEMS.read_text())["items"]
+    except (OSError, ValueError) as error:
+        warnings.append(f"실제 제목을 읽지 못함: {type(error).__name__}")
+        return []
+    wanted = [i for i in items if i["platform"] == "youtube" and i.get("video_id") and i["triage_status"] not in ("패스", "제외")
+              and (i["triage_status"] == "채택" or (i.get("outlier_ratio") or 0) >= 10)]
+
+    def title(item):
+        url = "https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(
+            "https://www.youtube.com/watch?v=" + item["video_id"], safe="")
+        try:
+            with urllib.request.urlopen(url, timeout=10) as response:
+                text = squash(json.load(response)["title"])
+        except (OSError, ValueError, KeyError):
+            return None
+        ratio = f"조회수가 구독자의 {item['outlier_ratio']:.0f}배" if item.get("outlier_ratio") else "배율 모름"
+        return text, f"{ratio}{', 사용자가 채택' if item['triage_status'] == '채택' else ''}"
+
+    with ThreadPoolExecutor(8) as pool:
+        found = [t for t in pool.map(title, sorted(wanted, key=lambda i: -(i.get("outlier_ratio") or 0))[:25]) if t]
+    if not found:
+        warnings.append("실제 제목을 가져오지 못함")
+    return found
+
+
+def anchor_hooks(feedback, titles):
+    """심사지에 섞을 기준 문구: 사용자가 좋다고 한 최근 3개와 실제로 잘된 한국어 제목 3개."""
+    liked = [cells[2].strip() for cells in (line.split("|") for line in feedback.splitlines())
+             if len(cells) >= 3 and cells[1].strip() == "좋음"]
+    short = [squash(re.split(r"[|ㅣ#(\[]", title)[0]) for title, _ in titles]
+    return list(dict.fromkeys(liked[-3:] + [t for t in short if 12 <= len(t) <= HOOK_LIMIT and re.search("[가-힣]", t)][:3]))
+
+
+def hook_material(warnings):
+    """문구를 쓸 때 볼 자료(사용자 의견, 실제 제목, 사용자가 모은 문형)와 심사 기준 문구."""
+    path = STATE / "hook-feedback.md"
+    feedback = path.read_text().strip() if path.exists() else ""
+    titles = real_titles(warnings)
+    try:
+        patterns = git(WORKSPACE / "knowledge-lab", "show", f"origin/HEAD:{HOOK_PATTERNS}")
+        patterns = re.sub(r"(?m)^## ", "### ", patterns[patterns.index("## 고백 후킹"):])
+    except (subprocess.SubprocessError, ValueError) as error:
+        warnings.append(f"문형 모음을 읽지 못함: {type(error).__name__}")
+        patterns = "없음"
+    text = ("## 사용자가 남긴 의견\n" + (feedback or "없음") + "\n\n## 실제로 잘된 제목\n"
+            + ("\n".join(f"- {title} ({note})" for title, note in titles) or "없음")
+            + "\n\n## 사용자가 모은 문형\n" + patterns.strip())
+    return text, anchor_hooks(feedback, titles)
 
 
 def day_name(day, start):
@@ -387,7 +518,8 @@ def make_png(week, start, record, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "submit"], help="prepare: 자료를 묶는다. submit: 쓴 글을 검사해 저장한다")
+    parser.add_argument("action", choices=["prepare", "contest", "review", "submit"],
+                        help="prepare: 자료를 묶는다. contest: 문구를 검사해 심사지를 만든다. review: 심사 결과를 보여준다. submit: 검사하거나 심사 결과로 골라 저장한다")
     parser.add_argument("--week", help="예: 2026-W51. 생략하면 지난주")
     parser.add_argument("--pick", type=int, metavar="번호", help="후보 대신 고른 후보의 대본을 다룬다")
     parser.add_argument("--force", action="store_true", help="대본이 있는 주의 후보도 바꾼다. 그 주의 대본은 비운다")
@@ -406,10 +538,13 @@ def main():
     record = json.loads(done.read_text()) if done.exists() else {"topics": [], "episodes": {}}
     if args.pick is not None and not 1 <= args.pick <= len(record["topics"]):
         parser.error("없는 후보 번호")
+    if args.pick is not None and args.action in ("contest", "review"):
+        parser.error("대본은 심사하지 않는다")
     if args.pick is None and record["episodes"] and not args.force:
         parser.error("이미 대본이 있는 주. 후보를 바꾸려면 --force")
     name = f"{week}.pick-{args.pick}" if args.pick is not None else f"{week}.topics"
     material, draft = STATE / f"{name}.md", STATE / f"{name}.draft.json"
+    ballot, entered, votes = (STATE / f"{week}.contest.{kind}" for kind in ("md", "json", "votes.json"))
 
     if args.action == "prepare":
         if args.pick is not None:
@@ -418,28 +553,56 @@ def main():
         else:
             warnings = []
             evidence = collect(start, warnings)
-            collected.write_text(json.dumps({"evidence": evidence, "warnings": warnings}, ensure_ascii=False))
-            text = brief("topics.md", "## 지난 화의 질문\n" + previous_bets(week), evidence, TOPICS)
+            material_text, anchors = hook_material(warnings)
+            text = brief("topics.md", f"## 지난 화의 질문\n{previous_bets(week)}\n\n{material_text}", evidence, TOPICS)
+            collected.write_text(json.dumps(
+                {"evidence": evidence, "warnings": warnings, "anchors": anchors}, ensure_ascii=False))
+            for old in (ballot, entered, votes):
+                old.unlink(missing_ok=True)
         material.write_text(text)
         draft.unlink(missing_ok=True)
         print(f"자료: {material} ({len(text.splitlines())}줄, 마지막 줄은 '## 근거 끝')\n초안 저장 위치: {draft}")
         return
 
     source = json.loads(collected.read_text()) if args.pick is None else record
-    schema, check = (TOPICS, check_topics) if args.pick is None else (EPISODE, check_episode)
+    judged = args.pick is None and args.action in ("review", "submit")
+    contest = json.loads(entered.read_text()) if args.pick is None and entered.exists() else {"round": 0}
+    if judged and contest["round"] < (1 if args.action == "review" else ROUNDS):
+        parser.error(f"contest를 먼저 실행한다(지금까지 {contest['round']}차). 저장은 {ROUNDS}차 심사 뒤에 한다")
     try:
-        result = json.loads(draft.read_text())
-    except ValueError as error:
-        sys.exit(f"저장하지 않음. JSON 오류: {error}")
-    problems = check_shape(result, schema) or check(result, source["evidence"])
+        result = json.loads((votes if judged else draft).read_text())
+    except (OSError, ValueError) as error:
+        sys.exit(f"저장하지 않음. JSON을 읽지 못함: {error}")
+    if judged:
+        topics, anchors = contest["topics"], contest["anchors"]
+        problems = check_votes(result, sum(len(t["drafts"]) for t in topics) + len(anchors))
+    else:
+        schema, check = (TOPICS, check_topics) if args.pick is None else (EPISODE, check_episode)
+        problems = check_shape(result, schema) or check(result, source["evidence"])
+    if args.action == "contest" and contest["round"] and not votes.exists():
+        problems.append(f"{contest['round']}차 심사 결과를 먼저 저장한다")
     if problems:
         sys.exit("저장하지 않음. 고칠 문제:\n- " + "\n- ".join(problems))
-    if args.pick is None:
-        record = {"topics": result["topics"], **source, "episodes": {}}
+    if args.action == "contest":
+        anchors, turn = source.get("anchors", []), contest["round"] + 1
+        entered.write_text(json.dumps({"round": turn, "topics": result["topics"], "anchors": anchors}, ensure_ascii=False))
+        votes.unlink(missing_ok=True)
+        rows = "\n".join(f"{n}. {d['hook']}" for n, (_, d) in enumerate(shuffled(result["topics"], anchors, week), 1))
+        ballot.write_text(f"{(REFERENCES / 'reader.md').read_text()}\n## 문구\n{rows}\n")
+        print(f"{turn}차 심사지: {ballot}\n독자 {READERS}명의 결과를 JSON 목록으로 저장할 위치: {votes}")
+    elif args.action == "review":
+        for score, i, d, unclear in standings(topics, anchors, result, week):
+            print(f"{score}점 | {'기준 문구' if i is None else f'주제 {i + 1}'} | {d['shape']} | {d['hook']}"
+                  + (f" | 뜻을 모른 독자 {unclear}명" if unclear else ""))
+    elif judged:
+        chosen = choose(topics, anchors, result, week)
+        if not chosen:
+            sys.exit("저장하지 않음. 독자가 고른 문구가 없다")
+        record = {"topics": chosen, "evidence": source["evidence"], "warnings": source["warnings"], "episodes": {}}
         image = STATE / f"{week}.png"
         make_png(week, start, record, image)
         save(week, start, now, record)
-        print(f"{start:%m.%d}~{start + timedelta(days=6):%m.%d} 주제 후보 {len(record['topics'])}개가 나왔어요.\nMEDIA:{image}")
+        print(f"{start:%m.%d}~{start + timedelta(days=6):%m.%d} 주제 후보 {len(chosen)}개가 나왔어요.\nMEDIA:{image}")
     else:
         record["episodes"][str(args.pick)] = {**result, "brand": record["topics"][args.pick - 1]["brand"]}
         save(week, start, now, record)

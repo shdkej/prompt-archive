@@ -26,8 +26,15 @@ def episode(**extra):
             "ending": {"text": "1200개에서 900개.", "ids": ["M-01"]}, "next_bet": "", "to_confirm": [], **extra}
 
 
+def drafts(name="", **first):
+    return [{"shape": "도전", "hook": f"{name}미루기로 한 일 하루 동안 안 건드리기", **first},
+            {"shape": "도전", "hook": f"{name}한 번도 안 고치고 하루 보내기"},
+            {"shape": "고백", "hook": f"{name}미루기로 해 놓고 또 고쳤어요"},
+            {"shape": "반전", "hook": f"{name}고칠수록 일이 안 끝난다"}]
+
+
 def topic(**extra):
-    return {"brand": "kimnoz", "topic": "미루기로 한 일", "drafts": ["가", "나", "다"], "hook": "미루기로 한 일 하루 동안 안 건드리기",
+    return {"brand": "kimnoz", "topic": "미루기로 한 일", "drafts": drafts(),
             "evidence": "수요일 노트에 “시스템 개선은 마지막에 한다”고 적었다.", "ids": ["N-01", "S-01"], **extra}
 
 
@@ -37,12 +44,17 @@ class EpisodeTest(unittest.TestCase):
         self.assertEqual(we.check_topics({"topics": [topic()]}, EVIDENCE), [])
 
     def test_topics_reject_unsupported_facts(self):
-        for change in ({"hook": "100개 버리기"}, {"hook": ""}, {"hook": "가" * 40 + "기"}, {"hook": "미룬 일을 먼저 했다"}, {"evidence": "가" * 141},
+        for change in ({"drafts": drafts(hook="100개 버리기")}, {"drafts": drafts(hook="")},
+                       {"drafts": drafts(hook="가" * 40 + "기")}, {"drafts": drafts(hook="미룬 일을 먼저 했다")},
+                       {"drafts": drafts()[:2] * 2}, {"evidence": "가" * 141},
                        {"evidence": "“시스템은 버린다”고 적었다."}, {"ids": []}, {"ids": ["N-99"]},
                        {"topic": "가족 이야기"}):
             with self.subTest(change):
                 self.assertTrue(we.check_topics({"topics": [topic(**change)]}, EVIDENCE))
         self.assertTrue(we.check_topics({"topics": [topic(), topic()]}, EVIDENCE))
+        stock = [topic(drafts=[*drafts(n)[:3], {"shape": "반전", "hook": f"{n} 일이 안 끝나는 이유"}]) for n in "가나다"]
+        self.assertEqual(we.check_topics({"topics": stock[:2]}, EVIDENCE), [])
+        self.assertTrue(we.check_topics({"topics": stock}, EVIDENCE))
 
     def test_episode_rejects_unsupported_facts(self):
         scenes = episode()["scenes"]
@@ -57,7 +69,7 @@ class EpisodeTest(unittest.TestCase):
     def test_local_private_words_are_rejected(self):
         we.extra_private.append("비밀사업")
         self.addCleanup(we.extra_private.clear)
-        self.assertTrue(we.check_topics({"topics": [topic(hook="비밀사업을 멈췄다")]}, EVIDENCE))
+        self.assertTrue(we.check_topics({"topics": [topic(drafts=drafts(hook="비밀사업 멈추기"))]}, EVIDENCE))
 
     def test_notes_stay_inside_week(self):
         text = ("## 12-21\n- 다음 주 메모\n## 12-20 제목\n- [x] 끝낸 일\n- [ ] 남은 일\n"
@@ -79,32 +91,91 @@ class EpisodeTest(unittest.TestCase):
         self.assertIn("1번 대본", page)
 
     def test_shape_is_checked_before_facts(self):
-        self.assertEqual(we.check_shape({"topics": [topic()]}, we.TOPICS), [])
+        self.assertEqual(we.check_shape({"topics": [topic()] * 6}, we.TOPICS), [])
         self.assertEqual(we.check_shape(episode(), we.EPISODE), [])
         missing = topic()
         del missing["ids"]
-        for bad in ([], {}, {"topics": []}, {"topics": [topic()] * 6}, {"topics": [missing]},
-                    {"topics": [topic(brand="x")]}, {"topics": [topic(ids="N-01")]}, {"topics": [topic(drafts=["가"])]}):
+        for bad in ([], {}, {"topics": []}, {"topics": [topic()] * 9}, {"topics": [missing] * 6},
+                    {"topics": [topic(brand="x")] * 6}, {"topics": [topic(ids="N-01")] * 6},
+                    {"topics": [topic(drafts=["가"] * 4)] * 6}):
             with self.subTest(bad):
                 self.assertTrue(we.check_shape(bad, we.TOPICS))
 
-    def test_submit_saves_only_checked_topics(self):
+    def test_readers_decide(self):
+        topics = [topic(brand=brand, drafts=drafts(name)) for name, brand in
+                  zip("가나다라마바", ["kimnoz"] * 4 + ["mimo"] * 2)]
+        number = {d["hook"]: n for n, (_, d) in enumerate(we.shuffled(topics, ["기준"], "w"), 1)}
+        self.assertEqual(sorted(number.values()), list(range(1, 26)))
+        # 주제 순서대로 틀을 하나씩 채운다. 1위 문구는 두 독자가 뜻을 모른다고 했다.
+        ranking = [number[t["drafts"][k]["hook"]] for k in range(4) for t in topics]
+        vote = {"ranking": ranking, "unclear": []}
+        votes = [{**vote, "unclear": ranking[:1]}, {**vote, "unclear": ranking[:1]}, vote]
+        self.assertEqual(we.check_votes(votes, 25), [])
+        chosen = we.choose(topics, ["기준"], votes, "w")
+        self.assertEqual(len({t["drafts"][0]["hook"] for t in chosen}), 5)
+        self.assertEqual([t["brand"] for t in chosen].count("mimo"), 2)
+        self.assertEqual(sorted(t["shape"] for t in chosen), ["고백", "고백", "도전", "도전", "반전"])
+        self.assertEqual(chosen[0]["hook"], topics[1]["drafts"][0]["hook"])
+        self.assertNotIn(topics[0]["drafts"][0]["hook"], [t["hook"] for t in chosen])
+        rows = we.standings(topics, ["기준"], votes, "w")
+        self.assertEqual([r[0] for r in rows], sorted((r[0] for r in rows), reverse=True))
+        self.assertIn((None, "기준"), [(r[1], r[2]["hook"]) for r in rows])
+        for bad in (votes[:2], {}, [vote, vote, {**vote, "ranking": ranking[:23]}],
+                    [vote, vote, {**vote, "ranking": [ranking[0]] * 24}], [vote, vote, {**vote, "unclear": [26]}],
+                    [vote, vote, {"ranking": ranking}], [vote, vote, "x"]):
+            with self.subTest(bad):
+                self.assertTrue(we.check_votes(bad, 25))
+
+    def test_anchors_come_from_liked_hooks_and_real_titles(self):
+        feedback = "- 12-22 | 좋음 | 스마트폰 없이 하루 작업하기 | 예시\n- 12-22 | 별로 | 싫은 문구 |\n메모"
+        titles = [("짧다", ""), ("i tried brain stacking for 7 days", ""), ("물건을 줄였더니 돈이 모이기 시작했습니다 | 방법", "")]
+        self.assertEqual(we.anchor_hooks(feedback, titles),
+                         ["스마트폰 없이 하루 작업하기", "물건을 줄였더니 돈이 모이기 시작했습니다"])
+
+    def test_only_checked_and_judged_topics_are_saved(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "words").write_text("비밀사업\n")
-            (root / "2026-W50.evidence.json").write_text(json.dumps({"evidence": EVIDENCE, "warnings": []}))
+            (root / "2026-W50.evidence.json").write_text(json.dumps({"evidence": EVIDENCE, "warnings": [], "anchors": ["기준 문구"]}))
             draft, done = root / "2026-W50.topics.draft.json", root / "2026-W50.json"
+            votes = root / "2026-W50.contest.votes.json"
+            good = [topic(drafts=drafts(name)) for name in "가나다라마바"]
             self.addCleanup(we.extra_private.clear)
+
+            def act(action):
+                with mock.patch("sys.argv", ["x", action, "--week", "2026-W50"]):
+                    we.main()
+
             with mock.patch.multiple(we, STATE=root, WWW=root / "www", WORKSPACE=root, PRIVATE_WORDS=root / "words",
                                      make_png=mock.DEFAULT), \
-                    mock.patch("sys.argv", ["x", "submit", "--week", "2026-W50"]), mock.patch("builtins.print") as out:
-                for bad in ("{", json.dumps({"topics": [topic(hook="100개 버리기")]})):
+                    mock.patch("builtins.print") as out, mock.patch("sys.stderr"):
+                for bad in ("{", json.dumps({"topics": [topic(drafts=drafts(hook="100개 버리기")), *good[1:]]})):
                     draft.write_text(bad)
                     with self.assertRaises(SystemExit):
-                        we.main()
-                    self.assertFalse(done.exists())
-                draft.write_text(json.dumps({"topics": [topic()]}))
-                we.main()
+                        act("contest")
+                draft.write_text(json.dumps({"topics": good}))
+                with self.assertRaises(SystemExit):
+                    act("submit")
+                act("contest")
+                ballot = (root / "2026-W50.contest.md").read_text()
+                self.assertIn(good[0]["drafts"][0]["hook"], ballot)
+                self.assertNotIn(good[0]["evidence"], ballot)
+                with self.assertRaises(SystemExit):
+                    act("submit")
+                self.assertFalse(done.exists())
+                with self.assertRaises(SystemExit):
+                    act("contest")  # 1차 심사 결과 없이 2차로 넘어가지 않는다
+                self.assertIn("기준 문구", ballot)
+                answer = json.dumps([{"ranking": list(range(1, 25)), "unclear": []}] * 3)
+                votes.write_text(answer)
+                act("review")
+                with self.assertRaises(SystemExit):
+                    act("submit")
+                self.assertFalse(done.exists())
+                act("contest")
+                self.assertFalse(votes.exists())
+                votes.write_text(answer)
+                act("submit")
                 self.assertTrue(done.exists())
                 self.assertIn(f"MEDIA:{root / '2026-W50.png'}", out.call_args[0][0])
 
