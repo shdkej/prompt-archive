@@ -24,8 +24,6 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 ### 조사·비교
 
-- 앱·웹 시장 조사 — [app-web-market-research](custom/app-web-market-research/SKILL.md)
-- 고객 문제와 대응 사례 조사 — [customer-case-finder](custom/customer-case-finder/SKILL.md)
 - 주간 시장 신호 레이더(수집·검증·리포트, OpenClaw 크론용) — [market-radar](custom/market-radar/SKILL.md)
 - 외부 AI 저장소와 내 설정 비교 — [harness-compare](custom/harness-compare/SKILL.md)
 - 도구 후보 수집·평가 — [tool-curator](custom/tool-curator/SKILL.md)
@@ -69,7 +67,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 사용자가 스킬을 지명하면 그 선택을 따른다. 자동 선택할 때는 카탈로그의 역할·설치 범위 안에서 요청과 산출물에 맞는 **직접 제작 스킬(`custom/`) 후보와 해당 `SKILL.md`를 먼저 검토**하고, 적합한 스킬을 사용한다. 해당 작업을 다루는 직접 제작 스킬이 없거나 기능이 부족한 부분에는 **외부 스킬(`external/` 및 도구 제공 스킬)**을 사용한다. 이 순서는 모든 OpenClaw 워크스페이스와 Codex·Claude에 공통으로 적용한다. 관련 없는 직접 제작 스킬을 억지로 사용하거나 다른 역할의 전용 스킬까지 설치·실행하지 않는다.
 
-- **직접 제작**에는 사용자의 작업을 위해 자체 개발한 [`customer-case-finder`](custom/customer-case-finder/SKILL.md), `daily-news`, `image-upload`, `keyword-title`, `workflow-master`가 있다. 예를 들어 공개 커뮤니티에서 실제 고객 사례를 찾는 요청에는 `customer-case-finder`를, Threads 첫 줄 후보를 만드는 요청에는 `keyword-title`을 먼저 사용한다.
+- **직접 제작**에는 사용자의 작업을 위해 자체 개발한 `daily-news`, `image-upload`, `keyword-title`, `workflow-master`가 있다. 예를 들어 Threads 첫 줄 후보를 만드는 요청에는 `keyword-title`을 먼저 사용한다.
 - **외부**에는 외부 프로젝트에서 가져온 스킬과 도구 제공자가 배포한 스킬이 있다. `marketing-skills:*`, `agent-reach`, Hallmark, OpenPencil, Blender 스킬, gstack, Superpowers 등이 해당한다. 외부 원본을 로컬에서 수정한 경우에도 원래 출처를 따른다.
 
 새 스킬의 출처는 제작 이력이나 원본 패키지를 기준으로 확인한다. 설치 경로와 카탈로그의 빈 `upstream` 값만으로 직접 제작 우선권을 부여하지 않는다.

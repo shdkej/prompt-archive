@@ -41,17 +41,6 @@
       ]
     },
     {
-      "path": "skills/custom/customer-case-finder",
-      "scope": "shared",
-      "openclaw": [],
-      "codex": [
-        {
-          "name": "customer-case-finder",
-          "path": "skills/custom/customer-case-finder"
-        }
-      ]
-    },
-    {
       "path": "skills/custom/market-radar",
       "scope": "shared",
       "openclaw": [
@@ -498,20 +487,6 @@
         {
           "name": "agent-browser",
           "path": "skills/external/agent-browser"
-        }
-      ],
-      "agent": "main"
-    },
-    {
-      "path": "skills/custom/app-web-market-research",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/app-web-market-research"
-      ],
-      "codex": [
-        {
-          "name": "app-web-market-research",
-          "path": "skills/custom/app-web-market-research"
         }
       ],
       "agent": "main"
