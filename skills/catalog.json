@@ -1900,10 +1900,6 @@
       "target": "TDD.md"
     },
     {
-      "source": "INFINITY.md",
-      "target": "skills/infinity/SKILL.md"
-    },
-    {
       "source": ".agent/workflows/workflow-master.md",
       "target": "agents/workflow-master.md"
     },
