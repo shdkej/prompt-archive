@@ -1624,6 +1624,21 @@
       "agent": "marketing"
     },
     {
+      "path": "skills/custom/disk-cleanup-audit",
+      "scope": "main",
+      "openclaw": [
+        "workspace/skills/disk-cleanup-audit"
+      ],
+      "codex": [
+        {
+          "name": "disk-cleanup-audit",
+          "path": "skills/custom/disk-cleanup-audit"
+        }
+      ],
+      "agent": "main",
+      "promoted_from": "agents/main/agent/workshop-skills/disk-cleanup-audit"
+    },
+    {
       "path": "skills/external/hallmark",
       "scope": "shared",
       "openclaw": [
