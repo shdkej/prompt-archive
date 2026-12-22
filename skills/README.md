@@ -49,7 +49,6 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - 주간 회고 작성·저장 — [weekly-review](custom/weekly-review/SKILL.md). OpenClaw main의 일요일 크론이 읽는다.
 - 월간 회고 작성·저장·일별 회고 월별 병합 — [monthly-review](custom/monthly-review/SKILL.md). OpenClaw main의 매월 1일 크론이 읽는다.
 - 역할별 작업 조율과 검증 — [workflow-master](custom/workflow-master/SKILL.md)
-- Infinity 접수와 게시 확인 — [infinity-intake-publish](custom/infinity-intake-publish/SKILL.md)
 - 작업 맥락 생성·재사용·인계 — [context-pack](custom/context-pack/SKILL.md). OpenClaw 공용·Codex shared에 연결하며 `/skill context-pack <요청 내용>`으로도 호출한다. 기존 Knowledge Lab 생성기와 Infinity `context.pack.build`를 사용한다.
 
 ### 운영·여행 도구

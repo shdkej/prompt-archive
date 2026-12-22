@@ -617,20 +617,6 @@
       "agent": "main"
     },
     {
-      "path": "skills/custom/infinity-intake-publish",
-      "scope": "main",
-      "openclaw": [
-        "workspace/skills/infinity-intake-publish"
-      ],
-      "codex": [
-        {
-          "name": "infinity-intake-publish",
-          "path": "skills/custom/infinity-intake-publish"
-        }
-      ],
-      "agent": "main"
-    },
-    {
       "path": "skills/external/linear-native-node",
       "scope": "main",
       "openclaw": [
