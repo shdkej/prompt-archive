@@ -491,6 +491,34 @@
       "agent": "main"
     },
     {
+      "path": "skills/custom/daily-ops-audit",
+      "scope": "main",
+      "openclaw": [
+        "workspace/skills/daily-ops-audit"
+      ],
+      "codex": [
+        {
+          "name": "daily-ops-audit",
+          "path": "skills/custom/daily-ops-audit"
+        }
+      ],
+      "agent": "main"
+    },
+    {
+      "path": "skills/custom/knowledge-lab-review",
+      "scope": "main",
+      "openclaw": [
+        "workspace/skills/knowledge-lab-review"
+      ],
+      "codex": [
+        {
+          "name": "knowledge-lab-review",
+          "path": "skills/custom/knowledge-lab-review"
+        }
+      ],
+      "agent": "main"
+    },
+    {
       "path": "skills/custom/weekly-review",
       "scope": "main",
       "openclaw": [
