@@ -1,13 +1,13 @@
 ---
 name: metric-readout
-description: 콘텐츠·캠페인의 누적 지표 스냅샷(조회·답글·저장 등)을 기준선·증가분·같은 창 비교로 판독하고, 사실·신호·가설 후보·판단 보류와 다음 행동 하나로 정리한다. "조회수 어때?", "이 글 반응 분석", "어느 글이 나았어?", "수치 보고 다음에 뭘 바꿀까" 같은 요청에 쓴다. 추적 설계는 analytics, 매출 기여는 attribution, 실험 설계·유의성은 ab-testing이 맡는다.
+description: 콘텐츠·캠페인의 누적 지표 스냅샷(조회·답글·저장·공유·전환 등)을 기준선·증가분·같은 창 비교로 판독하고, 릴스·틱톡·유튜브 숏츠·슬라이드쇼의 훅·CTA·유지율·댓글 메모까지 묶어 4사분면(SCALE/FIX_CTA/FIX_HOOK/RESET) 진단과 다음 편 변경점 하나로 정리한다. "조회수 어때?", "이 글 반응 분석", "어느 글이 나았어?", "발행 후 피드백", "숏폼 성과 루프", "수치 보고 다음에 뭘 바꿀까" 같은 요청에 쓴다. 추적 설계는 analytics, 매출 기여는 attribution, 실험 설계·유의성은 ab-testing, 영상 제작은 minimal-collection-reels·fixed-shell-shorts·youtube-explainer-motion이 맡는다.
 ---
 
-# 지표 판독 (metric-readout)
+# 지표 판독 · 콘텐츠 피드백 루프 (metric-readout)
 
-이미 모은 수치를 일관된 규칙으로 읽고 **다음 콘텐츠에서 바꿀 것 하나**까지 내는 스킬이다. 자동 수집·게시·유료 BI 도구는 범위 밖이다. 사람이 화면에서 읽어 기록하는 수동 관측은 포함한다.
+이미 모은 수치를 일관된 규칙으로 읽고 **다음 콘텐츠에서 바꿀 것 하나**까지 내는 스킬이다. 일반 스냅샷 판독(`readout.py`)과 숏폼·릴스·틱톡·유튜브 숏츠의 4사분면·정성 피드백 루프(`feedback_loop.py`)를 함께 다룬다. 자동 수집·게시·유료 BI 도구는 범위 밖이다. 사람이 화면에서 읽어 기록하는 수동 관측은 포함한다.
 
-**목차** · [경계](#경계) · [절차](#절차) · [입력](#입력) · [판정](#판정) · [보고](#보고) · [운영](#운영) · [검증](#검증)
+**목차** · [경계](#경계) · [절차](#절차) · [입력](#입력) · [판정](#판정) · [콘텐츠 피드백 루프](#콘텐츠-피드백-루프) · [보고](#보고) · [운영](#운영) · [검증](#검증)
 
 ## 경계
 
@@ -81,6 +81,25 @@ long 형식 CSV, 한 행 = 한 관측. 필수 열 9개 + 선택 열 `note`:
 - 순위, "더 많이 읽혔다", "더 잘됐다" 같은 단정형을 쓰지 않는다. 조회는 "보였다/조회 N회"로만 쓴다. 조회 수만으로 관심·구매 의사·고객 선호를 말하지 않는다.
 - 고객 방향 판단은 CMO(고딘) 근거를 따로 받는다.
 
+## 콘텐츠 피드백 루프
+
+릴스·틱톡·유튜브 숏츠·캐러셀 발행 후 조회수와 핵심 행동(`saves`·`shares`·PostHog `deed_saved`·`signup`), 유지율·댓글 메모를 묶어 다음 편 수정점 1개를 고를 때 사용한다. 세부 기준은 [references/feedback-rules.md](references/feedback-rules.md)를 따른다.
+
+1. 발행 시점에 [assets/hooks-template.json](assets/hooks-template.json) 형식으로 `item_id`, `channel`, `format`, `hook_text`, `hook_category`(한/영 자유), `cta_text`, `subtitle_style`을 기록한다.
+2. 게시 후 **24h(±2.4h), 같은 화면**에서 `views`와 핵심 행동 지표를 CSV에 적고, 스튜디오의 유지율·댓글 메모(`viewed_vs_swiped`, `avg_watch_sec`, `retention_dip`, `rewatch_spike`, `comment_notes`)를 `hooks.json`에 덧붙인다.
+3. 피드백 루프 스크립트를 실행한다(내부에서 `readout.py` 검증과 보류 게이트를 그대로 적용).
+   ```bash
+   python3 <skill-dir>/scripts/feedback_loop.py snapshots.csv \
+     --hooks hooks.json \
+     --conversion-metric saves \
+     --window 24 \
+     --min-n 3 \
+     --format md
+   ```
+   - `--conversion-metric`: 핵심 행동 지표명(릴스 `saves`/`shares`, 앱 전환 `deed_saved`, 조회 단독이면 `""`).
+   - 하드코딩 임계치 대신 현재 계정 24h 중앙값으로 `SCALE` / `FIX_CTA` / `FIX_HOOK` / `RESET`을 분류하며, `n < min_n`이면 `신호(판단 보류)`로 강등한다.
+   - 다음 편에서는 **훅·CTA·자막 스타일·전환 시점 중 딱 1개만** 변경하고 나머지를 고정한다.
+
 ## 보고
 
 ```md
@@ -107,7 +126,7 @@ long 형식 CSV, 한 행 = 한 관측. 필수 열 9개 + 선택 열 `note`:
 ## 검증
 
 ```bash
-cd <skill-dir>/scripts && python3 -m unittest test_readout.py
+python3 -m unittest discover -s <skill-dir>/scripts -p 'test_*.py' -v
 ```
 
 새 규칙을 넣으면 테스트를 먼저 추가한다. 실데이터 적용 결과는 스킬이 아니라 해당 작업의 managed output과 결과 댓글에 남긴다.

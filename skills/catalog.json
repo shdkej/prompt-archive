@@ -141,19 +141,6 @@
       ]
     },
     {
-      "path": "skills/custom/content-feedback-loop",
-      "scope": "shared",
-      "openclaw": [
-        "skills/content-feedback-loop"
-      ],
-      "codex": [
-        {
-          "name": "content-feedback-loop",
-          "path": "skills/custom/content-feedback-loop"
-        }
-      ]
-    },
-    {
       "path": "skills/custom/youtube-explainer-motion",
       "scope": "shared",
       "openclaw": [

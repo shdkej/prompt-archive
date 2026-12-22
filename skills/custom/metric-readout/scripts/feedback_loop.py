@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-DEFAULT_READOUT = Path(__file__).resolve().parents[2] / "metric-readout" / "scripts" / "readout.py"
+DEFAULT_READOUT = Path(__file__).resolve().parent / "readout.py"
 
 
 def classify_quadrant(
