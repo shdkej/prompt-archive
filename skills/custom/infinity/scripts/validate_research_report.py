@@ -15,7 +15,6 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
-MAX_PAGES = 4
 VOID = {"meta", "img", "br", "hr", "link", "input", "col", "source", "wbr"}
 COMMON_PARTS = ("answer", "decide", "findings", "apply")
 RESEARCH_PARTS = ("cases", "unknown", "sources")
@@ -35,7 +34,6 @@ class ReportParser(HTMLParser):
         self.stack: list[tuple[str, str | None]] = []
         self.pages = 0
         self.parts: dict[str, list[str]] = {}
-        self.part_pages: dict[str, int] = {}
         self.items: dict[str, int] = {}
         self.links: set[str] = set()
         self.text: list[str] = []
@@ -49,7 +47,6 @@ class ReportParser(HTMLParser):
         part = values.get("data-part")
         if part:
             self.parts.setdefault(part, [])
-            self.part_pages.setdefault(part, self.pages)
         if tag in ("li", "tr"):
             for name in {p for _, p in self.stack if p}:
                 self.items[name] = self.items.get(name, 0) + 1
@@ -84,17 +81,14 @@ def check(html: str, kind: str = "research") -> list[str]:
 
     if report.version != "a4-v1":
         errors.append("A4 양식이 아님: assets/report-template.html(a4-v1)로 다시 작성")
-    if not 1 <= report.pages <= MAX_PAGES:
-        errors.append(f"A4 장수는 1~{MAX_PAGES}장이어야 함 (현재 {report.pages}장)")
+    if report.pages != 1:
+        errors.append(f"A4 한 장이어야 함 (현재 {report.pages}장)")
     if re.search(r"{{.*?}}", html, flags=re.S):
         errors.append("채우지 않은 {{...}} 자리가 남음")
 
     for name in COMMON_PARTS + (RESEARCH_PARTS if kind == "research" else ()):
         if not squeeze(report.parts.get(name, [])):
             errors.append(f'빠진 내용: data-part="{name}"')
-    for name in ("answer", "decide"):
-        if report.part_pages.get(name, 1) != 1:
-            errors.append(f'data-part="{name}"은 1장에 있어야 함')
 
     if kind == "research":
         if report.items.get("findings", 0) < 3:
@@ -103,8 +97,8 @@ def check(html: str, kind: str = "research") -> list[str]:
             errors.append("사례·비교가 3개보다 적음 (표는 머리행 제외 3행 이상)")
         if len(report.links) < 3:
             errors.append("서로 다른 출처 링크가 3개보다 적음")
-        if len(text) < 1400:
-            errors.append(f"본문이 얇음 ({len(text)}자, 1400자 이상): 구체 사실·사례·적용을 보강")
+        if len(text) < 1100:
+            errors.append(f"본문이 얇음 ({len(text)}자, 1100자 이상): 구체 사실·사례·적용을 보강")
 
     for label, pattern in INTERNAL.items():
         found = re.search(pattern, text)

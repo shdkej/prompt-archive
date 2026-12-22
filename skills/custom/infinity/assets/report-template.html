@@ -4,52 +4,50 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <!--
-  A4 리포트 양식. 작성 기준은 references/deliverables.md 「HTML 리포트」.
-  - <section class="page"> 하나가 A4 한 장(794x1123px)이다. 1~4장. 넘치면 다음 장으로 나눈다.
-  - 1장: 결론 → 정할 것 하나 → 핵심 근거 → 내 일에 적용. 2장: 사례·비교 → 바뀌는 조건 → 모르는 것 → 출처.
-  - 초안·샘플·시안처럼 볼 결과물이 있으면 2장에 원문 그대로 싣고, 사례·비교는 3장으로 넘긴다.
+  A4 한 장 리포트 양식. 작성 기준은 references/deliverables.md 「HTML 리포트」.
+  - <section class="page">는 하나뿐이고 A4 한 장(794x1123px)이다. 넘치면 문장과 행을 덜어낸다.
+  - 결론 → 정할 것 하나 → 핵심 근거 → 사례·비교 → 내 일에 적용 → 바뀌는 조건·모르는 것 → 출처.
+  - 초안·샘플·시안처럼 볼 결과물이 있으면 사례·비교 자리에 <div class="sample">로 싣는다.
   - 쓰지 않는 블록은 지운다. 이 주석과 {{...}}는 남기지 않는다.
 -->
 <title>{{TITLE}}</title>
 <style>
   :root{--canvas:#fff; --shade:#f2f2f2; --ink:#000; --ink2:#4a4a4a; --muted:#707070; --line:#d9d9d9;}
   *{box-sizing:border-box; margin:0; padding:0;}
-  body{background:#e4e4e4; color:var(--ink); font:400 15px/1.6 'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; word-break:keep-all; overflow-wrap:anywhere;}
-  .page{width:794px; min-height:1123px; margin:24px auto; padding:52px 56px 44px; background:var(--canvas); display:flex; flex-direction:column; gap:26px;}
-  .top,.foot{display:flex; justify-content:space-between; gap:16px; font-size:12px; line-height:1.5; color:var(--muted);}
-  .foot{margin-top:auto; padding-top:10px; border-top:1px solid var(--line);}
-  h1{font-size:34px; line-height:1.3; font-weight:700; letter-spacing:-.02em;}
-  .lead{font-size:17px; line-height:1.6; color:var(--ink2); margin-top:12px;}
-  h2{font-size:18px; line-height:1.4; font-weight:700; margin-bottom:10px;}
-  h3{font-size:15.5px; line-height:1.5; font-weight:700;}
-  p+p{margin-top:6px;}
+  body{background:#e4e4e4; color:var(--ink); font:400 13px/1.5 'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; word-break:keep-all; overflow-wrap:anywhere;}
+  .page{width:794px; min-height:1123px; margin:24px auto; padding:36px 44px 28px; background:var(--canvas); display:flex; flex-direction:column; gap:17px;}
+  .top{display:flex; justify-content:space-between; gap:16px; font-size:11.5px; line-height:1.5; color:var(--muted);}
+  h1{font-size:28px; line-height:1.3; font-weight:700; letter-spacing:-.02em;}
+  .lead{font-size:14.5px; line-height:1.55; color:var(--ink2); margin-top:7px;}
+  h2{font-size:15px; line-height:1.4; font-weight:700; margin-bottom:6px;}
+  h3{font-size:13.5px; line-height:1.5; font-weight:700;}
+  p+p{margin-top:3px;}
   a{color:inherit; text-underline-offset:3px;}
-  .decide{background:var(--ink); color:#fff; border-radius:14px; padding:20px 24px;}
-  .decide .q{font-size:19px; line-height:1.45; font-weight:700; margin-bottom:12px;}
+  .decide{background:var(--ink); color:#fff; border-radius:12px; padding:14px 18px;}
+  .decide .q{font-size:16px; line-height:1.4; font-weight:700; margin-bottom:7px;}
   .opts{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
-  .opts p{font-size:14px; line-height:1.55; color:#d6d6d6;}
+  .opts p{font-size:13px; line-height:1.5; color:#d6d6d6;}
   .opts h3{color:#fff;}
   .finds{list-style:none;}
-  .finds li{padding:11px 0; border-top:1px solid var(--line);}
+  .finds li{padding:7px 0; border-top:1px solid var(--line);}
   .finds li:first-child{border-top:1px solid var(--ink);}
   .finds p{color:var(--ink2);}
-  .apply{background:var(--shade); border-radius:14px; padding:18px 24px;}
-  .cols{display:grid; grid-template-columns:1fr 1fr; gap:28px;}
+  .apply{background:var(--shade); border-radius:12px; padding:13px 18px;}
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
   .cols ul,.apply ul{padding-left:18px;}
-  li+li{margin-top:5px;}
+  li+li{margin-top:3px;}
   .finds li+li{margin-top:0;}
-  table{width:100%; border-collapse:collapse; font-size:13.5px; line-height:1.5;}
-  th,td{padding:8px 12px 8px 0; text-align:left; vertical-align:top; border-top:1px solid var(--line);}
+  table{width:100%; border-collapse:collapse; font-size:12.5px; line-height:1.45;}
+  th,td{padding:5px 12px 5px 0; text-align:left; vertical-align:top; border-top:1px solid var(--line);}
   thead th{border-top:0; border-bottom:1px solid var(--ink); font-weight:600; color:var(--muted);}
   tbody th{font-weight:600;}
   .pick{font-weight:700;}
-  .sample{border:1px solid var(--line); border-radius:14px; padding:20px 24px; white-space:pre-line;}
-  .page img{max-width:100%; max-height:560px; object-fit:contain; display:block;}
-  .src{font-size:12.5px; line-height:1.65; color:var(--ink2);}
+  .sample{border:1px solid var(--line); border-radius:12px; padding:13px 18px; white-space:pre-line;}
+  .page img{max-width:100%; max-height:380px; object-fit:contain; display:block;}
+  .src{margin-top:auto; padding-top:10px; border-top:1px solid var(--line); font-size:11.5px; line-height:1.5; color:var(--ink2);}
   @media (max-width:700px){
     .page{width:auto; min-height:0; margin:0 0 12px; padding:32px 20px;}
     h1{font-size:27px;} .opts,.cols{grid-template-columns:1fr;}
-    table{font-size:13px;}
   }
   @page{size:A4; margin:0;}
   @media print{body{background:#fff; print-color-adjust:exact; -webkit-print-color-adjust:exact;} .page{margin:0; break-after:page;} .page:last-child{break-after:auto;}}
@@ -80,17 +78,6 @@
     </ol>
   </div>
 
-  <div class="apply" data-part="apply">
-    <h2>{{내 일에 적용하면}}</h2>
-    <p>{{사용자의 서비스·일정·기존 기록에 대입한 구체적인 모습. 누가 언제 무엇을 하는지}}</p>
-  </div>
-
-  <div class="foot"><span>{{ID}}</span><span>1 / {{총 장수}}</span></div>
-</section>
-
-<section class="page">
-  <div class="top"><span>{{ID}} · {{무엇에 대한 리포트인지 짧게}}</span><span>{{사례 | 비교 | 결과물}}</span></div>
-
   <div data-part="cases">
     <h2>{{사례나 비교를 한 문장으로 읽어 준 제목}}</h2>
     <table>
@@ -99,14 +86,18 @@
     </table>
   </div>
 
+  <div class="apply" data-part="apply">
+    <h2>{{내 일에 적용하면}}</h2>
+    <p>{{사용자의 서비스·일정·기존 기록에 대입한 구체적인 모습. 누가 언제 무엇을 하는지}}</p>
+  </div>
+
   <div class="cols">
     <div data-part="change"><h2>{{이럴 땐 답이 바뀝니다}}</h2><ul><li>{{조건과 바뀐 선택}}</li></ul></div>
     <div data-part="unknown"><h2>{{아직 모르는 것}}</h2><ul><li>{{못 확인한 것과 확인 방법}}</li></ul></div>
   </div>
 
-  <div class="src" data-part="sources"><h2>출처</h2><p>{{<a href="...">이름</a> · 무엇을 확인했는지}}</p></div>
+  <div class="src" data-part="sources"><p>출처: {{<a href="...">이름</a> · 무엇을 확인했는지}}</p></div>
 
-  <div class="foot"><span>{{ID}}</span><span>2 / {{총 장수}}</span></div>
 </section>
 
 </body>
