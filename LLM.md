@@ -74,6 +74,7 @@
 | OpenClaw 기본 파일·개인 기억·heartbeat 사용 | [워크스페이스 관리](../knowledge-lab/source/openclaw-system/docs/AGENT_WORKSPACE_OUTPUTS.md#기본-문서와-기억)의 해당 항목. |
 | 요청의 목표·범위·성공 기준을 질문으로 구체화할 때 | [Grill-me 질문 판단](../knowledge-lab/source/openclaw-system/docs/runtime/GRILL_ME_AND_CALLBACK_RUNBOOK.md#1-질문-판단)의 해당 기준 |
 | 현재 USER.md에 없는 사용자 배경, 회사 목표·투자 기준이 판단에 필요할 때 | [USER_CONTEXT.md](../knowledge-lab/source/openclaw-system/docs/USER_CONTEXT.md)의 관련 항목 |
+| 지출·결제 기록, 매출·비용, 증빙, 세금·사업자등록 등 재무 관련 요청을 받았을 때 | 재무 담당 에이전트 세미에게 처리에 필요한 내용만 전달한다. 기록 위치와 처리 기준은 세미의 [AGENTS.md](https://github.com/shdkej/workspace-taxops/blob/main/AGENTS.md)(서버 `/home/ubuntu/.openclaw/workspace-taxops/`)가 소유한다. 세미를 호출할 수 없는 환경이면 전달한 것으로 처리하지 않고 사용자에게 알린다. |
 | 서비스·저장소·도메인·계정 연결을 찾거나 서비스별 공통 운영 기준을 적용할 때 | [SERVICE_REGISTRY.md](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md)의 해당 서비스·운영 항목 |
 | OpenClaw 도구 사용·계정 선택·연결 복구 | [도구와 계정 연결](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md#openclaw-도구와-계정-연결)에서 해당 도구의 스킬·운영 절만 확인. 사용하는 조건과 역할별 책임은 해당 `AGENTS.md` |
 | 새 Infinity 접수, 여러 문서의 근거를 묶어 인계·재개할 작업, 사용자의 Context Pack 요청 | [context-pack 스킬](skills/custom/context-pack/SKILL.md)의 생성·재사용·읽기 절차. 단순 조회·대화·기본 문서 읽기는 필요한 절만 확인하며 Pack을 만들지 않음 |
