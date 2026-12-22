@@ -519,6 +519,17 @@
       "agent": "main"
     },
     {
+      "path": "skills/custom/weekly-episode",
+      "scope": "shared",
+      "openclaw": [],
+      "codex": [
+        {
+          "name": "weekly-episode",
+          "path": "skills/custom/weekly-episode"
+        }
+      ]
+    },
+    {
       "path": "skills/custom/weekly-review",
       "scope": "main",
       "openclaw": [

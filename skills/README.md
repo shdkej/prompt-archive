@@ -40,6 +40,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - 고정 프레임의 세로 쇼츠 제작 — [fixed-shell-shorts](custom/fixed-shell-shorts/SKILL.md)
 - 미니멀 모으기 릴스 스토리보드 — [minimal-collection-reels](custom/minimal-collection-reels/SKILL.md)
 - 유튜브용 가로 설명 컷 제작 — [youtube-explainer-motion](custom/youtube-explainer-motion/SKILL.md)
+- 한 주의 산출물로 김노즈·미모 주간 이야기 초안 생성 — [weekly-episode](custom/weekly-episode/SKILL.md). 이 PC의 크론이 월요일에 실행한다.
 - 사진·짧은 여행 영상 업로드 — [image-upload](custom/image-upload/SKILL.md)
 - 사진 분류와 후속 활용 결정 — [photo-decision](custom/photo-decision/SKILL.md)
 
