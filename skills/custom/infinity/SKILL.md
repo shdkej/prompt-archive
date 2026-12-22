@@ -13,7 +13,7 @@ description: Linear 기반 Infinity 작업 운영. 자유 형식 요청을 Linea
 
 ## 도구
 
-- Linear: `bash /home/sam/workspace/workspace-maestro/scripts/linear.sh <command>`. `~/.env`에서 `LINEAR_API_KEY`만 읽는다. 기본 명령은 [linear-native-node](../../external/linear-native-node/SKILL.md)를 따르며, 로컬 확장으로 `issue <ID>`가 댓글(`## Comments`)까지 출력하고 `--execute assign <ID> <me|none>` 및 `--execute create ... --assignee me`를 지원한다. 쓰기는 `--execute`가 필요하다.
+- Linear: `bash /home/sam/workspace/workspace-maestro/scripts/linear.sh <command>`. `~/.env`에서 `LINEAR_API_KEY`만 읽는다. 기본 명령은 [linear-native-node](../../external/linear-native-node/SKILL.md)를 따르며, 로컬 확장으로 `issue <ID>`가 댓글(`## Comments`)까지 출력하고 `--execute assign <ID> <me|none>` 및 `--execute create ... --assignee me`, `--execute attach <ID> <report.html|이미지>... --comment "<요약>"`(HTML을 PNG로 렌더해 둘 다 댓글에 올림)를 지원한다. 쓰기는 `--execute`가 필요하다.
 - 키를 출력하거나 `~/.env`를 직접 열지 않는다. Linear 출력에는 워크스페이스 정보가 있으므로 외부로 옮기지 않는다.
 - 정기 처리: Hermes 크론 `b8ae7219f679`(Genie Linear inbox)가 15분마다 **미배정 `Todo`**와 미기록 `Done` 변화를 감지해 지니를 깨운다. 담당자(`assignee`)가 지정된 `Todo`는 직접 세션 작업으로 보고 크론이 건드리지 않는다. 구성은 `workspace-maestro/scripts/README.md`.
 
@@ -112,6 +112,7 @@ In Review로 옮기고 댓글 첫 줄을 `대기: <담당> — <필요한 것>`�
 1. **결과 확정:** 요청·`성공 증거`와 대조한다. 산출물은 `/home/sam/workspace/outputs/managed/YYYY-MM-DD/<이슈ID>/`에 요약·근거·관측 시각·변화·다음 행동·`.managed-output.json`과 함께 둔다. 중간물은 `work/`, 사용자에게 줄 답은 `final/`.
 2. **Red 검증:** 산출물이 있는 리서치와 리서치 외 납품물은 독립 Red 검토 `PASS`가 필요하다. 미해결 P0·timeout·미응답은 PASS가 아니다.
 3. **리포트:** 리서치는 전체 Markdown 원문(`final/<slug>-report.md`)과 HTML 요약을 함께 둔다. HTML은 [리포트 템플릿](assets/report-template.html)을 쓰고 `python3 <skill-dir>/scripts/validate_research_report.py <report.html>`을 통과해야 한다. 형식은 [산출물 계약](references/deliverables.md).
+   - 산출물이 있으면 Done·In Review 모두 `--execute attach <ID> <report.html>`로 리포트 이미지와 HTML을 이슈에 올린다. 리포트 맨 위에는 사용자가 정해 줄 것과 실제 결과물(초안·샘플·비교표)을 둔다. PC 경로만 남기지 않는다.
 4. **결과 댓글(Archive Card):** 아래 형식으로 남긴다.
 
    ```md
