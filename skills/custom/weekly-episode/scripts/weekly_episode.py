@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""한 주의 산출물에서 다짐과 행동이 어긋난 곳을 찾아 브랜드별 이야기 초안을 만든다.
+"""한 주의 산출물에서 주제와 후킹 문장 후보 5개를 뽑고, 고른 후보만 대본으로 만든다.
 
-발행하지 않는다. 근거 수집(코드) → 초안(claude, 도구 없음) → 사실 검사(코드) → HTML 저장 순서다.
+발행하지 않는다. 근거 수집(코드) → 작성(claude, 도구 없음) → 사실 검사(코드) → HTML 저장 순서다.
 """
 import argparse
 from datetime import date, datetime, timedelta
@@ -19,10 +19,11 @@ import time
 WORKSPACE = Path.home() / "workspace"
 STATE = Path.home() / ".local/state/weekly-episode"
 WWW = Path.home() / ".local/share/weekly-episode/www"
-PROMPT = Path(__file__).resolve().parent.parent / "references/prompt.md"
+REFERENCES = Path(__file__).resolve().parent.parent / "references"
 NAMES = {"kimnoz": "김노즈", "mimo": "미모"}
 WEEKDAYS = "월화수목금토일"
 MAX_FAILURES = 2
+HOOK_LIMIT, EVIDENCE_LIMIT = 40, 140
 # 모델에 넘기기 전에 줄 단위로 제외한다.
 PRIVATE = re.compile(r"수면|취침|기상|연봉|급여|대출|계좌|병원|약 복용|가족|아내|남편|부모님|비밀번호|"
                      r"api[ _-]?key|token=|secret|[\w.+-]+@[\w-]+\.\w+", re.I)
@@ -33,14 +34,8 @@ ROUTINE = re.compile(r"^(diary:|chore: (sync|record)|Sync public notes|Mirror pu
                      r"Add context packs|Daily review closeout)|infinity.*(card|카드)|SAM-\d+.*카드", re.I)
 EPISODE = {
     "type": "object",
-    "required": ["brand", "skip_reason", "bets", "viewer", "title", "scenes", "ending", "next_bet", "to_confirm"],
+    "required": ["viewer", "title", "scenes", "ending", "next_bet", "to_confirm"],
     "properties": {
-        "brand": {"enum": list(NAMES)},
-        "skip_reason": {"type": "string"},
-        "bets": {"type": "array", "maxItems": 3, "items": {
-            "type": "object", "required": ["promise", "clash", "ids"],
-            "properties": {"promise": {"type": "string"}, "clash": {"type": "string"},
-                           "ids": {"type": "array", "items": {"type": "string"}}}}},
         "viewer": {"type": "string"},
         "title": {"type": "string"},
         "scenes": {"type": "array", "maxItems": 5, "items": {
@@ -54,8 +49,11 @@ EPISODE = {
         "to_confirm": {"type": "array", "items": {"type": "string"}},
     },
 }
-SCHEMA = {"type": "object", "required": ["episodes"], "properties": {
-    "episodes": {"type": "array", "minItems": 2, "maxItems": 2, "items": EPISODE}}}
+TOPICS = {"type": "object", "required": ["topics"], "properties": {
+    "topics": {"type": "array", "minItems": 1, "maxItems": 5, "items": {
+        "type": "object", "required": ["brand", "topic", "hook", "evidence", "ids"],
+        "properties": {"brand": {"enum": list(NAMES)}, "topic": {"type": "string"}, "hook": {"type": "string"},
+                       "evidence": {"type": "string"}, "ids": {"type": "array", "items": {"type": "string"}}}}}}}
 
 
 def is_private(text):
@@ -197,112 +195,131 @@ def squash(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
-def check(data, evidence):
-    """초안의 근거 번호·날짜·숫자·인용을 원자료와 대조해 문제 목록을 돌려준다."""
-    index, problems = {e["id"]: e for e in evidence}, []
-    if sorted(e["brand"] for e in data["episodes"]) != sorted(NAMES):
-        problems.append("kimnoz와 mimo가 하나씩 있어야 한다")
-    for episode in data["episodes"]:
-        brand = episode["brand"]
-        if episode["skip_reason"].strip():
+def check_parts(parts, index):
+    """(위치, 글, 근거 번호) 목록에서 없는 번호와 근거에 없는 숫자를 찾는다."""
+    problems = []
+    for where, text, ids in parts:
+        unknown = [i for i in ids if i not in index]
+        if unknown or not ids:
+            problems.append(f"{where}: 근거 번호 없음 또는 잘못됨 {unknown}")
             continue
-        if not 3 <= len(episode["scenes"]) <= 5 or not episode["bets"]:
-            problems.append(f"{brand}: 내기 1개 이상과 장면 3~5개가 필요하다")
-        parts = [(f"내기 {i}", b["promise"] + " " + b["clash"], b["ids"]) for i, b in enumerate(episode["bets"], 1)]
-        parts += [(f"장면 {i}", s["narration"] + " " + s["screen"], s["ids"])
-                  for i, s in enumerate(episode["scenes"], 1)]
-        parts.append(("결말", episode["ending"]["text"], episode["ending"]["ids"]))
-        used = [i for _, _, ids in parts for i in ids]
-        parts.append(("제목", " ".join([episode["title"], episode["viewer"]]), used))
-        for where, text, ids in parts:
-            unknown = [i for i in ids if i not in index]
-            if unknown or not ids:
-                problems.append(f"{brand} {where}: 근거 번호 없음 또는 잘못됨 {unknown}")
-                continue
-            allowed = set().union(*(numbers(index[i]["text"]) | numbers(index[i]["date"].replace("-", " ")) for i in ids))
-            extra = numbers(text) - allowed
-            if extra:
-                problems.append(f"{brand} {where}: 근거에 없는 숫자 {sorted(extra)}")
-        dates = [s["date"] for s in episode["scenes"]]
-        if dates != sorted(dates):
-            problems.append(f"{brand}: 장면이 날짜순이 아니다")
-        for i, scene in enumerate(episode["scenes"], 1):
-            cited = [index[x] for x in scene["ids"] if x in index]
-            if any(e["date"] != scene["date"] for e in cited):
-                problems.append(f"{brand} 장면 {i}: 날짜 {scene['date']}와 근거 날짜가 다르다")
-            quote = squash(scene["quote"])
-            if quote and not any(e["id"].startswith("N-") and quote in squash(e["text"]) for e in cited):
-                problems.append(f"{brand} 장면 {i}: 인용이 노트 원문과 다르다")
-        if is_private(json.dumps(episode, ensure_ascii=False)):
-            problems.append(f"{brand}: 제외해야 할 개인정보 표현이 있다")
+        allowed = set().union(*(numbers(index[i]["text"]) | numbers(index[i]["date"].replace("-", " ")) for i in ids))
+        extra = numbers(text) - allowed
+        if extra:
+            problems.append(f"{where}: 근거에 없는 숫자 {sorted(extra)}")
+        if is_private(text):
+            problems.append(f"{where}: 제외해야 할 개인정보 표현이 있다")
     return problems
 
 
-def ask(prompt):
+def check_topics(data, evidence):
+    index = {e["id"]: e for e in evidence}
+    topics = data["topics"]
+    problems = check_parts([(f"후보 {i}", " ".join([t["topic"], t["hook"], t["evidence"]]), t["ids"])
+                            for i, t in enumerate(topics, 1)], index)
+    for i, topic in enumerate(topics, 1):
+        if not topic["hook"].strip() or len(topic["hook"]) > HOOK_LIMIT:
+            problems.append(f"후보 {i}: 후킹 문장은 1~{HOOK_LIMIT}자여야 한다")
+        if len(topic["evidence"]) > EVIDENCE_LIMIT:
+            problems.append(f"후보 {i}: 근거 요약은 {EVIDENCE_LIMIT}자 이내여야 한다")
+        source = squash(" ".join(index[x]["text"] for x in topic["ids"] if x in index))
+        for quote in re.findall(r"[“\"]([^”\"]+)[”\"]", topic["hook"] + " " + topic["evidence"]):
+            if squash(quote).rstrip(".") not in source:
+                problems.append(f"후보 {i}: 큰따옴표 인용이 원문과 다르다")
+    if len({squash(t["hook"]) for t in topics}) != len(topics):
+        problems.append("후킹 문장이 겹친다")
+    return problems
+
+
+def check_episode(episode, evidence):
+    """대본의 근거 번호·날짜·숫자·인용을 원자료와 대조해 문제 목록을 돌려준다."""
+    index, problems = {e["id"]: e for e in evidence}, []
+    scenes = episode["scenes"]
+    if not 3 <= len(scenes) <= 5:
+        problems.append("장면 3~5개가 필요하다")
+    parts = [(f"장면 {i}", s["narration"] + " " + s["screen"], s["ids"]) for i, s in enumerate(scenes, 1)]
+    parts.append(("결말", episode["ending"]["text"], episode["ending"]["ids"]))
+    parts.append(("제목", episode["title"] + " " + episode["viewer"], [i for _, _, ids in parts for i in ids]))
+    problems += check_parts(parts, index)
+    dates = [s["date"] for s in scenes]
+    if dates != sorted(dates):
+        problems.append("장면이 날짜순이 아니다")
+    for i, scene in enumerate(scenes, 1):
+        cited = [index[x] for x in scene["ids"] if x in index]
+        if any(e["date"] != scene["date"] for e in cited):
+            problems.append(f"장면 {i}: 날짜 {scene['date']}와 근거 날짜가 다르다")
+        quote = squash(scene["quote"])
+        if quote and not any(e["id"].startswith("N-") and quote in squash(e["text"]) for e in cited):
+            problems.append(f"장면 {i}: 인용이 노트 원문과 다르다")
+    if is_private(json.dumps(episode, ensure_ascii=False)):
+        problems.append("제외해야 할 개인정보 표현이 있다")
+    return problems
+
+
+def ask(prompt, schema):
     with tempfile.TemporaryDirectory() as folder:
         reply = json.loads(run(
             ["claude", "-p", "--tools", "", "--setting-sources", "project", "--strict-mcp-config",
              "--no-session-persistence", "--model", "opus", "--output-format", "json",
-             "--json-schema", json.dumps(SCHEMA)], input=prompt, cwd=folder, timeout=900))
+             "--json-schema", json.dumps(schema)], input=prompt, cwd=folder, timeout=900))
     if reply.get("is_error") or not reply.get("structured_output"):
-        raise ValueError("초안 응답이 비어 있음")
+        raise ValueError("응답이 비어 있음")
     return reply["structured_output"]
 
 
-def write_draft(week, evidence, previous):
+def write(guide, context, evidence, schema, check):
+    """작성하고 검사한다. 틀리면 문제를 알려주고 한 번만 다시 쓴다."""
     lines = "\n".join(f"[{e['id']}] ({e['date']}) {e['text']}" for e in evidence)
-    past = "\n".join(f"- {NAMES[b]}: {q}" for b, q in previous.items() if q) or "- 없음"
-    prompt = f"{PROMPT.read_text()}\n## 지난 화의 질문\n{past}\n\n## 근거 ({week})\n{lines}\n"
-    draft = ask(prompt)
-    problems = check(draft, evidence)
+    prompt = f"{(REFERENCES / guide).read_text()}\n{context}\n\n## 근거\n{lines}\n"
+    result = ask(prompt, schema)
+    problems = check(result, evidence)
     if problems:
-        draft = ask(prompt + "\n## 직전 초안\n" + json.dumps(draft, ensure_ascii=False)
-                    + "\n\n## 고칠 문제\n- " + "\n- ".join(problems) + "\n문제를 고친 전체 결과를 다시 낸다.\n")
-        problems = check(draft, evidence)
-    return draft, problems
+        result = ask(prompt + "\n## 직전 결과\n" + json.dumps(result, ensure_ascii=False)
+                     + "\n\n## 고칠 문제\n- " + "\n- ".join(problems) + "\n문제를 고친 전체 결과를 다시 낸다.\n", schema)
+        problems = check(result, evidence)
+    return result, problems
 
 
 def day_name(day, start):
     return next((WEEKDAYS[i] for i in range(7) if (start + timedelta(days=i)).strftime("%m-%d") == day), "")
 
 
-def render(week, start, draft, evidence, problems, warnings):
-    e, index = html.escape, {x["id"]: x for x in evidence}
+def render(week, start, record):
+    e, index = html.escape, {x["id"]: x for x in record["evidence"]}
 
     def sources(ids):
         rows = "".join(f"<li>{e(i)} · {e(index[i]['date'])} · {e(index[i]['text'])}</li>" for i in ids if i in index)
         return f"<details><summary>근거 {len(ids)}개</summary><ul>{rows}</ul></details>"
 
-    out = []
-    for ep in sorted(draft["episodes"], key=lambda x: list(NAMES).index(x["brand"])):
-        out.append(f"<section><p class=brand>{NAMES[ep['brand']]}</p>")
-        if ep["skip_reason"].strip():
-            out.append(f"<h2>이번 주는 쉬어요</h2><p>{e(ep['skip_reason'])}</p></section>")
-            continue
-        out.append(f"<h2>{e(ep['title'])}</h2><p class=viewer>{e(ep['viewer'])}</p>")
+    def alert(problems):
+        return ("<p class=alert>사실 검사를 통과하지 못했어요. 아래를 고치기 전에는 쓰지 마세요.</p><ul>"
+                + "".join(f"<li>{e(p)}</li>" for p in problems) + "</ul>") if problems else ""
+
+    out = [alert(record["problems"])]
+    for i, t in enumerate(record["topics"], 1):
+        out.append(f"<section><p class=note>{i} · {NAMES[t['brand']]} · {e(t['topic'])}</p><h2>{e(t['hook'])}</h2>"
+                   f"<p class=note>근거: {e(t['evidence'])}</p></section>")
+    for number, ep in sorted(record["episodes"].items()):
+        out.append(f"<hr><section><p class=note>{number}번 대본 · {NAMES[ep['brand']]}</p><h2>{e(ep['title'])}</h2>"
+                   f"<p class=note>{e(ep['viewer'])}</p>{alert(ep['problems'])}")
         for s in ep["scenes"]:
             quote = f"<blockquote>{e(s['quote'])}</blockquote>" if s["quote"].strip() else ""
             out.append(f"<article><h3>{day_name(s['date'], start)}요일</h3><p>{e(s['narration'])}</p>{quote}"
-                       f"<p class=screen>화면: {e(s['screen'])}</p>{sources(s['ids'])}</article>")
+                       f"<p class=note>화면: {e(s['screen'])}</p>{sources(s['ids'])}</article>")
         out.append(f"<article><h3>결말</h3><p>{e(ep['ending']['text'])}</p>{sources(ep['ending']['ids'])}</article>"
                    f"<article><h3>다음 주 내기</h3><p>{e(ep['next_bet'])}</p></article>")
         if ep["to_confirm"]:
             out.append("<h3>발행 전 확인</h3><ul>" + "".join(f"<li>{e(x)}</li>" for x in ep["to_confirm"]) + "</ul>")
-        if ep["bets"][1:]:
-            out.append("<h3>다른 내기 후보</h3><ul>" + "".join(
-                f"<li>{e(b['promise'])}<br>{e(b['clash'])}</li>" for b in ep["bets"][1:]) + "</ul>")
         out.append("</section>")
-    alert = ("<p class=alert>사실 검사를 통과하지 못한 초안이에요. 아래를 고치기 전에는 쓰지 마세요.</p><ul>"
-             + "".join(f"<li>{e(p)}</li>" for p in problems) + "</ul>") if problems else ""
-    foot = "".join(f"<li>{e(w)}</li>" for w in warnings)
+    foot = "".join(f"<li>{e(w)}</li>" for w in record["warnings"])
     return f"""<!DOCTYPE html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width">
-<meta name=robots content=noindex><title>{week} 주간 이야기</title><style>
+<meta name=robots content=noindex><title>{week} 주제 후보</title><style>
 :root{{color-scheme:light dark}}body{{max-width:38rem;margin:auto;padding:1.5rem 1.1rem 4rem;font:17px/1.7 Pretendard,system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}}
-h1{{font-size:1rem;font-weight:500}}h2{{font-size:1.6rem;line-height:1.35;margin:.2rem 0 .6rem}}h3{{font-size:1rem;margin:1.6rem 0 .2rem}}
-section{{margin:3rem 0 5rem}}p{{margin:.3rem 0}}.brand,.viewer,.screen,details,footer{{opacity:.72}}.screen,details,footer{{font-size:.86rem}}
+h1{{font-size:1rem;font-weight:500}}h2{{font-size:1.5rem;line-height:1.35;margin:.2rem 0 .5rem}}h3{{font-size:1rem;margin:1.6rem 0 .2rem}}
+section{{margin:2.6rem 0}}p{{margin:.3rem 0}}.note,details,footer{{opacity:.72;font-size:.9rem}}
 blockquote{{margin:.7rem 0;padding-left:.9rem;border-left:2px solid}}summary{{cursor:pointer;padding:.5rem 0}}.alert{{font-weight:700}}</style>
-<h1>{week} · {start:%m.%d}~{start + timedelta(days=6):%m.%d} · 비공개 초안</h1>{alert}{''.join(out)}
-<footer>근거 {len(evidence)}개. 콘텐츠 조회수·좋아요는 자동 수집 경로가 없어 포함하지 않았어요.<ul>{foot}</ul></footer></html>"""
+<h1>{week} · {start:%m.%d}~{start + timedelta(days=6):%m.%d} · 비공개 주제 후보</h1>{''.join(out)}
+<footer>콘텐츠 조회수·좋아요는 자동 수집 경로가 없어 포함하지 않았어요.<ul>{foot}</ul></footer></html>"""
 
 
 def publish_local(week, page):
@@ -318,16 +335,39 @@ def publish_local(week, page):
 
 def previous_bets(week):
     past = sorted(p for p in STATE.glob("20*-W*.json") if p.stem < week)
-    if not past:
-        return {}
-    data = json.loads(past[-1].read_text())
-    return {} if data["problems"] else {e["brand"]: e["next_bet"] for e in data["draft"]["episodes"]}
+    episodes = json.loads(past[-1].read_text())["episodes"].values() if past else []
+    return "\n".join(f"- {NAMES[e['brand']]}: {e['next_bet']}" for e in episodes if not e["problems"]) or "- 없음"
+
+
+def save(week, start, now, record):
+    page = render(week, start, record)
+    folder = WORKSPACE / "outputs/managed" / str(now.date()) / f"local-weekly-episode-{week}"
+    folder.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(record, ensure_ascii=False, indent=1)
+    (folder / "episode.html").write_text(page)
+    (folder / "episode.json").write_text(text)
+    rows = "".join(f"{i}. [{NAMES[t['brand']]}] {t['topic']}\n   - 후킹: {t['hook']}\n   - 근거: {t['evidence']}\n"
+                   for i, t in enumerate(record["topics"], 1))
+    problems = record["problems"] + [p for e in record["episodes"].values() for p in e["problems"]]
+    picked = ", ".join(sorted(record["episodes"])) or "없음"
+    (folder / "summary.md").write_text(
+        f"# {week} 주제 후보\n\n관측: {now:%Y-%m-%d %H:%M} KST\n\n{rows}\n대본을 만든 후보: {picked}\n"
+        f"사실 검사: {'통과' if not problems else '미통과 ' + str(len(problems)) + '건'}\n다음 행동: 후보 선택(미발행)\n")
+    (folder / ".managed-output.json").write_text(json.dumps(
+        {"task_id": folder.name, "date": str(now.date()), "observed_at": now.astimezone().isoformat(timespec="seconds"),
+         "period": f"{start}..{start + timedelta(days=6)}", "status": "draft-private",
+         "files": ["summary.md", "episode.html", "episode.json"]}, ensure_ascii=False))
+    publish_local(week, page)
+    (STATE / f"{week}.json").write_text(text)
+    print(now.isoformat(timespec="seconds"), week, "passed" if not problems else f"problems={len(problems)}",
+          folder, flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--week", help="예: 2026-W51. 생략하면 지난주")
-    parser.add_argument("--force", action="store_true", help="이미 만든 주도 다시 만든다")
+    parser.add_argument("--force", action="store_true", help="후보를 다시 뽑는다. 그 주의 대본도 비운다")
+    parser.add_argument("--pick", type=int, metavar="번호", help="고른 후보를 대본으로 만든다")
     parser.add_argument("--collect-only", action="store_true", help="모델을 부르지 않고 근거만 출력한다")
     args = parser.parse_args()
     os.umask(0o077)
@@ -354,39 +394,33 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return
+        if args.pick is not None:
+            record = json.loads((STATE / f"{week}.json").read_text())
+            if not 1 <= args.pick <= len(record["topics"]):
+                parser.error("없는 후보 번호")
+            topic = record["topics"][args.pick - 1]
+            episode, problems = write("episode.md", "## 고른 주제\n" + json.dumps(topic, ensure_ascii=False),
+                                      record["evidence"], EPISODE, check_episode)
+            record["episodes"][str(args.pick)] = {**episode, "brand": topic["brand"], "problems": problems}
+            save(week, start, now, record)
+            return
         done, failures = STATE / f"{week}.json", STATE / f"{week}.failures"
         failed = int(failures.read_text()) if failures.exists() else 0
         if not args.force and (done.exists() or failed >= MAX_FAILURES):
             return
         try:
             evidence = collect(start, warnings)
-            draft, problems = write_draft(week, evidence, previous_bets(week))
+            result, problems = write("topics.md", "## 지난 화의 질문\n" + previous_bets(week), evidence,
+                                     TOPICS, check_topics)
         except Exception:
             failures.write_text(str(failed + 1))
             if failed + 1 >= MAX_FAILURES and not done.exists():
                 publish_local(week, "<!DOCTYPE html><html lang=ko><meta charset=utf-8><title>생성 실패</title>"
-                              f"<p>{week} 이야기를 만들지 못했어요. 자동 재시도도 멈췄어요.</p></html>")
+                              f"<p>{week} 주제 후보를 만들지 못했어요. 자동 재시도도 멈췄어요.</p></html>")
             raise
-        page = render(week, start, draft, evidence, problems, warnings)
-        folder = WORKSPACE / "outputs/managed" / str(now.date()) / f"local-weekly-episode-{week}"
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / "episode.html").write_text(page)
-        record = json.dumps({"draft": draft, "evidence": evidence, "problems": problems, "warnings": warnings},
-                            ensure_ascii=False, indent=1)
-        (folder / "episode.json").write_text(record)
-        titles = "".join(f"- {NAMES[e['brand']]}: {e['title'] or '쉼 — ' + e['skip_reason']}\n" for e in draft["episodes"])
-        (folder / "summary.md").write_text(
-            f"# {week} 주간 이야기 초안\n\n관측: {now:%Y-%m-%d %H:%M} KST\n\n{titles}\n"
-            f"사실 검사: {'통과' if not problems else '미통과 ' + str(len(problems)) + '건'}\n다음 행동: 읽고 채택 여부 결정(미발행)\n")
-        (folder / ".managed-output.json").write_text(json.dumps(
-            {"task_id": folder.name, "date": str(now.date()), "observed_at": now.astimezone().isoformat(timespec="seconds"),
-             "period": f"{start}..{start + timedelta(days=6)}", "status": "draft-private",
-             "files": ["summary.md", "episode.html", "episode.json"]}, ensure_ascii=False))
-        publish_local(week, page)
-        done.write_text(record)
+        save(week, start, now, {"topics": result["topics"], "evidence": evidence, "problems": problems,
+                                "warnings": warnings, "episodes": {}})
         failures.unlink(missing_ok=True)
-        print(now.isoformat(timespec="seconds"), week, "passed" if not problems else f"problems={len(problems)}",
-              folder, flush=True)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,3 @@
-from copy import deepcopy
 from datetime import date
 import unittest
 
@@ -16,39 +15,49 @@ def scene(day, ids, **extra):
     return {"date": day, "narration": "고쳤다.", "screen": "화면", "quote": "", "ids": ids, **extra}
 
 
-def draft():
-    good = {"brand": "kimnoz", "skip_reason": "", "viewer": "나", "title": "일주일",
-            "bets": [{"promise": "다짐", "clash": "어긋남", "ids": ["N-01"]}],
+def episode(**extra):
+    return {"viewer": "나", "title": "일주일",
             "scenes": [scene("12-16", ["N-01"], quote="시스템 개선은 마지막에 한다"),
                        scene("12-16", ["S-01"], narration="21시 27분, 또 고쳤다."), scene("12-17", ["S-02"])],
-            "ending": {"text": "1200개에서 900개.", "ids": ["M-01"]}, "next_bet": "", "to_confirm": []}
-    return {"episodes": [good, {**deepcopy(good), "brand": "mimo", "skip_reason": "근거 부족", "scenes": []}]}
+            "ending": {"text": "1200개에서 900개.", "ids": ["M-01"]}, "next_bet": "", "to_confirm": [], **extra}
+
+
+def topic(**extra):
+    return {"brand": "kimnoz", "topic": "미루기로 한 일", "hook": "마지막에 하기로 한 일을 먼저 했다",
+            "evidence": "수요일 노트에 “시스템 개선은 마지막에 한다”고 적었다.", "ids": ["N-01", "S-01"], **extra}
 
 
 class EpisodeTest(unittest.TestCase):
-    def problems(self, change):
-        data = draft()
-        change(data["episodes"][0])
-        return we.check(data, EVIDENCE)
+    def test_supported_results_pass(self):
+        self.assertEqual(we.check_episode(episode(), EVIDENCE), [])
+        self.assertEqual(we.check_topics({"topics": [topic()]}, EVIDENCE), [])
 
-    def test_supported_draft_passes(self):
-        self.assertEqual(we.check(draft(), EVIDENCE), [])
+    def test_topics_reject_unsupported_facts(self):
+        for change in ({"hook": "100개를 버렸다"}, {"hook": ""}, {"hook": "가" * 41}, {"evidence": "가" * 141},
+                       {"evidence": "“시스템은 버린다”고 적었다."}, {"ids": []}, {"ids": ["N-99"]},
+                       {"topic": "가족 이야기"}):
+            with self.subTest(change):
+                self.assertTrue(we.check_topics({"topics": [topic(**change)]}, EVIDENCE))
+        self.assertTrue(we.check_topics({"topics": [topic(), topic()]}, EVIDENCE))
 
-    def test_rejects_unsupported_facts(self):
-        self.assertTrue(self.problems(lambda e: e["ending"].update(text="300개를 줄였다.")))
-        self.assertTrue(self.problems(lambda e: e["ending"].update(ids=["M-99"])))
-        self.assertTrue(self.problems(lambda e: e["scenes"][0].update(quote="시스템은 버린다")))
-        self.assertTrue(self.problems(lambda e: e["scenes"][2].update(date="12-18")))
-        self.assertTrue(self.problems(lambda e: e.update(title="7일 만에 100배")))
-        self.assertTrue(self.problems(lambda e: e.update(viewer="가족과 사는 나")))
+    def test_episode_rejects_unsupported_facts(self):
+        scenes = episode()["scenes"]
+        for change in ({"ending": {"text": "300개를 줄였다.", "ids": ["M-01"]}},
+                       {"ending": {"text": "끝.", "ids": ["M-99"]}}, {"title": "7일 만에 100배"},
+                       {"viewer": "가족과 사는 나"}, {"scenes": scenes[:2]}, {"scenes": scenes[::-1]},
+                       {"scenes": [scene("12-16", ["N-01"], quote="시스템은 버린다"), *scenes[1:]]},
+                       {"scenes": [*scenes[:2], scene("12-18", ["S-02"])]}):
+            with self.subTest(change):
+                self.assertTrue(we.check_episode(episode(**change), EVIDENCE))
 
     def test_local_private_words_are_rejected(self):
         we.extra_private.append("비밀사업")
         self.addCleanup(we.extra_private.clear)
-        self.assertTrue(self.problems(lambda e: e.update(viewer="비밀사업을 하는 나")))
+        self.assertTrue(we.check_topics({"topics": [topic(hook="비밀사업을 멈췄다")]}, EVIDENCE))
 
     def test_notes_stay_inside_week(self):
-        text = "## 12-21\n- 다음 주 메모\n## 12-20 제목\n- [x] 끝낸 일\n- [ ] 남은 일\n\t- [링크](https://a.b) 설명\n## 12-13\n- 지난주\n"
+        text = ("## 12-21\n- 다음 주 메모\n## 12-20 제목\n- [x] 끝낸 일\n- [ ] 남은 일\n"
+                "\t- [링크](https://a.b) 설명\n## 12-13\n- 지난주\n")
         self.assertEqual(we.note_items(text, [date(2026, 12, 20)]),
                          [("12-20", "끝낸 일 (할 일, 완료 표시됨)"), ("12-20", "남은 일 (할 일, 아직 안 함)"),
                           ("12-20", "링크 설명")])
@@ -58,11 +67,12 @@ class EpisodeTest(unittest.TestCase):
         self.assertEqual(we.week_start("2026-W53"), date(2026, 12, 28))
 
     def test_render_escapes_and_flags_failures(self):
-        data = draft()
-        data["episodes"][0]["title"] = "<script>"
-        page = we.render("2026-W51", date(2026, 12, 14), data, EVIDENCE, ["문제"], [])
+        page = we.render("2026-W51", date(2026, 12, 14), {
+            "topics": [topic(hook="<script>")], "evidence": EVIDENCE, "problems": ["문제"], "warnings": [],
+            "episodes": {"1": {**episode(), "brand": "kimnoz", "problems": []}}})
         self.assertNotIn("<script>", page)
-        self.assertIn("통과하지 못한", page)
+        self.assertIn("통과하지 못했어요", page)
+        self.assertIn("1번 대본", page)
 
 
 if __name__ == "__main__":
