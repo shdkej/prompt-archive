@@ -519,15 +519,15 @@
       "agent": "main"
     },
     {
-      "path": "skills/custom/daily-review-closeout",
+      "path": "skills/custom/daily-review",
       "scope": "main",
       "openclaw": [
-        "workspace/skills/daily-review-closeout"
+        "workspace/skills/daily-review"
       ],
       "codex": [
         {
-          "name": "daily-review-closeout",
-          "path": "skills/custom/daily-review-closeout"
+          "name": "daily-review",
+          "path": "skills/custom/daily-review"
         }
       ],
       "agent": "main"
