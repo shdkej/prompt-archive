@@ -14,7 +14,7 @@
     "width": 820
   },
   "title": {
-    "top": 323,
+    "top": 435,
     "height": 185,
     "size": 80,
     "lineHeight": 1.095,
@@ -23,24 +23,24 @@
   },
   "media": {
     "left": 0,
-    "top": 544,
+    "top": 656,
     "width": 1080,
     "height": 608
   },
   "caption": {
-    "top": 1256,
+    "top": 1350,
     "height": 108,
     "size": 43,
     "lineHeight": 1.19
   },
   "divider": {
-    "top": 1421,
+    "top": 1488,
     "left": 152,
     "width": 776,
     "height": 1
   },
   "series": {
-    "top": 1450,
+    "top": 1500,
     "size": 36,
     "height": 58
   },

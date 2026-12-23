@@ -31,7 +31,7 @@ export function ReelFrame({title,caption,aside,asideColor,underlinePhrase,series
     <div style={block({top:heading.top,height:heading.height,left:heading.left,width:heading.width},center)}>
       <div data-critical="title" style={{...lines,fontSize:heading.size,lineHeight:heading.lineHeight,letterSpacing:-.9,fontWeight:700}}>{title}</div>
     </div>
-    {aside && captionVisible && !hideCaption && <div data-aside="" style={block({top:media.top+media.height+44},{transform:'translateY(-50%)',textAlign:'center',color:asideColor??colors.muted,fontSize:31,fontWeight:400,lineHeight:1.26})}>{aside}</div>}
+    {aside && captionVisible && !hideCaption && <div data-aside="" style={block({top:media.top+media.height+40},{transform:'translateY(-50%)',textAlign:'center',color:asideColor??colors.muted,fontSize:31,fontWeight:400,lineHeight:1.26})}>{aside}</div>}
     <div style={block({top:body.top,height:body.height},center)}>
       {!hideCaption&&<div data-critical="caption" style={{...lines,fontSize:body.size,fontWeight:400,letterSpacing:-.6,lineHeight:body.lineHeight}}>{captionContent}</div>}
     </div>
