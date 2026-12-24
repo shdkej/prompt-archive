@@ -31,7 +31,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 ### 콘텐츠·미디어
 
-- GeekNews 뉴스레터와 선별 피드백 — [daily-news](custom/daily-news/SKILL.md)
+- 매일 AI 뉴스 메일·GeekNews 뉴스레터의 톤과 형식, 채팅 피드백 반영 — [daily-news](custom/daily-news/SKILL.md). OpenClaw main의 03:30 크론이 읽는다.
 - 키워드·제목·이름 후보 생성 — [keyword-title](custom/keyword-title/SKILL.md)
 - 고정 프레임의 세로 쇼츠 제작 — [fixed-shell-shorts](custom/fixed-shell-shorts/SKILL.md)
 - 미니멀 모으기 릴스 스토리보드 — [minimal-collection-reels](custom/minimal-collection-reels/SKILL.md)
