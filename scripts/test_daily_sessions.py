@@ -74,6 +74,17 @@ class DailySessionsTest(unittest.TestCase):
             self.assertIn("총 3개 세션", output)
             self.assertIn("  - claude request", output)
 
+            def said(text, stamp):
+                return {"timestamp": stamp, "message": {"role": "user", "content": text}}
+            write(transcript, [
+                said("yesterday", before), said("claude request", "2026-02-20T01:00:00Z"),
+                said("next", "2026-02-20T01:25:00Z"), said("<command-name>", "2026-02-20T01:40:00Z"),
+                said("[MESSAGE FROM NON-USER SOURCE", "2026-02-20T01:45:00Z"),
+                said("later", "2026-02-20T05:00:00Z"),
+            ])
+            os.utime(transcript, (1771570800, 1771570800))
+            self.assertIn("example** (10:00~10:25, 14:00)", run())
+
             agy = home / ".gemini/antigravity-cli"
             agy.mkdir(parents=True)
             today, yesterday = 1771513200000, 1771513199000  # 2026-02-20 00:00 KST, 1초 전

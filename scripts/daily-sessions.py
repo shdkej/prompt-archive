@@ -105,6 +105,47 @@ def extract_user_messages(filepath, max_messages=10):
     return messages
 
 
+GAP = timedelta(minutes=30)
+# 사람이 직접 보낸 메시지가 아닌 자동 실행 입력
+AUTOMATED = ("<", "[MESSAGE FROM NON-USER SOURCE", "Tool loaded.", "This session is being continued")
+
+
+def spans(times):
+    """메시지 시각을 30분 넘게 비면 끊어 `HH:MM~HH:MM` 활동 구간으로 묶는다."""
+    blocks = []
+    for t in sorted(times):
+        if blocks and t - blocks[-1][1] <= GAP:
+            blocks[-1][1] = t
+        else:
+            blocks.append([t, t])
+    pairs = [(a.strftime("%H:%M"), b.strftime("%H:%M")) for a, b in blocks]
+    return ", ".join(a if a == b else f"{a}~{b}" for a, b in pairs)
+
+
+def claude_times(filepath, target_date):
+    """대상 날짜에 사용자가 직접 보낸 메시지의 현지 시각. OpenClaw 내부 실행은 제외한다."""
+    times = []
+    with open(filepath, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            try:
+                d = json.loads(line)
+                if d.get("message", {}).get("role") != "user" or d.get("isMeta"):
+                    continue
+                if "/.openclaw" in d.get("cwd", ""):
+                    return []
+                content = d["message"].get("content", "")
+                parts = content if isinstance(content, list) else [{"type": "text", "text": content}]
+                text = "".join(p.get("text", "") for p in parts if p.get("type") == "text").strip()
+                if not text or text.startswith(AUTOMATED) or "<<<BEGIN_OPENCLAW" in text:
+                    continue
+                stamp = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")).astimezone()
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+            if stamp.strftime("%Y-%m-%d") == target_date:
+                times.append(stamp.replace(tzinfo=None))
+    return times
+
+
 DIARY_SYNC_MARKER = "너는 일일 활동 로그 유지자"
 
 
@@ -144,7 +185,8 @@ def find_claude_sessions(target_date):
     end = start + timedelta(days=1)
 
     for project_dir in CLAUDE_PROJECTS.iterdir():
-        if not project_dir.is_dir():
+        # OpenClaw 워크스페이스의 세션은 사용자가 아니라 에이전트가 자동 실행한 것이다.
+        if not project_dir.is_dir() or "--openclaw" in project_dir.name:
             continue
         for f in project_dir.glob("*.jsonl"):
             if "subagents" in str(f):
@@ -159,6 +201,7 @@ def find_claude_sessions(target_date):
                         "path": dir_to_path(project_dir.name),
                         "source": "Claude",
                         "mtime": mtime,
+                        "times": claude_times(f, target_date),
                     }
                 )
 
@@ -169,6 +212,7 @@ def find_claude_sessions(target_date):
 def codex_session(filepath, day):
     """한 세션의 현지 날짜별 실제 사용자 이벤트만 모은다."""
     messages = []
+    times = []
     last_time = None
     cwd = None
     first_request = True
@@ -232,10 +276,11 @@ def codex_session(filepath, day):
                 continue
             pending[msg, kind] = pending.get((msg, kind), 0) + 1
             last_time = stamp.replace(tzinfo=None)
+            times.append(last_time)
             if len(messages) < 5:
                 messages.append(msg[:200])
     if messages and isinstance(cwd, str):
-        return {"path": cwd, "source": "Codex", "mtime": last_time, "messages": messages}
+        return {"path": cwd, "source": "Codex", "mtime": last_time, "messages": messages, "times": times}
 
 
 def find_codex_sessions(target_date):
@@ -281,8 +326,9 @@ def find_agy_sessions(target_date):
             path = record.get("workspace") if isinstance(record.get("workspace"), str) else ""
             key = record.get("conversationId") or path
             session = conversations.setdefault(key, {"path": path, "source": "Antigravity",
-                                                     "mtime": stamp, "messages": []})
+                                                     "mtime": stamp, "messages": [], "times": []})
             session["mtime"] = max(session["mtime"], stamp)
+            session["times"].append(stamp)
             if len(session["messages"]) < 5:
                 session["messages"].append(msg[:200])
     return [s for s in conversations.values()
@@ -313,7 +359,7 @@ def main():
         print(f"## {cat}\n")
         for i, s in enumerate(items, 1):
             project_name = Path(s["path"]).name or s["path"]
-            time_str = s["mtime"].strftime("%H:%M")
+            time_str = spans(s["times"]) or s["mtime"].strftime("%H:%M")
             messages = s["messages"] if "messages" in s else extract_user_messages(s["file"])
             if s["source"] == "Codex":
                 project_name += " [Codex]"
