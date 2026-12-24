@@ -110,39 +110,68 @@ GAP = timedelta(minutes=30)
 AUTOMATED = ("<", "[MESSAGE FROM NON-USER SOURCE", "Tool loaded.", "This session is being continued")
 
 
-def spans(times):
-    """메시지 시각을 30분 넘게 비면 끊어 `HH:MM~HH:MM` 활동 구간으로 묶는다."""
+# 사용자가 시키지 않은 턴이나 별도 명령의 시작. 이후 응답은 앞 메시지의 작업으로 보지 않는다.
+OTHER_TURN = ("<command-", "<task-notification", "[MESSAGE FROM NON-USER SOURCE")
+
+
+def spans(turns):
+    """메시지 시각을 30분 넘게 비면 끊어 `HH:MM~HH:MM` 활동 구간으로 묶는다.
+
+    turns는 [메시지 시각, 에이전트 종료 시각 또는 None] 목록이다. 구간은 메시지 시각만으로 정하고,
+    에이전트가 더 늦게 끝났으면 `(에이전트 ~HH:MM)`을 따로 붙인다.
+    """
     blocks = []
-    for t in sorted(times):
-        if blocks and t - blocks[-1][1] <= GAP:
-            blocks[-1][1] = t
+    for start, done in sorted(turns, key=lambda turn: turn[0]):
+        if blocks and start - blocks[-1][1] <= GAP:
+            blocks[-1][1] = start
         else:
-            blocks.append([t, t])
-    pairs = [(a.strftime("%H:%M"), b.strftime("%H:%M")) for a, b in blocks]
-    return ", ".join(a if a == b else f"{a}~{b}" for a, b in pairs)
+            blocks.append([start, start, start])
+        blocks[-1][2] = max(blocks[-1][2], done or start)
+    labels = []
+    for block in blocks:
+        first, last, done = (t.strftime("%H:%M") for t in block)
+        label = first if first == last else f"{first}~{last}"
+        labels.append(label if done == last else f"{label} (에이전트 ~{done})")
+    return ", ".join(labels)
 
 
 def claude_times(filepath, target_date):
-    """대상 날짜에 사용자가 직접 보낸 메시지의 현지 시각. OpenClaw 내부 실행은 제외한다."""
+    """대상 날짜에 사용자가 직접 보낸 메시지와 그 턴의 마지막 응답 시각. OpenClaw 내부 실행은 제외한다."""
     times = []
+    turn = None
     with open(filepath, encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
                 d = json.loads(line)
-                if d.get("message", {}).get("role") != "user" or d.get("isMeta"):
+                role = d.get("message", {}).get("role")
+                if role == "assistant" and d.get("type", role) == role and turn and not d.get("isSidechain"):
+                    stamp = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")).astimezone()
+                    if stamp.strftime("%Y-%m-%d") == target_date:
+                        turn[1] = stamp.replace(tzinfo=None)
+                    continue
+                if role != "user" or d.get("type", role) != role:
+                    continue
+                if (d.get("origin") or {}).get("kind", "human") != "human":
+                    turn = None  # 백그라운드 알림, 다른 세션 등이 깨운 턴
+                    continue
+                if d.get("isMeta"):
                     continue
                 if "/.openclaw" in d.get("cwd", ""):
                     return []
                 content = d["message"].get("content", "")
                 parts = content if isinstance(content, list) else [{"type": "text", "text": content}]
                 text = "".join(p.get("text", "") for p in parts if p.get("type") == "text").strip()
+                if text.startswith(OTHER_TURN):
+                    turn = None
                 if not text or text.startswith(AUTOMATED) or "<<<BEGIN_OPENCLAW" in text:
                     continue
                 stamp = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")).astimezone()
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue
+            turn = None
             if stamp.strftime("%Y-%m-%d") == target_date:
-                times.append(stamp.replace(tzinfo=None))
+                turn = [stamp.replace(tzinfo=None), None]
+                times.append(turn)
     return times
 
 
@@ -213,6 +242,7 @@ def codex_session(filepath, day):
     """한 세션의 현지 날짜별 실제 사용자 이벤트만 모은다."""
     messages = []
     times = []
+    turn = None
     last_time = None
     cwd = None
     first_request = True
@@ -239,6 +269,16 @@ def codex_session(filepath, day):
             kind = payload.get("type")
             if kind == "task_started":
                 pending.clear()
+                turn = None
+                continue
+            if kind in ("task_complete", "turn_aborted"):
+                try:
+                    stamp = datetime.fromisoformat(record["timestamp"].replace("Z", "+00:00")).astimezone()
+                except (KeyError, ValueError, AttributeError):
+                    continue
+                if turn and stamp.date() == day:
+                    turn[1] = stamp.replace(tzinfo=None)
+                turn = None
                 continue
             if kind == "user_message":
                 msg = payload.get("message")
@@ -276,7 +316,8 @@ def codex_session(filepath, day):
                 continue
             pending[msg, kind] = pending.get((msg, kind), 0) + 1
             last_time = stamp.replace(tzinfo=None)
-            times.append(last_time)
+            turn = [last_time, None]
+            times.append(turn)
             if len(messages) < 5:
                 messages.append(msg[:200])
     if messages and isinstance(cwd, str):
@@ -328,7 +369,7 @@ def find_agy_sessions(target_date):
             session = conversations.setdefault(key, {"path": path, "source": "Antigravity",
                                                      "mtime": stamp, "messages": [], "times": []})
             session["mtime"] = max(session["mtime"], stamp)
-            session["times"].append(stamp)
+            session["times"].append([stamp, None])  # 입력 기록에는 종료 시각이 없다
             if len(session["messages"]) < 5:
                 session["messages"].append(msg[:200])
     return [s for s in conversations.values()

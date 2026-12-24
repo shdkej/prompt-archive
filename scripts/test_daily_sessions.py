@@ -85,6 +85,34 @@ class DailySessionsTest(unittest.TestCase):
             os.utime(transcript, (1771570800, 1771570800))
             self.assertIn("example** (10:00~10:25, 14:00)", run())
 
+            def replied(stamp, **fields):
+                return {"timestamp": stamp, "message": {"role": "assistant", "content": []}, **fields}
+            write(transcript, [
+                said("claude request", "2026-02-20T01:00:00Z"), replied("2026-02-20T01:05:00Z"),
+                said("next", "2026-02-20T01:25:00Z"),
+                {"timestamp": "2026-02-20T01:30:00Z", "message": {"role": "user", "content": [{"type": "tool_result"}]}},
+                replied("2026-02-20T02:10:00Z"), replied("2026-02-20T02:20:00Z", isSidechain=True),
+                {**said("<task-notification>", "2026-02-20T03:00:00Z"), "origin": {"kind": "task-notification"}},
+                replied("2026-02-20T03:30:00Z"),
+                said("later", "2026-02-20T05:00:00Z"), replied("2026-02-20T05:00:30Z"),
+                said("<command-name>/x", "2026-02-20T05:10:00Z"), replied("2026-02-20T05:20:00Z"),
+                said("night", "2026-02-20T14:50:00Z"), replied("2026-02-20T14:55:00Z"),
+                replied("2026-02-20T15:10:00Z"),  # 자정 이후
+            ])
+            os.utime(transcript, (1771570800, 1771570800))
+            self.assertIn("example** (10:00~10:25 (에이전트 ~11:10), 14:00, 23:50 (에이전트 ~23:55))", run())
+
+            def at(record, stamp):
+                return {**record, "timestamp": stamp}
+            write(folder / "rollout-timed.jsonl", [
+                meta("cli"), event("task_started"),
+                at(event("user_message", message="timed"), "2026-02-20T01:00:00Z"),
+                at(event("task_complete"), "2026-02-20T01:40:00Z"),
+                event("task_started"), at(event("task_complete"), "2026-02-20T03:00:00Z"),  # 사용자 입력 없는 턴
+            ])
+            self.assertIn("example [Codex]** (10:00 (에이전트 ~10:40))", run())
+            (folder / "rollout-timed.jsonl").unlink()
+
             agy = home / ".gemini/antigravity-cli"
             agy.mkdir(parents=True)
             today, yesterday = 1771513200000, 1771513199000  # 2026-02-20 00:00 KST, 1초 전

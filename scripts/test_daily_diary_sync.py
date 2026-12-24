@@ -71,13 +71,14 @@ class DiaryTest(unittest.TestCase):
                     return b""
                 return _run
 
-            valid = "- 06:00 — 상태 표시줄 수정 요청\n- 14:01~15:18 — 일지 동기화 주기 변경 요청\n"
+            valid = "- 06:00 — 상태 표시줄 수정 요청\n- 14:01~15:18 — 일지 동기화 주기 변경 요청\n- 16:00 (에이전트 ~16:40) — 점검 요청\n"
             with patch.object(diary, "run", side_effect=fake_run(valid)):
                 self.assertEqual(diary.summarize("# 세션 요약\n**1. app** (06:00)\n", directory), valid.strip())
 
             for bad in (
                 "- 시간 없는 요약\n",
                 "- 25:00 — 잘못된 시각\n",
+                "- 06:00 (에이전트 ~25:00) — 잘못된 종료 시각\n",
                 "# 제목\n- 06:00 — 요약\n",
                 "- 06:00 — 요약\n<!-- comment -->\n",
             ):
