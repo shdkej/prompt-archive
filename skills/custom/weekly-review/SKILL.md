@@ -7,11 +7,19 @@ description: Use when 주간 회고·이번 주 회고·위클리 리뷰를 작�
 
 ## 대상과 기준
 
-/home/ubuntu/.openclaw/workspace에서 Asia/Seoul 이번 주 월~일의 주간 회고를 작성합니다. /home/ubuntu/workspace/prompt-archive/skills/custom/weekly-review/references/operations.md의 주간 회고 기준과 /home/ubuntu/workspace/prompt-archive/WRITING.md의 「주간 회고: 가진 기록에서 의미를 도출한다」를 실제로 읽고 적용합니다.
+/home/ubuntu/.openclaw/workspace에서 Asia/Seoul 이번 주 월~일의 주간 회고를 작성합니다. /home/ubuntu/workspace/prompt-archive/WRITING.md의 「주간 회고: 가진 기록에서 의미를 도출한다」를 실제로 읽고 적용합니다.
+
+크론은 매주 일요일 13:00 Asia/Seoul에 실행됩니다(2026-12-24 실설정 대조). 대상은 월요일 00:00부터 실행 시각까지이며, 아직 오지 않은 일요일 오후·밤의 사건은 채우지 않습니다.
 
 ## 근거 수집
 
 근거: /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/weekly_review.md와 data/daily-reviews/ 생활 기록, 최근 대화, Agent Wiki outputs·KL query log, 필요한 리뷰/피드백 문서. Google Calendar와 Drive 조회는 선택 사항이 아닙니다. 매 실행마다 설치된 OpenClaw gog 스킬을 읽고 `gog auth list --check --json --no-input`의 default client에서 `shdkej@gmail.com`이 valid인지 확인합니다. `gog calendar calendars --account shdkej@gmail.com --json --no-input`으로 캘린더를 열거해 이름에 '회고'가 들어간 모든 캘린더를 특정하고, KST 이번 주 월요일 00:00부터 실행 시각까지 각 캘린더 이벤트를 `gog calendar events <calendarId> --from <RFC3339> --to <RFC3339> --all-pages --account shdkej@gmail.com --json --no-input`으로 전 페이지 조회합니다. 이벤트 설명까지 읽고 수면·지출·생활 사건을 확인하며, 수면·지출 이벤트는 해당 일별 내역을 빠짐없이 집계합니다. Drive에서도 `gog drive search`로 주간/날짜/회고 관련 문서를 검색하고, 반환한 파일을 확인해 필요한 Docs 본문까지 읽습니다. 먼저 실제 조회를 시도하지 않은 채 '미조회'라고 보고하지 않습니다. 인증 오류, API 오류, 결과 0건은 내부 근거에 구분해 기록합니다. 일부 소스가 실패해도 확보한 기록으로 분석을 완성하고, 해석에 영향을 주는 접근 제한만 본문 끝에 한 번 짧게 밝힙니다. export는 실제 반환된 경로가 test -s를 통과한 경우만 읽고 /tmp 경로를 추측하지 않습니다.
+
+### 회고 캘린더 생활정보
+
+- 사용자가 Google Calendar의 회고 캘린더에 생활정보를 넣는다고 명시했으므로, 주간/월간 리뷰 작성 시 회고 캘린더의 생활정보를 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/weekly_review.md`, `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/monthly_review.md`, Drive/대화 맥락, Agent Wiki의 기존 `outputs/` 노트와 함께 입력 소스로 확인한다.
+- 회고 캘린더 생활정보 조회는 `gog calendar calendars`로 `회고` 캘린더 ID를 확인한 뒤, 대상 기간을 `--all-pages`로 끝까지 읽는다. 첫 페이지에 결제 이벤트가 보이지 않는다고 `실소비 없음/확정치 없음`으로 쓰지 않는다.
+- 결제 이벤트는 `금액 - 가맹점 / 날짜` 형식의 summary를 우선 파싱해 일자별 합계와 주간 합계를 낸다.
 
 ## 목적과 분석 기준
 
@@ -35,6 +43,16 @@ description: Use when 주간 회고·이번 주 회고·위클리 리뷰를 작�
 4. 베스트 / 워스트: 실제로 드러난 좋은 장면·마찰과 그 이유. 기록에 없는 실패나 감정을 만들지 않습니다.
 5. 다음 주 운영 원칙: 핵심 발견에서 이어지는 작은 행동 하나와 확인할 신호.
 6. 한 줄 총평: 활동 목록의 압축이 아닌 이번 주의 중심 변화나 발견.
+
+### Telegram 표시 형식
+
+- 섹션 타이틀은 **굵게** 표기한다.
+- 구분선은 위/아래에 공백 한 줄을 둔다.
+- Markdown 표는 기본으로 쓰지 않는다. Telegram에서 표가 깨지면 내용이 맞아도 실패다.
+- 자동 요약/일일 요약/작업 요약은 뒤쪽 표가 더 쉽게 깨질 수 있으므로, 발송 전 전체 메시지에서 `|---|` 패턴이 없는지 확인한다.
+- 비교·목록·상태 요약은 짧은 불릿이나 번호 목록을 우선한다.
+- 행/열 비교가 정말 필요하면 fixed-width code block을 사용한다.
+- 계층 불릿이 필요한 경우 가독성을 우선한다(플랫폼 렌더링에 맞춰 번호/간단 라인 설명 사용).
 
 ## 저장과 완료 조건
 

@@ -7,11 +7,13 @@ description: Use when 월간 회고·지난달 회고·먼슬리 리뷰를 작�
 
 ## 대상과 기준
 
-/home/ubuntu/.openclaw/workspace에서 Asia/Seoul 직전 달 전체의 월간 회고를 작성합니다. /home/ubuntu/workspace/prompt-archive/skills/custom/monthly-review/references/operations.md의 월간 회고 기준과 /home/ubuntu/workspace/prompt-archive/WRITING.md의 「주간 회고: 가진 기록에서 의미를 도출한다」·「월간 회고: 주차별 변화와 축적을 읽는다」를 실제로 읽고 적용합니다.
+/home/ubuntu/.openclaw/workspace에서 Asia/Seoul 직전 달 전체의 월간 회고를 작성합니다. /home/ubuntu/workspace/prompt-archive/WRITING.md의 「주간 회고: 가진 기록에서 의미를 도출한다」·「월간 회고: 주차별 변화와 축적을 읽는다」를 실제로 읽고 적용합니다.
+
+크론은 매월 1일 21:40 Asia/Seoul에 실행됩니다. 대상은 직전 달 1일 00:00부터 말일 23:59까지입니다. 일일·주간 리뷰와 같은 밤에 겹치면 일일 → 주간 → 월간 순서로 실행합니다.
 
 ## 근거 수집
 
-근거: Google Drive에서 대상 YYYY-MM·월간·회고·daily/weekly review 문서를 우선 검색하고 필요한 Docs 본문, Calendar의 '회고' 캘린더 월간 이벤트를 확인합니다. Google 소스는 선택적이며 gog 접근 실패 시 오류는 내부 근거에 남기고 해석에 영향을 주는 확인 제한만 본문 끝에 한 번 짧게 밝히며 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/weekly_review.md, data/daily-reviews/, /home/ubuntu/.openclaw/workspace/memory/의 해당 월 기록과 최근 대화·Agent Wiki outputs·KL query log·관련 리뷰/피드백을 사용합니다. export는 실제 반환 경로에 test -s 확인 후 읽습니다. Obsidian·workspace/tmp 월간 문서나 추측한 /tmp export 경로에 의존하지 않습니다.
+근거: Google Drive에서 대상 YYYY-MM·월간·회고·daily/weekly review 문서를 우선 검색하고 필요한 Docs 본문, Calendar의 '회고' 캘린더 월간 이벤트를 확인합니다. Google 소스는 선택적이며 gog 접근 실패 시 오류는 내부 근거에 남기고 해석에 영향을 주는 확인 제한만 본문 끝에 한 번 짧게 밝히며 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/weekly_review.md, data/daily-reviews/, /home/ubuntu/.openclaw/workspace/memory/의 해당 월 기록과 최근 대화·Agent Wiki outputs·KL query log·관련 리뷰/피드백을 사용합니다. export는 실제 반환 경로에 test -s 확인 후 읽습니다. Obsidian·workspace/tmp 월간 문서나 추측한 /tmp export 경로에 의존하지 않습니다. Obsidian은 사용자가 요청하거나 경로를 준 경우에만 보조로 봅니다. 회고 캘린더의 생활정보는 [weekly-review](../weekly-review/SKILL.md)의 「회고 캘린더 생활정보」 기준으로 읽습니다.
 
 ## 목적과 분석 기준
 
@@ -23,6 +25,8 @@ description: Use when 월간 회고·지난달 회고·먼슬리 리뷰를 작�
 - 발송 전 활동 목록·한계 설명만 남았는지 점검합니다. 구체적 근거에서 의미를 읽고 다음 달 판단까지 연결하지 못했으면 확보한 기록으로 다시 씁니다.
 
 ## 출력 형식
+
+월간 회고는 주간 회고의 긴 버전이 아닙니다. 주간이 선이라면 월간은 그 선들이 만든 면을 보여 줍니다. 이 달에 사용자가 계속 붙잡은 질문이 무엇이었는지 찾습니다. 표시 형식은 weekly-review의 「Telegram 표시 형식」을 따릅니다.
 
 쓰기 전 '이번 달 사용자는 무엇에 시간과 마음을 썼고, 관심·선택·생활 리듬이 어떻게 달라졌나?'를 근거에서 찾습니다. 주간 기록을 작업 목록으로 반복하지 말고 사용자의 고민·결정·초점 이동을 연결합니다. 업무 성과·반복 문제, 주요 운영 변화, 확인된 영상 시청 경향과 일상 리듬을 필요한 근거로 녹여 다음 7개 섹션으로 씁니다.
 1. 월의 면: 주간 흐름이 모여 어떤 달을 만들었는지.
@@ -37,5 +41,16 @@ description: Use when 월간 회고·지난달 회고·먼슬리 리뷰를 작�
 ## 저장과 완료 조건
 
 같은 실행 안에 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/monthly_review.md의 대상 월 섹션을 append/update하고 다른 달을 보존합니다. sources 보고서만 저장하면 미완료입니다. 원장 갱신 실패 시 유용한 회고는 전달하되 실패를 짧게 알립니다.
-원장 갱신 후에는 직전 달 데일리 리뷰를 월별로 정리합니다. [operations.md](references/operations.md)의 「일별 회고의 월별 병합」 순서를 읽고 /home/ubuntu/workspace/knowledge-lab에서 그대로 실행해 커밋·푸시까지 확인합니다. 대상은 회고와 같은 직전 달 YYYY-MM이며 이미 합친 달이면 건너뜁니다. 거부·실패하면 우회하지 말고 사유를 회고 끝에 한 줄로 알립니다.
+원장 갱신 후에는 직전 달 데일리 리뷰를 월별로 정리합니다. 아래 「일별 회고의 월별 병합」 순서를 읽고 /home/ubuntu/workspace/knowledge-lab에서 그대로 실행해 커밋·푸시까지 확인합니다. 대상은 회고와 같은 직전 달 YYYY-MM이며 이미 합친 달이면 건너뜁니다. 거부·실패하면 우회하지 말고 사유를 회고 끝에 한 줄로 알립니다.
 한국어 존댓말로 읽기 쉽게 최종 회고를 반환하고 긴 도구 로그는 빼세요.
+
+## 일별 회고의 월별 병합 (2026-12-22)
+
+`data/`·`scripts/` 경로는 아래 순서에 적힌 KL 루트 명령을 제외하고 `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/` 기준입니다.
+
+- 진행 중인 달은 `data/daily-reviews/YYYY-MM-DD-review.md`에 일별로 쓰고, 끝난 달은 `data/daily-reviews/YYYY-MM.md` 하나로 합친다. 2026-05~11은 병합을 마쳤다.
+- 병합은 월간 회고 크론(매월 1일 21:40 KST)이 직전 달을 대상으로 실행한다(사용자 요청 2026-12-22).
+- 순서: ① KL 루트에서 `git pull --ff-only` ② `data/monthly_review.md`의 대상 월 `### YYYY-MM` 절을 쓰고 이 파일만 커밋 ③ `python3 scripts/merge_daily_reviews.py YYYY-MM` ④ 스테이징 범위를 확인해 커밋·푸시하고 로컬·원격 SHA 대조. 무관한 로컬 변경은 건드리지 않는다.
+- 스크립트는 원문 복원을 대조하고 일별 파일 삭제와 ingest 원장 갱신을 스테이징까지만 한다. 끝나지 않은 달, 이미 합친 달, 월간 요약이 없는 달, 대상·ingest 파일에 커밋되지 않은 변경이 있거나 스테이징된 변경이 있는 상태는 거부하며, 중간에 실패하면 원래 상태로 되돌린다. 거부·실패하면 우회하지 않고 사유를 회고 끝에 한 줄로 알린다.
+- ingest 검토가 `queued`·재검토 대상인 날이 하루라도 있으면 월별 파일 전체가 `queued`가 되어, 다음 KL 검토가 처리할 때까지 `query_raw.py` 기본 검색에서 빠진다.
+- 병합 뒤 들어온 정정은 일별 파일을 새로 만들지 않고 월별 파일의 해당 날짜 절에 반영한다. 병합 전 일별 원본은 Git 이력에서 확인한다.
