@@ -7,7 +7,7 @@ description: Use when 월간 회고·지난달 회고·먼슬리 리뷰를 작�
 
 ## 대상과 기준
 
-/home/ubuntu/.openclaw/workspace에서 Asia/Seoul 직전 달 전체의 월간 회고를 작성합니다. /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/docs/reviews/LOCAL_REVIEW_AUTOMATION.md의 월간 회고 기준과 /home/ubuntu/workspace/prompt-archive/WRITING.md의 「주간 회고: 가진 기록에서 의미를 도출한다」·「월간 회고: 주차별 변화와 축적을 읽는다」를 실제로 읽고 적용합니다.
+/home/ubuntu/.openclaw/workspace에서 Asia/Seoul 직전 달 전체의 월간 회고를 작성합니다. /home/ubuntu/workspace/prompt-archive/skills/custom/monthly-review/references/operations.md의 월간 회고 기준과 /home/ubuntu/workspace/prompt-archive/WRITING.md의 「주간 회고: 가진 기록에서 의미를 도출한다」·「월간 회고: 주차별 변화와 축적을 읽는다」를 실제로 읽고 적용합니다.
 
 ## 근거 수집
 
@@ -37,5 +37,5 @@ description: Use when 월간 회고·지난달 회고·먼슬리 리뷰를 작�
 ## 저장과 완료 조건
 
 같은 실행 안에 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/data/monthly_review.md의 대상 월 섹션을 append/update하고 다른 달을 보존합니다. sources 보고서만 저장하면 미완료입니다. 원장 갱신 실패 시 유용한 회고는 전달하되 실패를 짧게 알립니다.
-원장 갱신 후에는 직전 달 데일리 리뷰를 월별로 정리합니다. LOCAL_REVIEW_AUTOMATION.md의 「일별 회고의 월별 병합」 순서를 읽고 /home/ubuntu/workspace/knowledge-lab에서 그대로 실행해 커밋·푸시까지 확인합니다. 대상은 회고와 같은 직전 달 YYYY-MM이며 이미 합친 달이면 건너뜁니다. 거부·실패하면 우회하지 말고 사유를 회고 끝에 한 줄로 알립니다.
+원장 갱신 후에는 직전 달 데일리 리뷰를 월별로 정리합니다. [operations.md](references/operations.md)의 「일별 회고의 월별 병합」 순서를 읽고 /home/ubuntu/workspace/knowledge-lab에서 그대로 실행해 커밋·푸시까지 확인합니다. 대상은 회고와 같은 직전 달 YYYY-MM이며 이미 합친 달이면 건너뜁니다. 거부·실패하면 우회하지 말고 사유를 회고 끝에 한 줄로 알립니다.
 한국어 존댓말로 읽기 쉽게 최종 회고를 반환하고 긴 도구 로그는 빼세요.

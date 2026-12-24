@@ -7,7 +7,7 @@ description: Use when 주간 회고·이번 주 회고·위클리 리뷰를 작�
 
 ## 대상과 기준
 
-/home/ubuntu/.openclaw/workspace에서 Asia/Seoul 이번 주 월~일의 주간 회고를 작성합니다. /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/docs/reviews/LOCAL_REVIEW_AUTOMATION.md의 주간 회고 기준과 /home/ubuntu/workspace/prompt-archive/WRITING.md의 「주간 회고: 가진 기록에서 의미를 도출한다」를 실제로 읽고 적용합니다.
+/home/ubuntu/.openclaw/workspace에서 Asia/Seoul 이번 주 월~일의 주간 회고를 작성합니다. /home/ubuntu/workspace/prompt-archive/skills/custom/weekly-review/references/operations.md의 주간 회고 기준과 /home/ubuntu/workspace/prompt-archive/WRITING.md의 「주간 회고: 가진 기록에서 의미를 도출한다」를 실제로 읽고 적용합니다.
 
 ## 근거 수집
 
