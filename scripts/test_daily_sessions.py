@@ -176,8 +176,8 @@ class DailySessionsTest(unittest.TestCase):
             db.close()
             output = run()
             self.assertIn("총 8개 세션", output)
-            self.assertIn("[지니] Inbox** (02:00 (에이전트 ~02:11))\n  - 처리 이슈: SAM-1\n  - 결과 상태: Done\n", output)
-            self.assertIn("[지니] oneshot** (23:55)", output)
+            self.assertIn("[지니] Inbox** (02:00~02:11)\n  - 처리 이슈: SAM-1\n  - 결과 상태: Done\n", output)
+            self.assertIn("[지니] oneshot** (23:55~23:59)", output)
             self.assertIn("[지니] Slack 요청** (03:20~03:45)", output)
             for included in ("request", "gateway"):
                 self.assertEqual(output.count(f"  - 요청: hermes {included}\n"), 1)

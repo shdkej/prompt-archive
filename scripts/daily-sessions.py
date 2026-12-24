@@ -455,7 +455,7 @@ def find_hermes_sessions(target_date):
         begun = datetime.fromtimestamp(begun)
         done = min(datetime.fromtimestamp(done), start + timedelta(hours=23, minutes=59))
         sessions.append({"path": str(Path.home()), "source": "Hermes", "mtime": begun, "messages": lines,
-                         "name": (title or source).split(" · ")[0], "times": [[begun, done]]})
+                         "name": (title or source).split(" · ")[0], "run": (begun, done)})
     requests = {}
     turns = {}
     seen = set()
@@ -508,7 +508,11 @@ def main():
         print(f"## {cat}\n")
         for i, s in enumerate(items, 1):
             project_name = Path(s["path"]).name or s["path"]
-            time_str = spans(s["times"]) or s["mtime"].strftime("%H:%M")
+            if "run" in s:  # 에이전트 단독 실행은 시작~종료를 그대로 적는다
+                begun, done = (t.strftime("%H:%M") for t in s["run"])
+                time_str = begun if begun == done else f"{begun}~{done}"
+            else:
+                time_str = spans(s["times"]) or s["mtime"].strftime("%H:%M")
             messages = s["messages"] if "messages" in s else extract_user_messages(s["file"])
             if s["source"] == "Codex":
                 project_name += " [Codex]"
