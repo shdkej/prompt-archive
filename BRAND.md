@@ -2,7 +2,7 @@
 
 Sam Samuel이 미니멀모음의 콘텐츠를 고르고, 커뮤니티를 가꾸고, 혼자 일하는 사람을 위한 도구를 만들 때 쓰는 기준이다.
 
-편집 원본: [MIMO.fig](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig) · [브랜드 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png) · [디자인 시스템 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png)
+미리보기: [브랜드](https://minimalcollector.com/guides/brand.html) · [디자인 시스템](https://minimalcollector.com/guides/design.html)
 
 ## 한 줄
 
