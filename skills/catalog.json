@@ -117,6 +117,19 @@
       ]
     },
     {
+      "path": "skills/custom/hook-check",
+      "scope": "shared",
+      "openclaw": [
+        "skills/hook-check"
+      ],
+      "codex": [
+        {
+          "name": "hook-check",
+          "path": "skills/custom/hook-check"
+        }
+      ]
+    },
+    {
       "path": "skills/custom/workflow-master",
       "scope": "shared",
       "openclaw": [

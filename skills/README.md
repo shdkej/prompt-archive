@@ -33,6 +33,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 - 매일 AI 뉴스 메일·GeekNews 뉴스레터의 톤과 형식, 채팅 피드백 반영 — [daily-news](custom/daily-news/SKILL.md). OpenClaw main의 03:30 크론이 읽는다.
 - 키워드·제목·이름 후보 생성 — [keyword-title](custom/keyword-title/SKILL.md)
+- SNS 첫 문장(후킹) 게시 전 점검 — [hook-check](custom/hook-check/SKILL.md)
 - 고정 프레임의 세로 쇼츠 제작 — [fixed-shell-shorts](custom/fixed-shell-shorts/SKILL.md)
 - 미니멀 모으기 릴스 스토리보드 — [minimal-collection-reels](custom/minimal-collection-reels/SKILL.md)
 - 발행 후 콘텐츠 피드백 루프와 지표 스냅샷 판독 — [content-feedback-loop](custom/content-feedback-loop/SKILL.md)
