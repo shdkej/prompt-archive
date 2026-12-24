@@ -388,7 +388,7 @@ SLACK_SENDER = re.compile(r"\[[^\]|\n]+ \| Slack user <@(\w+)>\] ?")
 
 
 def hermes_owner(root):
-    """Slack에서 본인 발화를 가릴 사용자 ID. 공개 저장소에 적지 않고 Hermes 홈 채널 설정에서 읽는다."""
+    """Slack에서 사용자의 글을 가려낼 ID. 공개 저장소에 적지 않고 Hermes 홈 채널 설정에서 읽는다."""
     try:
         import yaml
         config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
@@ -397,19 +397,14 @@ def hermes_owner(root):
         return None
 
 
-def hermes_message(text, source, owner):
-    """Hermes가 덧붙인 머리말·스레드 인용을 떼고 본인이 쓴 글만 돌려준다. 아니면 None."""
-    if text.startswith("\0json:"):
-        text = "\n".join(p.get("text", "") for p in json.loads(text[6:]) if p.get("type") == "text")
+def hermes_request(text, owner):
+    """Slack에서 다른 에이전트가 지니에게 맡긴 글만 머리말·스레드 인용을 떼고 돌려준다. 아니면 None."""
     if text.startswith("[OUT-OF-BAND USER MESSAGE"):
         text = text.partition("\n")[2].replace("[/OUT-OF-BAND USER MESSAGE]", "")
     sender = None
     if text.startswith("Gateway message origin"):
         _, header, text = (text.split("\n", 2) + ["", ""])[:3]
-        origin = json.loads(header)
-        if origin.get("from_bot"):
-            return None
-        sender = origin.get("user_id")
+        sender = json.loads(header).get("user_id")
         text = text.partition("\n\n")[2]
     if text.startswith("[Thread context"):
         text = text.partition("[End of thread context]")[2].strip().removeprefix("[New message]").strip()
@@ -418,56 +413,75 @@ def hermes_message(text, source, owner):
         sender = match.group(1)
         text = text[match.end():]
     text = text.strip()
-    if source == "slack" and (not owner or sender != owner):
+    if not owner or not sender or sender == owner:
         return None
     return text if text and not text.startswith(HERMES_NOTICES) else None
 
 
 def find_hermes_sessions(target_date):
-    """Hermes와 직접 나눈 터미널·Slack 대화. 크론·하위 에이전트·일회성 실행은 제외한다."""
+    """지니(Hermes)가 스스로 한 작업. 사용자와 직접 나눈 대화는 제외한다.
+
+    크론·일회성 실행은 실행마다 시작·종료 시각과 최종 답변을, Slack은 다른 에이전트의 요청을 모은다.
+    하위 에이전트는 부모 실행에 포함되므로 따로 적지 않는다. 할 일이 없던 크론은 답변이 없어 빠진다.
+    """
     root = Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
     if not (root / "state.db").exists():
         return []
     owner = hermes_owner(root)
     start = datetime.strptime(target_date, "%Y-%m-%d")
+    day = (start.timestamp(), (start + timedelta(days=1)).timestamp())
     db = sqlite3.connect(f"{(root / 'state.db').as_uri()}?mode=ro", uri=True, timeout=10)
     try:
-        rows = db.execute(
-            "SELECT s.id, s.source, s.cwd, m.role, m.content, m.display_kind, m.timestamp"
+        runs = db.execute(
+            "SELECT s.source, s.title, s.started_at, MAX(m.timestamp),"
+            " (SELECT content FROM messages WHERE session_id = s.id AND role = 'assistant'"
+            "  AND TRIM(COALESCE(content, '')) <> '' ORDER BY id DESC LIMIT 1)"
             " FROM sessions s JOIN messages m ON m.session_id = s.id"
-            " WHERE s.source IN ('local', 'slack') AND m.role IN ('user', 'assistant')"
+            " WHERE s.source IN ('cron', 'oneshot', 'tool') AND s.ended_at IS NOT NULL"
+            " AND s.started_at >= ? AND s.started_at < ? GROUP BY s.id", day).fetchall()
+        rows = db.execute(
+            "SELECT s.id, m.role, m.content, m.display_kind, m.timestamp"
+            " FROM sessions s JOIN messages m ON m.session_id = s.id"
+            " WHERE s.source = 'slack' AND m.role IN ('user', 'assistant')"
             " AND m._compressed_summary = 0 AND m.timestamp >= ? AND m.timestamp < ? ORDER BY m.timestamp, m.id",
-            (start.timestamp(), (start + timedelta(days=1)).timestamp()),
-        ).fetchall()
+            day).fetchall()
     finally:
         db.close()
-    sessions = {}
+    sessions = []
+    for source, title, begun, done, answer in runs:
+        lines = [line.strip() for line in (answer or "").splitlines() if line.strip()]
+        if not lines or lines[0].startswith("[SILENT]"):
+            continue
+        begun = datetime.fromtimestamp(begun)
+        done = min(datetime.fromtimestamp(done), start + timedelta(hours=23, minutes=59))
+        sessions.append({"path": str(Path.home()), "source": "Hermes", "mtime": begun, "messages": lines,
+                         "name": (title or source).split(" · ")[0], "times": [[begun, done]]})
+    requests = {}
     turns = {}
     seen = set()
-    for key, source, cwd, role, content, kind, timestamp in rows:
+    for key, role, content, kind, timestamp in rows:
         stamp = datetime.fromtimestamp(timestamp)
         if role == "assistant":
             if turns.get(key):
                 turns[key][1] = stamp
             continue
         try:
-            msg = hermes_message(content or "", source, owner) if kind in (None, "steer") else None
+            msg = hermes_request(content or "", owner) if kind in (None, "steer") else None
         except (ValueError, AttributeError):
             msg = None
         if msg and (msg, timestamp) in seen:
-            continue  # 대화 압축 때 다시 저장된 같은 발화
-        turns[key] = None  # 알림이나 다른 에이전트의 글이 시작한 턴
+            continue  # 대화 압축 때 다시 저장된 같은 글
+        turns[key] = None  # 사용자의 글이나 알림이 시작한 턴
         if not msg:
             continue
         seen.add((msg, timestamp))
         turns[key] = [stamp, None]
-        session = sessions.setdefault(key, {"path": cwd or str(Path.home()), "source": "Hermes",
+        session = requests.setdefault(key, {"path": str(Path.home()), "source": "Hermes", "name": "Slack 요청",
                                             "messages": [], "times": []})
         session["mtime"] = stamp
         session["times"].append(turns[key])
-        if len(session["messages"]) < 5:
-            session["messages"].append(msg[:200])
-    return list(sessions.values())
+        session["messages"].append("요청: " + msg)
+    return sessions + list(requests.values())
 
 
 def main():
@@ -501,13 +515,13 @@ def main():
             elif s["source"] == "Antigravity":
                 project_name += " [agy]"
             elif s["source"] == "Hermes":
-                project_name += " [Hermes]"
+                project_name = f"[지니] {s['name']}"
 
             print(f"**{i}. {project_name}** ({time_str})")
             if messages:
                 for m in messages[:5]:
                     # 긴 메시지는 첫 줄만
-                    first_line = m.split("\n")[0][:120]
+                    first_line = m.split("\n")[0][:300 if s["source"] == "Hermes" else 120]
                     print(f"  - {first_line}")
             else:
                 print("  - (메시지 없음)")
