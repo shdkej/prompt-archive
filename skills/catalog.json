@@ -688,20 +688,6 @@
       "agent": "main"
     },
     {
-      "path": "skills/custom/worldpackers-scraper",
-      "scope": "hj",
-      "openclaw": [
-        "workspace-hj/skills/worldpackers-scraper"
-      ],
-      "codex": [
-        {
-          "name": "worldpackers-scraper",
-          "path": "skills/custom/worldpackers-scraper"
-        }
-      ],
-      "agent": "hj"
-    },
-    {
       "path": "skills/external/design-taste-frontend",
       "scope": "shared",
       "openclaw": [

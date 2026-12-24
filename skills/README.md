@@ -56,7 +56,6 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 - GitHub 저장소·외부 스킬 다운로드 전 보안 점검 — [download-check](custom/download-check/SKILL.md)
 - 디스크 정리 후보와 영향 점검 — [disk-cleanup-audit](custom/disk-cleanup-audit/SKILL.md)
 - GPX 경로 지도 생성 — [gpx-route-map](custom/gpx-route-map/SKILL.md)
-- Worldpackers 공고 수집 — [worldpackers-scraper](custom/worldpackers-scraper/SKILL.md)
 
 ## 스킬 선택 순서 — OpenClaw·Codex·Claude 공통
 
