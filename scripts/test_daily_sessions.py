@@ -49,6 +49,7 @@ class DailySessionsTest(unittest.TestCase):
                 *[event("user_message", message=f"extra-{i}") for i in range(4)],
             ])
             write(folder / "rollout-child.jsonl", [meta({"subagent": {}}), request])
+            write(folder / "rollout-exec.jsonl", [meta("exec"), event("user_message", message="auto review")])
             write(folder / "rollout-diary.jsonl", [
                 meta("cli"), {**event("user_message", message="너는 일일 활동 로그 유지자"), "timestamp": before},
                 request,
@@ -62,7 +63,7 @@ class DailySessionsTest(unittest.TestCase):
             self.assertEqual(output.count("example [Codex]"), 2)
             self.assertEqual(output.count("  - repeat\n"), 2)
             self.assertIn("  - archived", output)
-            for excluded in ("AGENTS.md", "yesterday", "internal", "extra-3"):
+            for excluded in ("AGENTS.md", "yesterday", "internal", "extra-3", "auto review"):
                 self.assertNotIn(excluded, output)
 
             claude = home / ".claude/projects" / str(project).replace("/", "-")
@@ -94,7 +95,7 @@ class DailySessionsTest(unittest.TestCase):
                 replied("2026-02-20T02:10:00Z"), replied("2026-02-20T02:20:00Z", isSidechain=True),
                 {**said("<task-notification>", "2026-02-20T03:00:00Z"), "origin": {"kind": "task-notification"}},
                 replied("2026-02-20T03:30:00Z"),
-                said("later", "2026-02-20T05:00:00Z"), replied("2026-02-20T05:00:30Z"),
+                said("later", "2026-02-20T05:00:00Z"), replied("2026-02-20T05:04:00Z"),
                 said("<command-name>/x", "2026-02-20T05:10:00Z"), replied("2026-02-20T05:20:00Z"),
                 said("night", "2026-02-20T14:50:00Z"), replied("2026-02-20T14:55:00Z"),
                 replied("2026-02-20T15:10:00Z"),  # 자정 이후

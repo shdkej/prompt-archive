@@ -106,6 +106,7 @@ def extract_user_messages(filepath, max_messages=10):
 
 
 GAP = timedelta(minutes=30)
+MIN_AGENT = timedelta(minutes=5)  # 이보다 짧은 에이전트 작업은 따로 적지 않는다
 # 사람이 직접 보낸 메시지가 아닌 자동 실행 입력
 AUTOMATED = ("<", "[MESSAGE FROM NON-USER SOURCE", "Tool loaded.", "This session is being continued")
 
@@ -118,7 +119,7 @@ def spans(turns):
     """메시지 시각을 30분 넘게 비면 끊어 `HH:MM~HH:MM` 활동 구간으로 묶는다.
 
     turns는 [메시지 시각, 에이전트 종료 시각 또는 None] 목록이다. 구간은 메시지 시각만으로 정하고,
-    에이전트가 더 늦게 끝났으면 `(에이전트 ~HH:MM)`을 따로 붙인다.
+    에이전트가 5분 이상 더 늦게 끝났으면 `(에이전트 ~HH:MM)`을 따로 붙인다.
     """
     blocks = []
     for start, done in sorted(turns, key=lambda turn: turn[0]):
@@ -129,9 +130,10 @@ def spans(turns):
         blocks[-1][2] = max(blocks[-1][2], done or start)
     labels = []
     for block in blocks:
+        long_run = block[2] - block[1] >= MIN_AGENT
         first, last, done = (t.strftime("%H:%M") for t in block)
         label = first if first == last else f"{first}~{last}"
-        labels.append(label if done == last else f"{label} (에이전트 ~{done})")
+        labels.append(f"{label} (에이전트 ~{done})" if long_run else label)
     return ", ".join(labels)
 
 
@@ -262,6 +264,8 @@ def codex_session(filepath, day):
                 source = payload.get("source")
                 if isinstance(source, dict) and "subagent" in source:
                     return None
+                if source == "exec" and cwd is None:
+                    return None  # `codex exec`로 시작한 자동 실행(Red 검토 등)
                 cwd = payload.get("cwd")
                 continue
             if record.get("type") != "event_msg":
