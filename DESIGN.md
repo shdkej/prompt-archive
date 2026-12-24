@@ -11,7 +11,7 @@ AI 디자인 브리프에는 브랜드 이름과 장면 설명을 함께 쓴다.
 
 대표 장면에서는 하나의 3D 아트워크가 화면 가장자리까지 이어진다. **Editorial typography**는 피사체 옆 여백에 큰 평면 활자로 핵심 문장을 놓고, 바로 아래에 다음 행동을 두어 읽는 순서를 만든다. **Glassmorphism**은 장면 위에 뜨는 조작부나 상세 패널에 쓴다. 유리 너머로 작품의 빛과 윤곽이 흐리게 비치고, 앞의 글자와 아이콘은 선명하게 남는다. 상세를 닫으면 원래 자리로 돌아간다.
 
-통합 브랜드 파일의 두 번째 페이지에서 Spatial Type 전체 시트를 라이트와 다크로 나란히 본다. ‘한 장의 종이’와 두 조명 페이지에는 같은 예시를 라이트·다크로 비교하는 장면이 있다. 종이 조형물 옆 여백에서 **‘한 장의 종이’**를 먼저 읽고 바로 아래 **‘작품 보기’**를 누른다. 작품 정보가 열리면 뒤의 조형물과 잎 그림자는 유리 너머로 흐려지고, 앞의 글과 닫기 버튼은 선명하게 남는다. [테마별 예시](https://minimalcollector.com/guides/design.html) · [디자인 시트 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) · [OpenPencil 통합 원본](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig)
+통합 브랜드 파일의 두 번째 페이지에서 Spatial Type 전체 시트를 라이트와 다크로 나란히 본다. ‘한 장의 종이’와 두 조명 페이지에는 같은 예시를 라이트·다크로 비교하는 장면이 있다. 종이 조형물 옆 여백에서 **‘한 장의 종이’**를 먼저 읽고 바로 아래 **‘작품 보기’**를 누른다. 작품 정보가 열리면 뒤의 조형물과 잎 그림자는 유리 너머로 흐려지고, 앞의 글과 닫기 버튼은 선명하게 남는다. [테마별 예시](https://minimalcollector.com/guides/design.html) · [디자인 시트 미리보기](https://minimalcollector.com/guides/design.html#spatial) · OpenPencil 통합 원본 `/home/sam/workspace/outputs/managed/2026-12-07/local-mimo-brand-sheet/MIMO.fig`
 
 ### 디자인 철칙
 

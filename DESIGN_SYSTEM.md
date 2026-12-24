@@ -2,7 +2,7 @@
 
 이 문서는 Sam Samuel의 **색상·서체·대비 수치, 컴포넌트와 검증 규칙**을 관리한다. 대상·약속·가치·말투는 [BRAND.md](BRAND.md), 화면의 분위기·배치·상호작용 방향은 [DESIGN.md](DESIGN.md)를 따른다. 다른 공통 문서에는 구현 값을 복제하지 않고 해당 절을 연결한다.
 
-**OpenPencil 통합 원본** · `MIMO.fig`의 페이지 순서는 ‘브랜드 아이덴티티’, ‘디자인 시스템’, ‘한 장의 종이’, ‘조명 · 라이트’, ‘조명 · 다크’다. 미니멀컬렉터의 디자인시스템 페이지에서 같은 예시를 두 테마로 조작할 수 있다. [웹에서 예시 보기](https://minimalcollector.com/guides/design.html) · [통합 MIMO.fig · Tailscale](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig) · [디자인 시트](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png) · [브랜드 시트](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png) · 로컬 정본 `outputs/managed/2026-12-07/local-mimo-brand-sheet/{MIMO.fig,spatial-type.png,MIMO.png}`
+**OpenPencil 통합 원본** · `MIMO.fig`의 페이지 순서는 ‘브랜드 아이덴티티’, ‘디자인 시스템’, ‘한 장의 종이’, ‘조명 · 라이트’, ‘조명 · 다크’다. 미니멀컬렉터의 디자인시스템 페이지에서 같은 예시를 두 테마로 조작할 수 있다. [웹에서 예시 보기](https://minimalcollector.com/guides/design.html) · [디자인 시트](https://minimalcollector.com/guides/design.html#spatial) · [브랜드 시트](https://minimalcollector.com/guides/brand.html) · 로컬 정본 `/home/sam/workspace/outputs/managed/2026-12-07/local-mimo-brand-sheet/{MIMO.fig,spatial-type.png,MIMO.png}`
 
 **목차**
 
