@@ -80,6 +80,7 @@
 | 새 Infinity 접수, 여러 문서의 근거를 묶어 인계·재개할 작업, 사용자의 Context Pack 요청 | [context-pack 스킬](skills/custom/context-pack/SKILL.md)의 생성·재사용·읽기 절차. 단순 조회·대화·기본 문서 읽기는 필요한 절만 확인하며 Pack을 만들지 않음 |
 | Knowledge Lab 구조·원자료 경계를 확인하거나 지식을 편집·승격할 때 | [KL README](../knowledge-lab/README.md)와 [agent-rules.md](../knowledge-lab/schema/agent-rules.md)의 해당 절. 원자료는 ingest 상태도 확인 |
 | 소재·글·댓글·회고·말투·발행 전 검수 | [WRITING.md](WRITING.md)의 해당 작업 기준 |
+| 웹사이트·소개 글·SNS·영상·제안서 등 고객이 볼 결과물을 보여 주거나 발행하기 전 | [7가지 스토리 도구](WRITING.md#7가지-스토리-도구)를 대조하고 판정과 근거를 보고한다. |
 | 첫 이미지·회고 카드·설명 영상 제작 | [VISUAL_MEDIA.md](VISUAL_MEDIA.md)의 해당 제작 기준 |
 | 영상·릴스·카드뉴스 기획과 완성본 검수 | [영상 체크리스트](VISUAL_MEDIA.md#영상-체크리스트) 10항목을 기획 뒤와 확정 전에 대조하고 판정과 근거를 보고한다. |
 | 인스타그램 릴스 기획·제작·검수 | 제작 전에 [릴스 가이드 10가지](VISUAL_MEDIA.md#인스타그램-릴스)를 읽고, 완성 영상과 게시 캡션을 확정하기 전에 대조한다. |
