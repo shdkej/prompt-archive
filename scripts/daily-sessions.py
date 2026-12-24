@@ -7,7 +7,6 @@
 """
 
 import json
-import re
 import sqlite3
 import sys
 import os
@@ -382,52 +381,15 @@ def find_agy_sessions(target_date):
             if s["path"] and DIARY_SYNC_MARKER not in s["messages"][0]]
 
 
-HERMES_NOTICES = ("[ASYNC DELEGATION", "[IMPORTANT:", "[System:", "[CONTEXT COMPACTION", "[STILL IN PROGRESS",
-                  "You've reached the max")
-SLACK_SENDER = re.compile(r"\[[^\]|\n]+ \| Slack user <@(\w+)>\] ?")
-
-
-def hermes_owner(root):
-    """Slack에서 사용자의 글을 가려낼 ID. 공개 저장소에 적지 않고 Hermes 홈 채널 설정에서 읽는다."""
-    try:
-        import yaml
-        config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
-        return config["platforms"]["slack"]["home_channel"]["user_id"]
-    except (ImportError, OSError, KeyError, TypeError):
-        return None
-
-
-def hermes_request(text, owner):
-    """Slack에서 다른 에이전트가 지니에게 맡긴 글만 머리말·스레드 인용을 떼고 돌려준다. 아니면 None."""
-    if text.startswith("[OUT-OF-BAND USER MESSAGE"):
-        text = text.partition("\n")[2].replace("[/OUT-OF-BAND USER MESSAGE]", "")
-    sender = None
-    if text.startswith("Gateway message origin"):
-        _, header, text = (text.split("\n", 2) + ["", ""])[:3]
-        sender = json.loads(header).get("user_id")
-        text = text.partition("\n\n")[2]
-    if text.startswith("[Thread context"):
-        text = text.partition("[End of thread context]")[2].strip().removeprefix("[New message]").strip()
-    match = SLACK_SENDER.match(text)
-    if match:
-        sender = match.group(1)
-        text = text[match.end():]
-    text = text.strip()
-    if not owner or not sender or sender == owner:
-        return None
-    return text if text and not text.startswith(HERMES_NOTICES) else None
-
-
 def find_hermes_sessions(target_date):
     """지니(Hermes)가 스스로 한 작업. 사용자와 직접 나눈 대화는 제외한다.
 
-    크론·일회성 실행은 실행마다 시작·종료 시각과 최종 답변을, Slack은 다른 에이전트의 요청을 모은다.
+    크론·일회성 실행은 실행마다 시작·종료 시각과 최종 답변을 모은다. Slack 대화는 읽지 않는다.
     하위 에이전트는 부모 실행에 포함되므로 따로 적지 않는다. 할 일이 없던 크론은 답변이 없어 빠진다.
     """
     root = Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
     if not (root / "state.db").exists():
         return []
-    owner = hermes_owner(root)
     start = datetime.strptime(target_date, "%Y-%m-%d")
     day = (start.timestamp(), (start + timedelta(days=1)).timestamp())
     db = sqlite3.connect(f"{(root / 'state.db').as_uri()}?mode=ro", uri=True, timeout=10)
@@ -439,12 +401,6 @@ def find_hermes_sessions(target_date):
             " FROM sessions s JOIN messages m ON m.session_id = s.id"
             " WHERE s.source IN ('cron', 'oneshot', 'tool') AND s.ended_at IS NOT NULL"
             " AND s.started_at >= ? AND s.started_at < ? GROUP BY s.id", day).fetchall()
-        rows = db.execute(
-            "SELECT s.id, m.role, m.content, m.display_kind, m.timestamp"
-            " FROM sessions s JOIN messages m ON m.session_id = s.id"
-            " WHERE s.source = 'slack' AND m.role IN ('user', 'assistant')"
-            " AND m._compressed_summary = 0 AND m.timestamp >= ? AND m.timestamp < ? ORDER BY m.timestamp, m.id",
-            day).fetchall()
     finally:
         db.close()
     sessions = []
@@ -456,32 +412,7 @@ def find_hermes_sessions(target_date):
         done = min(datetime.fromtimestamp(done), start + timedelta(hours=23, minutes=59))
         sessions.append({"path": str(Path.home()), "source": "Hermes", "mtime": begun, "messages": lines,
                          "name": (title or source).split(" · ")[0], "run": (begun, done)})
-    requests = {}
-    turns = {}
-    seen = set()
-    for key, role, content, kind, timestamp in rows:
-        stamp = datetime.fromtimestamp(timestamp)
-        if role == "assistant":
-            if turns.get(key):
-                turns[key][1] = stamp
-            continue
-        try:
-            msg = hermes_request(content or "", owner) if kind in (None, "steer") else None
-        except (ValueError, AttributeError):
-            msg = None
-        if msg and (msg, timestamp) in seen:
-            continue  # 대화 압축 때 다시 저장된 같은 글
-        turns[key] = None  # 사용자의 글이나 알림이 시작한 턴
-        if not msg:
-            continue
-        seen.add((msg, timestamp))
-        turns[key] = [stamp, None]
-        session = requests.setdefault(key, {"path": str(Path.home()), "source": "Hermes", "name": "Slack 요청",
-                                            "messages": [], "times": []})
-        session["mtime"] = stamp
-        session["times"].append(turns[key])
-        session["messages"].append("요청: " + msg)
-    return sessions + list(requests.values())
+    return sessions
 
 
 def main():

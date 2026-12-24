@@ -136,25 +136,20 @@ class DailySessionsTest(unittest.TestCase):
 
             hermes = home / ".hermes"
             hermes.mkdir()
-            (hermes / "config.yaml").write_text("platforms: {slack: {home_channel: {user_id: UME}}}")
             db = sqlite3.connect(hermes / "state.db")
             base = today / 1000
             db.execute("CREATE TABLE sessions (id, source, title, started_at, ended_at)")
-            db.execute("CREATE TABLE messages (id INTEGER PRIMARY KEY, session_id, role, content, display_kind,"
-                       " timestamp, _compressed_summary DEFAULT 0)")
+            db.execute("CREATE TABLE messages (id INTEGER PRIMARY KEY, session_id, role, content, timestamp)")
             db.executemany("INSERT INTO sessions VALUES (?, ?, ?, ?, ?)", [
                 (key, source, title, base + minute * 60, ended) for key, source, title, minute, ended in [
                     ("c", "cron", "Inbox · Feb 20 02:00", 120, 1), ("idle", "cron", "Inbox", 135, 1),
                     ("quiet", "cron", "Inbox", 140, 1), ("busy", "cron", "Inbox", 150, None),
                     ("old", "cron", "Inbox", -5, 1), ("late", "oneshot", None, 1435, 1),
                     ("child", "subagent", "Child", 121, 1), ("l", "local", "Chat", 60, 1), ("s", "slack", "Desk", 180, 1)]])
-            me, bot = "[Me | Slack user <@UME>] ", "[SAM | Slack user <@UBOT>] "
-            context = "[Thread context — prior]\n" + bot + "quoted text\n[End of thread context]\n\n[New message]\n"
-            gateway = 'Gateway message origin (JSON)\n{"user_id": "%s"}\nDo not guess.\n\n'
 
-            def add(session, role, text, minute, kind=None):
-                db.execute("INSERT INTO messages (session_id, role, content, display_kind, timestamp)"
-                           " VALUES (?, ?, ?, ?, ?)", (session, role, text, kind, base + minute * 60))
+            def add(session, role, text, minute):
+                db.execute("INSERT INTO messages (session_id, role, content, timestamp)"
+                           " VALUES (?, ?, ?, ?)", (session, role, text, base + minute * 60))
             add("c", "user", "cron prompt", 120)
             add("c", "assistant", "working", 121)
             add("c", "assistant", "처리 이슈: SAM-1\n\n결과 상태: Done", 131)
@@ -164,24 +159,15 @@ class DailySessionsTest(unittest.TestCase):
             add("old", "assistant", "previous day", -4)
             add("late", "assistant", "late answer", 1450)
             add("l", "user", "hermes local", 60)
-            add("s", "user", context + me + "hermes direct", 180)
-            add("s", "assistant", "", 190)
-            add("s", "user", context + bot + "hermes request", 200)
-            add("s", "user", context + bot + "hermes request", 200)  # 압축 때 복제된 행
-            add("s", "assistant", "", 210)
-            add("s", "user", "[SAM | Slack user <@UBOT>] [ASYNC DELEGATION BATCH COMPLETE]", 215, "internal_notification")
-            add("s", "assistant", "", 220)
-            add("s", "user", gateway % "UBOT" + "hermes gateway", 225)
+            add("s", "user", "hermes slack", 180)
+            add("s", "assistant", "slack answer", 190)
             db.commit()
             db.close()
             output = run()
-            self.assertIn("총 8개 세션", output)
+            self.assertIn("총 7개 세션", output)
             self.assertIn("[지니] Inbox** (02:00~02:11)\n  - 처리 이슈: SAM-1\n  - 결과 상태: Done\n", output)
             self.assertIn("[지니] oneshot** (23:55~23:59)", output)
-            self.assertIn("[지니] Slack 요청** (03:20~03:45)", output)
-            for included in ("request", "gateway"):
-                self.assertEqual(output.count(f"  - 요청: hermes {included}\n"), 1)
-            for excluded in ("hermes local", "hermes direct", "quoted text", "ASYNC", "SILENT", "child answer",
+            for excluded in ("hermes local", "hermes slack", "slack answer", "SILENT", "child answer",
                              "unfinished", "previous day", "cron prompt", "working"):
                 self.assertNotIn(excluded, output)
 
