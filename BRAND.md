@@ -2,9 +2,7 @@
 
 Sam Samuel이 미니멀모음의 콘텐츠를 고르고, 커뮤니티를 가꾸고, 혼자 일하는 사람을 위한 도구를 만들 때 쓰는 기준이다.
 
-**OpenPencil 통합 원본** · Tailscale에서 [MIMO.fig](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig)를 열면 **브랜드 아이덴티티**, **디자인 시스템**, **한 장의 종이**, **조명 · 라이트**, **조명 · 다크** 다섯 페이지를 편집할 수 있습니다. [브랜드 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png) · [디자인 시스템 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png)
-
-[사명과 핵심 가치](#사명과-핵심-가치) · [세계관](#세계관) · [브랜드 12칸](#브랜드-12칸) · [브랜드 스토리](#브랜드-스토리-7가지-도구) · [톤앤매너](#톤앤매너) · [접점별 적용](#접점별-적용)
+편집 원본: [MIMO.fig](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.fig) · [브랜드 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO.png) · [디자인 시스템 미리보기](https://sam-pc.taile5637.ts.net/brand/mimo/spatial-type.png)
 
 ## 한 줄
 
@@ -80,20 +78,6 @@ Sam Samuel이 미니멀모음의 콘텐츠를 고르고, 커뮤니티를 가꾸�
 - **하는 일:** 흩어진 사진과 메모로 글 한 편을 쓰거나, 지난 실험에서 다음에 바꿀 것 하나를 고르게 한다
 - **확인:** 찾는 시간이 줄었는지, 다음 판단으로 이어졌는지
 
-### 시각 표현
-
-미니멀모음의 심볼은 양 끝이 둥근 가로 막대 세 개다. 위 중앙에 빨강 하나를 놓고, 아래 같은 높이에 노랑과 파랑을 왼쪽부터 나란히 놓는다. 로고에는 이 세 색을 쓰고 제품 UI의 작은 액센트에는 Sky와 Butter를 쓴다. 2026년 12월 5일 보존한 PNG가 형태의 기준이다. 입체형은 세 막대의 폭을 맞추고 왼쪽 위에서 닿는 부드러운 빛, 얕은 측면, 짧은 접촉 그림자를 쓴다. 현재 브랜드 시트에서 심볼 너비는 표지 151px, 40px 글자 옆 65px다. 키트에는 평면형과 입체형을 함께 둔다. [입체형 SVG](https://sam-pc.taile5637.ts.net/brand/mimo/mimo-symbol.svg) · [로고 원본 PNG](https://sam-pc.taile5637.ts.net/brand/mimo/mimo-logo-source.png) · [브랜드 키트](https://sam-pc.taile5637.ts.net/brand/mimo/MIMO-brand-kit.zip)
-
-흰색과 검은색을 기본으로 두고 스튜디오 조명처럼 옅은 무채색 음영으로 깊이를 만든다. Sky와 Butter는 작은 액센트로 쓴다.
-
-이미지는 쓰임을 알아볼 수 있는 장면을 고른다. 티지오를 보여줄 때 조명의 실루엣만 크게 잡으면 받침과 종이 사이의 관계가 사라진다. 둘을 한 화면에 두면 긴 설명이 줄어든다. 텍스트와 여백도 그 장면을 읽는 데 필요한 만큼 둔다. 화면 배치와 상호작용은 [디자인 가이드](DESIGN.md), 색상·서체·대비·컴포넌트는 [디자인 시스템](DESIGN_SYSTEM.md), 채널별 편집은 [글쓰기 가이드](WRITING.md)를 따른다.
-
 ## 브랜드를 가꾸는 방향
 
 먼저 미니멀 모으기 100편을 쌓으며 취향이 통하는 사람을 만난다. 자주 등장하는 불편이 있으면 실제로 겪는 사람과 작은 도구를 써보고 가꾼다. 1,000명 규모의 멤버십, 달력·액자와 관리 앱, 오래 만날 오프라인 공간과 10년 뒤 공공시설은 장기 구상이다. 구독 가격·혜택·유지보수 기간은 수요와 운영 여력을 확인한 뒤 정한다.
-
-## 양식 참고
-
-브랜드 약속, 포지셔닝, 핵심 원칙, 목소리로 이어지는 구성은 Mozilla의 2010년 Firefox 브랜드북 초판을 참고했다. [Firefox Brand Book v1, 16쪽](https://wiki.mozilla.org/images/d/df/Firefox_Brand_Book.pdf#page=16)
-
-일관된 목소리를 정하고 독자의 상황에 따라 어조를 달리하는 문안 표는 Mailchimp의 콘텐츠 스타일 가이드를 참고했다. [Mailchimp Voice and Tone](https://styleguide.mailchimp.com/voice-and-tone/)
