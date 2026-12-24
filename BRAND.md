@@ -4,6 +4,8 @@ Sam Samuel이 미니멀모음의 콘텐츠를 고르고, 커뮤니티를 가꾸�
 
 미리보기: [브랜드](https://minimalcollector.com/guides/brand.html) · [디자인 시스템](https://minimalcollector.com/guides/design.html)
 
+편집 원본: `/home/sam/workspace/outputs/managed/2026-12-07/local-mimo-brand-sheet/MIMO.fig`
+
 ## 한 줄
 
 **미니멀한 것을 보면 기분이 좋아지는 사람들이 구경하러 오는 곳이에요. 제가 먼저 해 본 방법을 건네면, 각자 자기 결과물을 만들어 갑니다.**
