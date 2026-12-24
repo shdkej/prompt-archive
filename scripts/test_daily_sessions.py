@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -35,7 +36,7 @@ class DailySessionsTest(unittest.TestCase):
             def run():
                 return subprocess.check_output(
                     [sys.executable, str(COLLECTOR), "2026-02-20"], text=True,
-                    env={**os.environ, "HOME": tmp, "CODEX_HOME": str(codex), "TZ": "Asia/Seoul"},
+                    env={**os.environ, "HOME": tmp, "CODEX_HOME": str(codex), "HERMES_HOME": str(home / ".hermes"), "TZ": "Asia/Seoul"},
                 )
 
             request = event("user_message", message="repeat")
@@ -131,6 +132,49 @@ class DailySessionsTest(unittest.TestCase):
             self.assertEqual(output.count("example [agy]"), 2)
             self.assertIn("  - other request", output)
             for excluded in ("/usage", "agy old", "일일 활동"):
+                self.assertNotIn(excluded, output)
+
+            hermes = home / ".hermes"
+            hermes.mkdir()
+            (hermes / "config.yaml").write_text("platforms: {slack: {home_channel: {user_id: UME}}}")
+            db = sqlite3.connect(hermes / "state.db")
+            db.execute("CREATE TABLE sessions (id, source, cwd)")
+            db.execute("CREATE TABLE messages (id INTEGER PRIMARY KEY, session_id, role, content, display_kind,"
+                       " timestamp, _compressed_summary DEFAULT 0)")
+            db.executemany("INSERT INTO sessions VALUES (?, ?, ?)", [
+                ("l", "local", str(project)), ("s", "slack", None), ("c", "cron", None), ("a", "slack", None)])
+            base = today / 1000
+            me, bot = "[Me | Slack user <@UME>] ", "[SAM | Slack user <@UBOT>] "
+            context = "[Thread context — prior]\n" + me + "quoted text\n[End of thread context]\n\n[New message]\n"
+            gateway = 'Gateway message origin (JSON)\n{"user_id": "%s"}\nDo not guess.\n\n'
+            steer = "[OUT-OF-BAND USER MESSAGE — note]\n%s\n[/OUT-OF-BAND USER MESSAGE]"
+
+            def add(session, role, text, minute, kind=None):
+                db.execute("INSERT INTO messages (session_id, role, content, display_kind, timestamp)"
+                           " VALUES (?, ?, ?, ?, ?)", (session, role, text, kind, base + minute * 60))
+            add("l", "user", "hermes old", -1)
+            add("l", "user", "hermes local", 60)
+            add("l", "assistant", "", 70)
+            add("l", "user", steer % "hermes steer", 72, "steer")
+            add("l", "assistant", "", 80)
+            add("l", "user", "[ASYNC DELEGATION BATCH COMPLETE]", 90, "async_delegation_complete")
+            add("l", "assistant", "", 100)
+            add("s", "user", context + me + "hermes slack", 120)
+            add("s", "user", context + me + "hermes slack", 120)  # 압축 때 복제된 행
+            add("s", "user", bot + "hermes bot", 121)
+            add("s", "user", gateway % "UME" + "hermes gateway", 125)
+            add("a", "user", context + bot + "hermes bot", 130)
+            add("a", "user", gateway % "UBOT" + "hermes bot", 131)
+            add("c", "user", "hermes cron", 140)
+            db.commit()
+            db.close()
+            output = run()
+            self.assertIn("총 7개 세션", output)
+            self.assertIn("example [Hermes]** (01:00~01:12 (에이전트 ~01:20))", output)
+            self.assertIn("[Hermes]** (02:00~02:05)", output)
+            for included in ("local", "steer", "slack", "gateway"):
+                self.assertEqual(output.count(f"  - hermes {included}\n"), 1)
+            for excluded in ("hermes old", "hermes bot", "hermes cron", "quoted text", "ASYNC"):
                 self.assertNotIn(excluded, output)
 
 

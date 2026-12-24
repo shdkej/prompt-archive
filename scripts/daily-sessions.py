@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""오늘(또는 지정 날짜)의 Claude Code, Codex, Antigravity CLI 세션 요약 스크립트
+"""오늘(또는 지정 날짜)의 Claude Code, Codex, Antigravity CLI, Hermes 세션 요약 스크립트
 
 사용법:
   python3 daily-sessions.py          # 오늘
@@ -7,6 +7,8 @@
 """
 
 import json
+import re
+import sqlite3
 import sys
 import os
 from datetime import datetime, timedelta
@@ -380,6 +382,94 @@ def find_agy_sessions(target_date):
             if s["path"] and DIARY_SYNC_MARKER not in s["messages"][0]]
 
 
+HERMES_NOTICES = ("[ASYNC DELEGATION", "[IMPORTANT:", "[System:", "[CONTEXT COMPACTION", "[STILL IN PROGRESS",
+                  "You've reached the max")
+SLACK_SENDER = re.compile(r"\[[^\]|\n]+ \| Slack user <@(\w+)>\] ?")
+
+
+def hermes_owner(root):
+    """Slack에서 본인 발화를 가릴 사용자 ID. 공개 저장소에 적지 않고 Hermes 홈 채널 설정에서 읽는다."""
+    try:
+        import yaml
+        config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
+        return config["platforms"]["slack"]["home_channel"]["user_id"]
+    except (ImportError, OSError, KeyError, TypeError):
+        return None
+
+
+def hermes_message(text, source, owner):
+    """Hermes가 덧붙인 머리말·스레드 인용을 떼고 본인이 쓴 글만 돌려준다. 아니면 None."""
+    if text.startswith("\0json:"):
+        text = "\n".join(p.get("text", "") for p in json.loads(text[6:]) if p.get("type") == "text")
+    if text.startswith("[OUT-OF-BAND USER MESSAGE"):
+        text = text.partition("\n")[2].replace("[/OUT-OF-BAND USER MESSAGE]", "")
+    sender = None
+    if text.startswith("Gateway message origin"):
+        _, header, text = (text.split("\n", 2) + ["", ""])[:3]
+        origin = json.loads(header)
+        if origin.get("from_bot"):
+            return None
+        sender = origin.get("user_id")
+        text = text.partition("\n\n")[2]
+    if text.startswith("[Thread context"):
+        text = text.partition("[End of thread context]")[2].strip().removeprefix("[New message]").strip()
+    match = SLACK_SENDER.match(text)
+    if match:
+        sender = match.group(1)
+        text = text[match.end():]
+    text = text.strip()
+    if source == "slack" and (not owner or sender != owner):
+        return None
+    return text if text and not text.startswith(HERMES_NOTICES) else None
+
+
+def find_hermes_sessions(target_date):
+    """Hermes와 직접 나눈 터미널·Slack 대화. 크론·하위 에이전트·일회성 실행은 제외한다."""
+    root = Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
+    if not (root / "state.db").exists():
+        return []
+    owner = hermes_owner(root)
+    start = datetime.strptime(target_date, "%Y-%m-%d")
+    db = sqlite3.connect(f"{(root / 'state.db').as_uri()}?mode=ro", uri=True, timeout=10)
+    try:
+        rows = db.execute(
+            "SELECT s.id, s.source, s.cwd, m.role, m.content, m.display_kind, m.timestamp"
+            " FROM sessions s JOIN messages m ON m.session_id = s.id"
+            " WHERE s.source IN ('local', 'slack') AND m.role IN ('user', 'assistant')"
+            " AND m._compressed_summary = 0 AND m.timestamp >= ? AND m.timestamp < ? ORDER BY m.timestamp, m.id",
+            (start.timestamp(), (start + timedelta(days=1)).timestamp()),
+        ).fetchall()
+    finally:
+        db.close()
+    sessions = {}
+    turns = {}
+    seen = set()
+    for key, source, cwd, role, content, kind, timestamp in rows:
+        stamp = datetime.fromtimestamp(timestamp)
+        if role == "assistant":
+            if turns.get(key):
+                turns[key][1] = stamp
+            continue
+        try:
+            msg = hermes_message(content or "", source, owner) if kind in (None, "steer") else None
+        except (ValueError, AttributeError):
+            msg = None
+        if msg and (msg, timestamp) in seen:
+            continue  # 대화 압축 때 다시 저장된 같은 발화
+        turns[key] = None  # 알림이나 다른 에이전트의 글이 시작한 턴
+        if not msg:
+            continue
+        seen.add((msg, timestamp))
+        turns[key] = [stamp, None]
+        session = sessions.setdefault(key, {"path": cwd or str(Path.home()), "source": "Hermes",
+                                            "messages": [], "times": []})
+        session["mtime"] = stamp
+        session["times"].append(turns[key])
+        if len(session["messages"]) < 5:
+            session["messages"].append(msg[:200])
+    return list(sessions.values())
+
+
 def main():
     if len(sys.argv) > 1:
         target_date = sys.argv[1]
@@ -389,7 +479,7 @@ def main():
     print(f"# 세션 요약 - {target_date}\n")
 
     sessions = (find_claude_sessions(target_date) + find_codex_sessions(target_date)
-                + find_agy_sessions(target_date))
+                + find_agy_sessions(target_date) + find_hermes_sessions(target_date))
     sessions.sort(key=lambda s: s["mtime"])
     if not sessions:
         print("세션 없음")
@@ -410,6 +500,8 @@ def main():
                 project_name += " [Codex]"
             elif s["source"] == "Antigravity":
                 project_name += " [agy]"
+            elif s["source"] == "Hermes":
+                project_name += " [Hermes]"
 
             print(f"**{i}. {project_name}** ({time_str})")
             if messages:
