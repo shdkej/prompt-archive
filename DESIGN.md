@@ -41,7 +41,7 @@ AI 디자인 브리프에는 브랜드 이름과 장면 설명을 함께 쓴다.
 
 웹 화면을 새로 만들거나 배치·밀도·시각적 완성도를 다듬을 때는 [Taste](skills/external/design-taste-frontend/SKILL.md)를 기본으로 적용한다. 대시보드와 관리 화면에는 [앱 화면 지침](skills/external/design-taste-frontend/references/app-screens.md)을 사용한다. 사용자 브리프와 기존 제품 기준을 우선해 구도와 정보 위계를 정하고, 데스크톱·태블릿·휴대폰 렌더를 보며 어색한 부분을 다듬는다.
 
-이 문서는 Sam Samuel 화면의 **분위기·배치·상호작용 방향**을 정의한다. 대상·약속·가치·말투는 [BRAND.md](BRAND.md), 색상·서체·대비 수치와 컴포넌트 규칙은 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)가 소유한다.
+이 문서는 Sam Samuel 화면의 **분위기·배치·상호작용 방향**을 정의한다.
 
 **목차**
 
