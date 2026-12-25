@@ -26,7 +26,6 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 - 주간 시장 신호 레이더(수집·검증·리포트, OpenClaw 크론용) — [market-radar](custom/market-radar/SKILL.md)
 - 외부 AI 저장소와 내 설정 비교 — [harness-compare](custom/harness-compare/SKILL.md)
-- 뮤즈(muse.ai)에게 인스타그램·스레드 공개 게시물 수치와 링크 조사를 맡기기 — [muse](custom/muse/SKILL.md). 이 PC의 ego lite 로그인을 쓰므로 OpenClaw에는 연결하지 않는다.
 - 도구 후보 수집·평가 — [tool-curator](custom/tool-curator/SKILL.md)
 - 마케팅 스킬 53개 안내·선택 — [marketing-skills](custom/marketing-skills/SKILL.md). OpenClaw 공용에만 연결한다.
 

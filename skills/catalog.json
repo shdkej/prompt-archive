@@ -78,17 +78,6 @@
       ]
     },
     {
-      "path": "skills/custom/muse",
-      "scope": "shared",
-      "openclaw": [],
-      "codex": [
-        {
-          "name": "muse",
-          "path": "skills/custom/muse"
-        }
-      ]
-    },
-    {
       "path": "skills/custom/image-upload",
       "scope": "shared",
       "openclaw": [
