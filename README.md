@@ -42,7 +42,6 @@
 | Intent 접수·상태 확인 | [infinity](skills/custom/infinity/SKILL.md) |
 | 하루·주간·월간 회고 | [daily-review](skills/custom/daily-review/SKILL.md), [weekly-review](skills/custom/weekly-review/SKILL.md), [monthly-review](skills/custom/monthly-review/SKILL.md) |
 | 구현 구조와 테스트 순서 결정 | [코드 설계·구현·검증](TECH_SPEC.md) |
-| 태스크별 프롬프트·이미지 레퍼런스 꺼내 쓰기 | [프롬프트 보관함](prompts/README.md) |
 
 ## 공용 스킬
 
