@@ -66,4 +66,4 @@ Red는 실제 PNG/JPG를 열어 모두 판정한다.
 
 하나라도 실패면 PASS가 아니다. 납품 전 (Pillow 필요: `python3 -m pip install --user pillow` 또는 Pillow가 있는 venv) `python3 <skill-dir>/scripts/validate_visual_delivery.py --manifest <out>/work/render-manifest.json --require-user-preview`를 통과하고, Red 보고서에 비교 근거와 재생성 횟수를 남긴다. 가독성과 겹침 없음만으로는 PASS가 아니다.
 
-릴스는 추가로 `/home/sam/workspace/prompt-archive/VISUAL_MEDIA.md#인스타그램-릴스` 가이드와 대조한다.
+릴스는 추가로 `/home/sam/workspace/prompt-archive/VISUAL_MEDIA.md#영상-체크리스트` 1~9번과 대조한다.
