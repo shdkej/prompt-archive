@@ -64,6 +64,8 @@ description: SNS 첫 문장(후킹)을 게시 전에 100점으로 채점하고 �
 
 그래서 점수와 판정으로 게시 여부를 정하지 않는다. `가장 먼저 고칠 것`과 근거를 참고하고, 판정 경계(60·80점) 근처의 차이는 무시한다. 표는 SAM-70 산출물에 있다.
 
+2026-12-25, YouTube 한글 영상 제목 96건(대부분 미니멀라이프)에서도 점수는 규모를 뺀 조회수 순서를 맞히지 못했다(상관 0.15, 12쌍 중 6쌍). 영상 제목을 점검할 때는 [references/video-title-study.md](references/video-title-study.md)의 사례를 수정안에만 참고한다.
+
 ## 관련
 
 - 대시보드·Clef 연동 설계: [references/dashboard-integration.md](references/dashboard-integration.md)
