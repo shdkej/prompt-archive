@@ -222,7 +222,7 @@ UX에는 충분한 사고 시간을 쓴다. 사용자의 실제 상황과 대안
 | --- | --- |
 | 브라우저 자동화 | 병렬 작업이 함께 끊기면 남은 산출물을 확인하고 누락분만 같은 입력으로 재실행한다. 장시간 Playwright 작업은 브라우저 상태를 점검하고 연결이 끊기면 Chrome 프로필 충돌을 확인한다. |
 | 모니터링 | `No Data`면 로컬 설정과 ConfigMap → Prometheus `/targets` → 실제 메트릭명 순서로 확인한 뒤 exporter 추가를 검토한다. 로컬·클러스터 설정을 함께 고친다. Grafana는 기존 대시보드에서 수정하고 새 대시보드는 사용자 요청 시 만든다. [대시보드 계약](https://github.com/shdkej/monitoring-personal/blob/master/docs/DEPLOYMENT.md#dashboard-계약) |
-| 워크플로우 | 기획·구현·마케팅·운영이 얽힌 프로덕트 제작이나 복잡한 오케스트레이션은 [workflow-master](skills/custom/workflow-master/SKILL.md)를 사용한다. 단순 질문·조회·단일 스킬은 예외다. 역할 간 교차 검토를 거치고 UX 명칭·표현은 Marketer가 확인한다. 리브랜딩이나 계승 작업은 `[WORKFLOW:CONTEXT]`로 이전 로그를 연결한다. 외부 분류체계를 쓰면 모든 역할에 같은 정의를 전달한다. |
+| 워크플로우 | 기획·구현·마케팅·운영이 얽힌 프로덕트 제작이나 복잡한 오케스트레이션은 [workflow-master](skills/custom/workflow-master/SKILL.md)를 사용한다. 단순 질문·조회·단일 스킬은 예외다. 역할 결론이 갈릴 때만 교차 검토하고 UX 명칭·표현은 Marketer가 확인한다. 리브랜딩이나 계승 작업은 `[WORKFLOW:CONTEXT]`로 이전 로그를 연결한다. 외부 분류체계를 쓰면 모든 역할에 같은 정의를 전달한다. |
 | 설계·실행 환경 | 설계·아키텍처는 [TECH_SPEC.md](TECH_SPEC.md), 프로젝트별 런타임·가상환경은 해당 저장소 README를 먼저 확인한다. 인프라·배포는 Space, 모니터링은 Monitoring Personal, OpenClaw 운영은 Knowledge Lab의 route별 문서를 따른다. |
 | 회고 | 하루 회고는 [daily-review](skills/custom/daily-review/SKILL.md), 주간은 [weekly-review](skills/custom/weekly-review/SKILL.md), 월간은 [monthly-review](skills/custom/monthly-review/SKILL.md)를 따른다. |
 | 이미지 업로드 | 사진·스크린샷·생성 이미지 업로드와 문서 이미지 링크는 [image-upload](skills/custom/image-upload/SKILL.md)를 따른다. 원본은 `original`, 가공 산출물은 `derived`로 보관하고 URL을 확인한 뒤 연결한다. |
