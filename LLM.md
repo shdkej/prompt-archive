@@ -82,7 +82,7 @@
 | 브랜드 방향·포지셔닝, 새 연재·웹사이트·제품 소개의 큰 이야기를 정하거나 바꿀 때 | [브랜드 스토리 7가지 도구](BRAND.md#브랜드-스토리-7가지-도구)로 이야기를 먼저 맞춘다. 글·영상 한 편마다 채점하지 않는다. |
 | 첫 이미지·회고 카드·설명 영상 제작 | [VISUAL_MEDIA.md](VISUAL_MEDIA.md)의 해당 제작 기준 |
 | 영상·릴스·카드뉴스 기획과 완성본 검수 | [영상 체크리스트](VISUAL_MEDIA.md#영상-체크리스트)를 제작 전에 읽는다. [콘텐츠 공통 가이드](WRITING.md#할-것-11)의 리듬·인지부하·새로움은 기획 뒤와 확정 전에, 체크리스트 1번(릴스는 1~7번)은 확정 전에 대조하고 판정과 근거를 보고한다. |
-| 브랜드·웹·앱·대시보드·제품 시각 디자인·OpenPencil 시트·웹 시사 페이지 | [BRAND.md](BRAND.md), [DESIGN.md](DESIGN.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)와 **통합 원본 `MIMO.fig`**(`spatial-type.png` 포함)를 먼저 확인한다. 과거 개별 시사 페이지·작업물의 미색·회백색 배경을 복제하지 않는다. 구현 전에 사용자 설명을 [장면 구성](DESIGN.md#디자인-철칙)과 컴포넌트별 기준에 연결하고, 완료 전에 [실제 화면에서 대조](DESIGN_SYSTEM.md#검증-체크리스트)한다. |
+| 브랜드·웹·앱·대시보드·제품 시각 디자인·OpenPencil 시트·웹 시사 페이지 | [BRAND.md](BRAND.md), [DESIGN.md](DESIGN.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)와 **통합 원본 `MIMO.fig`**(`spatial-type.png` 포함)를 먼저 확인한다. 구현 전에 사용자 설명을 [장면 구성](DESIGN.md#디자인-철칙)과 컴포넌트별 기준에 연결하고, 완료 전에 [실제 화면에서 대조](DESIGN_SYSTEM.md#검증-체크리스트)한다. |
 | Infinity 접수·상태·실행·완료 처리 | [infinity 스킬](skills/custom/infinity/SKILL.md)의 해당 절(Linear SAM 팀 이슈가 상태 원장) |
 | 프로젝트 구현·구조·테스트·배포 | 해당 저장소의 `AGENTS.md`·README. 구현 설계는 [TECH_SPEC.md](TECH_SPEC.md), 등록 프로젝트의 담당·이력 연결은 `/home/ubuntu/workspace/projects/PROJECTS.md`에서 해당 프로젝트 문서로 이동 |
 | 사용자 보고·에이전트 인계의 상세 형식이나 일일 운영 절차를 다룰 때 | [채팅·보고·인계 가이드](WRITING.md#채팅보고인계-가이드)의 해당 절. 일반 답변은 [핵심 행동 기준](#핵심-행동-기준)으로 시작 |
