@@ -8,6 +8,8 @@ on:
       - '.agent/workflows/developer.md'
       - '.agent/workflows/marketer.md'
       - '.agent/workflows/operator.md'
+      - 'LLM.md'
+      - 'BRAND.md'
       - 'scripts/workflow-line-counts.py'
       - '.github/workflows/workflow-line-counts.yml'
 permissions:

@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = ("planner", "developer", "marketer", "operator")
 PATHS = [f".agent/workflows/{role}.md" for role in ROLES]
+DOCUMENTS = ("LLM.md", "BRAND.md")
 KST = timezone(timedelta(hours=9))
 
 
@@ -15,34 +16,60 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
-def build():
-    if git("rev-parse", "--is-shallow-repository").strip() == b"true":
-        raise RuntimeError("Full main branch history is required.")
-    changes = git("log", "--first-parent", "--reverse", "--format=%H %ct", "HEAD", "--", *PATHS)
+def measure(blob):
+    content = git("cat-file", "blob", blob)
+    lines = content.count(b"\n") + int(bool(content) and not content.endswith(b"\n"))
+    return lines, len(content.decode())
+
+
+def history(paths):
+    """Return {KST date: {path: (lines, characters)}} and the last change to any of the paths."""
+    changes = git("log", "--first-parent", "--reverse", "--format=%H %ct", "HEAD", "--", *paths)
     snapshots = {}
-    line_counts = {}
+    sizes = {}
     for revision in changes.decode().splitlines():
         sha, timestamp = revision.split()
         when = datetime.fromtimestamp(int(timestamp), KST)
         files = {}
-        for entry in git("ls-tree", "-z", sha, "--", *PATHS).split(b"\0"):
+        for entry in git("ls-tree", "-z", sha, "--", *paths).split(b"\0"):
             if not entry:
                 continue
             meta, path = entry.split(b"\t", 1)
             blob = meta.split()[2].decode()
-            if blob not in line_counts:
-                content = git("cat-file", "blob", blob)
-                line_counts[blob] = content.count(b"\n") + int(bool(content) and not content.endswith(b"\n"))
-            files[path.decode()] = line_counts[blob]
-        snapshots[when.date().isoformat()] = [files.get(path) for path in PATHS]
+            if blob not in sizes:
+                sizes[blob] = measure(blob)
+            files[path.decode()] = sizes[blob]
+        snapshots[when.date().isoformat()] = files
     if not snapshots:
-        raise RuntimeError("No workflow file history found.")
+        raise RuntimeError(f"No file history found: {', '.join(paths)}")
+    return sorted(snapshots.items()), (when, sha)
+
+
+def build():
+    if git("rev-parse", "--is-shallow-repository").strip() == b"true":
+        raise RuntimeError("Full main branch history is required.")
+    workflows, workflow_change = history(PATHS)
+    documents, document_change = history(DOCUMENTS)
+    when, sha = max(workflow_change, document_change)
+    missing = (None, None)
     return {
         "version": 1,
         "roles": ROLES,
         "sourceCommit": sha,
         "updatedAt": when.isoformat(),
-        "snapshots": [{"date": day, "counts": counts} for day, counts in sorted(snapshots.items())],
+        "snapshots": [
+            {"date": day, "counts": [files.get(path, missing)[0] for path in PATHS]} for day, files in workflows
+        ],
+        # Separate from roles and snapshots, whose shape the Status page checks strictly.
+        "documents": DOCUMENTS,
+        "documentSnapshots": [
+            {
+                "date": day,
+                "counts": [files.get(path, missing)[0] for path in DOCUMENTS],
+                "chars": [files.get(path, missing)[1] for path in DOCUMENTS],
+            }
+            for day, files in documents
+        ],
     }
 
 
