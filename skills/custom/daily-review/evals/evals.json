@@ -1,0 +1,38 @@
+[
+  {
+    "skills": [
+      "daily-review"
+    ],
+    "query": "오늘 회고 마감해줘.",
+    "files": [],
+    "expected_behavior": [
+      "closeout_next.py가 DONE을 낼 때까지 안내하는 다음 단계를 진행한다",
+      "확인한 기록만 쓰고 시각과 실행 여부를 추정하지 않는다",
+      "공개 Threads에 게시하지 않는다"
+    ]
+  },
+  {
+    "skills": [
+      "daily-review"
+    ],
+    "query": "회고는 됐고 영수증 카드만 다시 뽑아줘.",
+    "files": [],
+    "expected_behavior": [
+      "카드 제작 규격인 references/card_layout.md만 읽고 진행한다",
+      "본문 저장과 전달 절차를 다시 실행하지 않는다",
+      "PASS 조건을 확인한 뒤 카드를 전달한다"
+    ]
+  },
+  {
+    "skills": [
+      "daily-review"
+    ],
+    "query": "내일 원씽 아직 못 정했어. 네가 정해서 적어줘.",
+    "files": [],
+    "expected_behavior": [
+      "원씽을 대신 확정하지 않는다",
+      "사용자가 쓴 줄에서만 최대 3개 후보를 보여준다",
+      "사용자가 정할 수 있도록 묻는다"
+    ]
+  }
+]

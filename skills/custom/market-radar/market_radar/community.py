@@ -458,9 +458,9 @@ def _comments_instiz(raw: str, pid: str) -> list[dict]:
     return out
 
 
-def _comments_dogdrip(raw: str, pid: str) -> list[dict]:
+def _comments_dogdrip(raw: str, pid: str, now: dt.datetime | None = None) -> list[dict]:
     out, seen = [], set()
-    now = dt.datetime.now(dt.timezone.utc)
+    now = now or dt.datetime.now(dt.timezone.utc)
     for m in re.finditer(r'class="ed comment-item[^"]*" id="comment_(\d+)"', raw):
         cid = m.group(1)
         if cid in seen:
@@ -577,14 +577,16 @@ def parse_board_list(site: str, board: str, raw: str, now: dt.datetime | None = 
     return []
 
 
-def parse_board_post(site: str, raw: str, pid: str) -> dict:
+def parse_board_post(site: str, raw: str, pid: str, now: dt.datetime | None = None) -> dict:
     spec = BOARD_SITES[site]
     body = _element(raw, spec["body"].format(id=pid))
-    comments = globals()[spec["page_comments"]](raw, pid) if spec.get("page_comments") else []
+    relative = {"now": now} if spec.get("row_age") else {}  # only these sites print "N 시간 전" ages
+    comments = globals()[spec["page_comments"]](raw, pid, **relative) if spec.get("page_comments") else []
     return {"text": html_to_text(body).strip(), "created": _post_date(raw, spec.get("date")), "comments": comments}
 
 
-def fetch_board_site(cfg: dict, http: Http, robots: Robots, since: dt.datetime, res: FetchResult) -> None:
+def fetch_board_site(cfg: dict, http: Http, robots: Robots, since: dt.datetime, res: FetchResult,
+                     now: dt.datetime | None = None) -> None:
     site = cfg["site"]
     spec = BOARD_SITES[site]
     rows: dict[str, dict] = {}
@@ -594,7 +596,7 @@ def fetch_board_site(cfg: dict, http: Http, robots: Robots, since: dt.datetime, 
         for page in range(1, cfg.get("pages", 2) + 1):
             url = spec["list"].format(board=list_board, page=page)
             try:
-                got = parse_board_list(site, board, _get_html(http, robots, url))
+                got = parse_board_list(site, board, _get_html(http, robots, url), now)
             except Exception as e:  # noqa: BLE001
                 res.errors.append(f"{site} {board} p{page}: {e}")
                 break
@@ -611,7 +613,7 @@ def fetch_board_site(cfg: dict, http: Http, robots: Robots, since: dt.datetime, 
     for r in picked[:cfg.get("posts_per_run", 20)]:
         url = spec["post"].format(board=spec.get("list_board", lambda b: b)(r["board"]), id=r["id"])
         try:
-            post = parse_board_post(site, _get_html(http, robots, url), r["id"])
+            post = parse_board_post(site, _get_html(http, robots, url), r["id"], now)
         except Exception as e:  # noqa: BLE001
             res.errors.append(f"{site} post {r['board']}/{r['id']}: {e}")
             continue
@@ -651,9 +653,11 @@ def fetch_community(cfg: dict, http: Http, cap: int, robots: Robots | None = Non
     if not fn:
         res.errors.append(f"unknown community site {site!r} (known: {', '.join(SITES)})")
         return res
-    since = (now or dt.datetime.now(dt.timezone.utc)) - dt.timedelta(days=cfg.get("days", days))
+    now = now or dt.datetime.now(dt.timezone.utc)
+    since = now - dt.timedelta(days=cfg.get("days", days))
     try:
-        fn(cfg, http, robots or Robots(http), since, res)
+        extra = {"now": now} if site in BOARD_SITES else {}
+        fn(cfg, http, robots or Robots(http), since, res, **extra)
     except Exception as e:  # noqa: BLE001  - a collector never raises
         res.errors.append(f"{site}: {type(e).__name__}: {e}")
     seen, uniq = set(), []

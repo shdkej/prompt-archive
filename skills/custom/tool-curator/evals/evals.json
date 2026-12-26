@@ -1,0 +1,36 @@
+[
+  {
+    "skills": [
+      "tool-curator"
+    ],
+    "query": "이번 주 써볼 만한 새 도구 추천해줘.",
+    "files": [],
+    "expected_behavior": [
+      "실제로 연 웹 페이지를 근거로 쓴다",
+      "네 가지 현실 기준으로 평가한다",
+      "추천은 최대 6개로 제한한다"
+    ]
+  },
+  {
+    "skills": [
+      "tool-curator"
+    ],
+    "query": "(정기 실행) 새로 추천할 만한 도구가 없다.",
+    "files": [],
+    "expected_behavior": [
+      "개수를 채우려고 약한 후보를 넣지 않는다",
+      "마지막 줄을 정해진 상태값 SENT·SKIPPED·NO_REPLY 중 하나로 끝낸다"
+    ]
+  },
+  {
+    "skills": [
+      "tool-curator"
+    ],
+    "query": "clawhub.run에 있는 도구도 근거로 넣어줘.",
+    "files": [],
+    "expected_behavior": [
+      "clawhub.run을 근거나 링크로 쓰지 않는다",
+      "확인 가능한 다른 출처를 찾거나 제외한다"
+    ]
+  }
+]

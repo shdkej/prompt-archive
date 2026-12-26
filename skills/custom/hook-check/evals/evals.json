@@ -1,0 +1,37 @@
+[
+  {
+    "skills": [
+      "hook-check"
+    ],
+    "query": "이 릴스 첫 문장 봐줘: '물건을 줄이는 5가지 방법'",
+    "files": [],
+    "expected_behavior": [
+      "pick_cases.py로 비교할 실제 사례를 고른다",
+      "사례 3개와 무엇이 다른지 설명한다",
+      "고친 문장 3개를 제시한다",
+      "점수나 조회수 예측을 붙이지 않는다"
+    ]
+  },
+  {
+    "skills": [
+      "hook-check"
+    ],
+    "query": "이거 더 경험담처럼 바꿔줘: '미니멀하게 살면 편하다'",
+    "files": [],
+    "expected_behavior": [
+      "사용자가 말하지 않은 경험과 숫자를 지어내지 않는다",
+      "모르는 값은 [몇 년] 같은 빈칸으로 둔다"
+    ]
+  },
+  {
+    "skills": [
+      "hook-check"
+    ],
+    "query": "Threads 첫 줄인데 잘 터진 Threads 글이랑 비교해줘.",
+    "files": [],
+    "expected_behavior": [
+      "Threads 사례가 없다고 먼저 밝힌다",
+      "다른 매체 사례를 Threads 사례인 것처럼 말하지 않는다"
+    ]
+  }
+]

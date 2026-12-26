@@ -15,7 +15,7 @@ Context Pack은 **작업 요청·문서 경로·읽을 구간·검색 기록을 
 
 ## 생성·재사용 판단
 
-1. 현재 요청·작업 ID·기존 Pack·실제 checkout을 확인한다. 기본 저장소는 이 Prompt Archive와 같은 workspace의 `knowledge-lab`이다(2026-12-14부터 Infinity 상태 원장은 Linear이며 `infinity` 저장소는 이력 보관용). [context-routes.json](../../../../knowledge-lab/context-routes.json)에서 `infinity`, `product`, `travel`, `content`, `operations` 중 해당 route만 확인한다.
+1. 현재 요청·작업 ID·기존 Pack·실제 checkout을 확인한다. 기본 저장소는 이 Prompt Archive와 같은 workspace의 `knowledge-lab`이다. Infinity 상태 원장은 Linear이며 `infinity` 저장소는 이력 보관용이다. [context-routes.json](../../../../knowledge-lab/context-routes.json)에서 `infinity`, `product`, `travel`, `content`, `operations` 중 해당 route만 확인한다.
 2. 기존 Pack의 요청·범위·route, 필수/조건부 경로·검색 범위와 선택 구간이 현재 작업에도 맞으면 **재사용**한다. 달라졌거나 파일이 없으면 기존 근거를 보존하고 갱신 이유를 작업 기록에 남긴 뒤 생성·갱신한다. 단순 인계·턴 변경으로 재생성하거나 과거 완료 Pack을 소급 수정하지 않는다.
 3. `--request`에는 원래 요청과 제약을 보존하고, `--query`에는 **작업 대상을 첫 단어로**, 이어서 문제의 핵심어를 넣는다. 예: `여행 일정 이전 경험`. 검색 방법·관련성 판단은 문서 검색 기준을 따른다.
 
@@ -30,9 +30,9 @@ python3 "<workspace-root>/knowledge-lab/scripts/build_context_pack.py" \
   --output '<저장 경로>'
 ```
 
-- 저장: `<knowledge-lab>/logs/context-packs/<작업-id>.json`. Infinity는 파일명에 Linear 식별자를 넣고(예: `2026-12-15-notes-SAM-123.json`) Knowledge Lab에 커밋·push한 뒤 이슈 첫 댓글에 경로와 GitHub 링크를 남긴다. `--output` 생략은 JSON 출력만 하며 저장 완료가 아니다.
+- 저장: `<knowledge-lab>/logs/context-packs/<작업-id>.json`. Infinity는 파일명에 Linear 식별자를 넣고(예: `YYYY-MM-DD-notes-SAM-123.json`) Knowledge Lab에 커밋·push한 뒤 이슈 첫 댓글에 경로와 GitHub 링크를 남긴다. `--output` 생략은 JSON 출력만 하며 저장 완료가 아니다.
 - 다른 workspace에서는 `--workspace-root <실제-workspace-root>`로 route의 Ubuntu 기준 경로를 변환한다. 필수·조건부 문서는 변환된 절대경로 한 벌로 기록하며, 검색은 생성기를 실행한 Knowledge Lab checkout에서 한다.
-- 일반 Pack을 위해 Infinity 이슈·계획을 새로 만들지 않는다. (옛 `infinity` 저장소의 `context.pack.build` 명령 실행기는 2026-12-14 Linear 전환으로 쓰지 않는다.)
+- 일반 Pack을 위해 Infinity 이슈·계획을 새로 만들지 않는다.
 
 실패는 원인·영향을 밝힌다. `invalid`는 필수 경로 누락, `preflight_failed`는 검색 도구·인덱스 실패다. `no-wiki-match`는 관련 구간이 없다는 뜻이며 작업을 차단하지 않는다. 갱신 실패 뒤 남은 예전 파일을 새 결과로 보고하지 않는다.
 

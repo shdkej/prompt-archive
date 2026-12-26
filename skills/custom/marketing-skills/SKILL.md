@@ -9,67 +9,67 @@ OpenClaw 시스템 프롬프트를 가볍게 유지하려고, 외부 패키지 [
 
 ## 사용법
 
-1. 아래 표에서 요청에 맞는 스킬을 1~3개 고른다. 애매하면 설명의 "For X, see Y" 안내를 따른다.
+1. 아래 표에서 요청에 맞는 스킬을 1~3개 고른다. 비슷한 스킬이 있으면 설명에 적힌 이웃 스킬과 비교한다. 그래도 애매하면 두 스킬의 `SKILL.md` 앞부분 `description`을 읽고 정한다.
 2. 고른 스킬의 `SKILL.md`를 읽는다. 경로: `~/workspace/prompt-archive/skills/external/marketingskills/skills/<스킬명>/SKILL.md`
 3. 그 스킬이 가리키는 `references/` 등 지원 파일은 필요한 것만 읽는다.
 4. 스킬 절차가 필요 없는 단순 질문은 하위 스킬을 읽지 않고 답한다.
 
 ## 스킬 목록
 
-| 스킬 | 언제 쓰나 (원문 설명) |
+| 스킬 | 언제 쓰나 |
 | --- | --- |
-| `ab-testing` | When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop, which version won, is this worth testing at all: sample size, duration, significance, hypotheses, and experiment backlogs. For tracking setup, see analytics. For page-level conversion fixes, see cro. |
-| `ad-creative` | When the user wants to write or judge ad creative, or asks which ad, hook, or angle to run or kill: headlines, primary text, and variations for Google, Meta, LinkedIn, and TikTok, fresh angles when creative fatigues. Test hypotheses name the metric, comparison, and expected direction. No AI tells like 'it's not X, it's Y'. For campaign strategy, see ads. For landing pages, see copywriting. |
-| `ads` | When the user wants to plan, run, or fix paid ads on Google, Meta, and LinkedIn, or asks a judgement call on them: are ads worth it, which channel or budget split, why CPA rose, kill or keep a campaign. End with facts, hypotheses, and missing data; label unavailable inputs MISSING instead of estimating. For ad copy, see ad-creative. For pixels and CAPI, see conversion-tracking. For landing pages, see cro. |
-| `ai-seo` | When the user wants to get cited and recommended in AI answers (ChatGPT, Perplexity, AI Overviews), or asks why AI cites a competitor, which content gets cited, or whether llms.txt or a page format is worth it: AEO, GEO, AI visibility, agent-readable sites. For technical and on-page SEO, see seo-audit. For structured data, see schema. |
-| `analytics` | When the user wants to set up or audit analytics, or asks whether a metric or number is calculated right, what to track, or how to name events: tracking plans, GA4, GTM, Mixpanel, PostHog, UTMs. Rate metrics divide matching closed windows, never full-period spend by partial-period results. For conversions in ad platforms, see conversion-tracking. For attribution or platforms that over-claim, see attribution. For tests, see ab-testing. |
-| `aso` | When the user wants to audit or optimize an App Store or Google Play listing, or asks which title, keywords, or screenshots to pick or why downloads are low: subtitle, description, ratings, and comparing listings with competitors. |
-| `attribution` | When the user wants to work out which marketing drives revenue, or asks whether a channel is really working, which numbers to trust, or how to credit podcasts and dark social: attribution models, platforms that over-claim, MMM, incrementality and holdout tests, self-reported attribution. For tracking and UTMs, see analytics. For pixels and CAPI, see conversion-tracking. For CRM revenue, see revops. For AI search blind spots, see ai-seo. |
-| `churn-prevention` | When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. For win-back emails, see emails. For in-app upgrade screens, see paywalls. |
-| `co-marketing` | When the user wants co-marketing partners or joint campaigns, or asks whether a partner fits, a size mismatch matters, or how to split work and leads: integration partners, cross-promotion, co-branded content, joint webinars. For referral programs, see referrals. For launch partnerships, see launch. For running the event, see events. |
-| `cold-email` | When the user wants to write or run B2B cold outbound, or asks whether an opener, reason to reach out, or email works or why nobody replies: cold emails, follow-ups, sending domains, deliverability, LinkedIn, cadences. Send from secondary domains, verify lists first, turn off open tracking, stop every channel when a prospect replies. No AI tells like 'it's not X, it's Y'. For the list, see prospecting. For lifecycle email, see emails. For call scripts, see sales-enablement. |
-| `community-marketing` | When the user wants to build or grow an online community, or asks whether a community is worth it, where to host it, or why members stay quiet: Discord, Slack, forums, participation, community-led growth, advocates. For referral programs, see referrals. For creator partnerships, see influencer-marketing. |
-| `competitor-profiling` | When the user wants to research competitors into dated profiles, or asks what a rival charges, claims, or is doing, or whether a conclusion about them is fair: positioning, pricing, features, reviews, SEO, observed facts kept apart from inference. For comparison pages, see competitors. For battle cards, see sales-enablement. For accounts you sell to, see prospecting. For how a competitor grew, see reverse-engineer-marketing. |
-| `competitors` | When the user wants to create or audit comparison and alternative pages ('X vs Y', 'X alternative', 'best X alternatives'), or asks what a public page may say about a competitor: page formats, fair claims, and outdated pages. For researching competitors, see competitor-profiling. For internal battle cards, see sales-enablement. |
-| `content-strategy` | When the user wants to plan content, or asks which topic or piece to prioritize, what to write about, or why posts bring no customers: topic clusters, editorial calendars, roadmaps tied to customers and search. For writing pieces, see copywriting. For SEO audits, see seo-audit. For social content, see social. |
-| `conversion-tracking` | When the user wants to set up, audit, or fix conversion tracking to Google Ads, Meta, GA4, LinkedIn, and TikTok, or asks why conversions are missing or doubled: GTM, pixels, CAPI, Enhanced Conversions, offline imports. Fire on confirmed success, not the submit click; verify a test conversion arrives; diagnose before changing; offer free paths and disclose partner tools. For tracking plans, see analytics. For attribution, see attribution. For bidding, see ads. |
-| `copy-editing` | When the user wants to edit, tighten, proofread, or refresh existing copy, or asks whether to keep, cut, or change a line in it, without rewriting from scratch. Every edit removes AI tells: 'it's not X, it's Y' reveals, 'no X, no Y, no Z' lists, and sentences that trail into extra comma clauses. A request to fix one line gets a point edit to that line only. For new copy, see copywriting. |
-| `copywriting` | When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses the input first (blank brief, real voice, or point edit) and changes only what it calls for. Claims must be supportable; a declined claim names the evidence that would unlock it. No AI tells like 'it's not X, it's Y' or 'no X, no Y, no Z'. For editing, see copy-editing. For emails, see emails. For the offer, see offers. |
-| `cro` | When the user wants more conversions from a page or form, or asks why a page isn't converting, what to change first, or whether to add or remove a field or element: landing and pricing pages, lead forms, or a URL shared for feedback. For signup flows, see signup. For activation, see onboarding. For popups, see popups. For running the test, see ab-testing. |
-| `customer-research` | When the user wants to run or synthesize customer research, or asks what customer quotes, reviews, or feedback really mean, what is safe to conclude, and what to ask next: interviews, surveys, voice of customer, personas, JTBD, mining Reddit and reviews. For copy from research, see copywriting. For acting on it in pages, see cro. |
-| `directory-submissions` | When the user wants to list a product in startup, SaaS, AI, MCP, and review directories, or asks which directories are worth it or whether listings are working: Product Hunt, G2, Capterra, AlternativeTo, MCP registries, awesome lists, and a submission tracker. For the broader launch, see launch. For other link building, see link-building. |
-| `emails` | When the user wants to create or improve automated email sequences, or asks what to send, when, or whether an email or flow is working: welcome, onboarding, nurture, and win-back flows. No AI tells like 'it's not X, it's Y', 'no X, no Y, no Z' lists, or fake 'Re:' subject lines. For cold outreach, see cold-email. For in-app onboarding, see onboarding. For texts, see sms. |
-| `events` | When the user wants to plan, run, sponsor, or speak at events, or asks whether an event or booth is worth the money: webinars, conferences, booths, meetups, show-up rates, and follow-up into pipeline. For launches, see launch. For joint webinars, see co-marketing. For community programs, see community-marketing. For podcasts, see public-relations. For event emails, see emails. |
-| `free-tools` | When the user wants to plan or build a free tool as marketing, or asks whether a tool idea is worth building or which one to pick: calculators, graders, generators, and other interactive tools for leads, SEO, and links. For downloadable lead magnets, see lead-magnets. |
-| `image` | When the user wants to create, generate, edit, or optimize marketing images, or asks which approach to take (generate, design, or photograph): blog heroes, social graphics, product mockups, banners, OG images. For ad images, see ad-creative. For video, see video. |
-| `influencer-marketing` | When the user wants creator, influencer, or ambassador partnerships, or asks which creators fit, what to pay, which rights to buy, or whether a sponsorship worked: vetting, contracts, briefs, UGC, newsletter and podcast sponsorships, FTC disclosure. For affiliate payouts, see referrals. For community advocacy, see community-marketing. For creator content as ads, see ad-creative. |
-| `launch` | When the user wants to plan a product or feature launch, or asks whether it's ready, when to announce, or how to get noticed: Product Hunt, beta and early access, waitlists, release go-to-market, launch checklists, release notes. For marketing after launch, see marketing-ideas. For the offer, see offers. |
-| `lead-magnets` | When the user wants to plan or improve a lead magnet, or asks what to give away for emails or how much to ask in return (gating, form fields): checklists, templates, ebooks, gated guides, content upgrades. For interactive tools, see free-tools. For the follow-up sequence, see emails. For popups that capture emails, see popups. |
-| `link-building` | When the user wants backlinks and mentions that lift rankings and AI citations, or asks how to get sites to link or whether a link tactic is safe: link gaps, unlinked mentions, broken links, guest posts, best-of outreach. Never buy links that pass ranking credit: paid or exchanged placements get rel=sponsored or nofollow. For press, see public-relations. For directories, see directory-submissions. For reviews, see referrals. For communities, see community-marketing. |
-| `marketing-council` | When the user wants several expert takes on a marketing decision, or asks what a famous marketer would say about it: a simulated board (Seth Godin, David Ogilvy, April Dunford, Byron Sharp, and more), each grounded in their documented frameworks, where they disagree, and a recommendation. To execute, hand off to the relevant skill. |
-| `marketing-ideas` | When the user wants marketing ideas or growth tactics for a software product, or asks what to try to get attention or the next customers with little time or budget, or after the obvious channels. Draws on a library of 139 ideas. For a specific channel, see that skill (ads, social, emails, and others). For a full plan, see marketing-plan. |
-| `marketing-loops` | When the user wants a recurring marketing job an AI agent runs on a cadence or trigger, or asks what a weekly or daily automated check should do, remember, and when it should stop: SEO and ads checks, churn watches, outbound triage. For one-off ideas, see marketing-ideas. For the test loop, see ab-testing. |
-| `marketing-plan` | When the user wants a full marketing or go-to-market plan for a client, an advised company, or their own product, or asks how to sequence or prioritize several initiatives with a fixed team and budget: channels, budget, team, goals across AARRR, market sizing. For positioning first, see product-marketing. For ideas only, see marketing-ideas. |
-| `marketing-psychology` | When the user wants to apply psychology to marketing, or asks why buyers behave or value things as they do, or whether a persuasion tactic is honest: biases, mental models, anchoring, social proof, scarcity, loss aversion, framing. For a page, see cro. For pricing tactics, see pricing. For copy, see copywriting. |
-| `offers` | When the user wants to design or improve the offer itself, or asks why it isn't selling or how to add urgency honestly: value stacking, bonuses, guarantees, scarcity, payment plans, upsells. Best for services, courses, coaching, and high-ticket B2B; for self-serve SaaS, read pricing first. For price and tiers, see pricing. For the page, see copywriting. For the launch, see launch. For sales collateral, see sales-enablement. |
-| `onboarding` | When the user wants better onboarding and activation, or asks why new users don't stick or what the first session should do: first-run experience, aha moments, checklists, empty states, time to value. For the signup flow itself, see signup. For onboarding emails, see emails. |
-| `paywalls` | When the user wants to create or improve in-app paywalls and upgrade moments, or asks when or how hard to ask free users to pay (after they've seen value): upgrade screens, upsell modals, feature gates, limit-reached and trial-expired screens, mobile subscription paywalls. For public pricing pages, see cro. For pricing decisions, see pricing. |
-| `popups` | When the user wants to create or improve popups, modals, slide-ins, sticky bars, and banners, or asks whether one will help or annoy and when to show it: exit intent, email capture, scroll and time triggers, announcements. For forms and pages outside popups, see cro. |
-| `pricing` | When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials, willingness to pay, pricing pages. For in-app upgrade screens, see paywalls. For offers on services, courses, and high-ticket B2B, see offers. |
-| `product-marketing` | When the user wants to create or update the product marketing context doc (.agents/product-marketing.md), or asks what belongs in it or whether positioning or ICP is clear enough: product, ICP, positioning, competitors, customer language, brand voice. Use it before other marketing skills on a new project, when the audience or positioning changes, and to log learnings. |
-| `programmatic-seo` | When the user wants SEO pages at scale from templates and data, or asks whether a page set will rank or look thin: location, integration, comparison, directory, and '[X] for [Y]' pages, each useful rather than thin. For SEO audits, see seo-audit. For content planning, see content-strategy. |
-| `prospecting` | When the user wants to find and qualify prospects for outbound, or asks who to target first, which signal to prioritize, or where to spot buyers with the problem: buying signals, enrichment, verification, account research. Verify emails before a sequence, never scrape LinkedIn: define audiences in Sales Navigator and pull contacts from licensed data. For outreach, see cold-email. For competitor research, see competitor-profiling. |
-| `public-relations` | When the user wants press and media coverage, or asks what to say to a reporter, whether a story is newsworthy, or how to handle a crisis: pitches, press releases, media lists, HARO, op-eds, podcast guest prep, newsjacking (public relations, not pull requests). For directories, see directory-submissions. For launches, see launch. For cold outreach to prospects, see cold-email. |
-| `referrals` | When the user wants referral and affiliate programs or word of mouth, or asks what to reward, how much to pay, or which loop to start with: refer-a-friend incentives, commissions and payouts, partner programs, 'made with' badges, review campaigns. For launch virality, see launch. For creator deals, see influencer-marketing. |
-| `reverse-engineer-marketing` | When the user wants to know how another company grew and what to copy, or asks what a competitor did and when: a dated log of their moves against their traffic from public data, archives, job posts, reviews, and their funnel, compared with the user's data, ending in plays routed to other skills. Also finds where competitors are weak. For a snapshot profile, see competitor-profiling. For comparison pages, see competitors. |
-| `revops` | When the user wants to design revenue operations, or asks when a lead is ready for sales or why sales and marketing disagree on lead quality: lifecycle stages, MQL and SQL, scoring, routing, handoff, pipeline stages, CRM automation. For outbound copy, see cold-email. For email flows, see emails. |
-| `sales-enablement` | When the user wants sales collateral, or asks what to give a champion or rep, or how to answer an objection or make the case: decks, one-pagers, objection handling, demo scripts, talk tracks, battle cards, proposals, win-loss. For public comparison pages, see competitors. For buyer research, see customer-research. For website copy, see copywriting. For cold emails, see cold-email. For the offer, see offers. |
-| `schema` | When the user wants to add, fix, or validate schema markup (JSON-LD), or asks which type fits a page or whether some markup is allowed: product, review, recipe, FAQ, rich result eligibility (FAQ no longer earns Google rich results), Search Console errors. For broader SEO, see seo-audit. For AI search, see ai-seo. |
-| `seo-audit` | When the user wants to audit or diagnose SEO, or asks why traffic dropped, a page won't rank, or whether a setup like canonicals, hreflang, or redirects is right: technical SEO, indexing, Google updates, on-page and titles, Core Web Vitals, local SEO. Start here when someone just says their SEO is bad. For pages at scale, see programmatic-seo. For structured data, see schema. For AI search, see ai-seo. |
-| `signup` | When the user wants better signup, registration, and trial start flows, or asks which fields or steps to cut or whether to require a card: SSO and drop-off before an account exists. For what happens after signup, see onboarding. For lead forms that don't create an account, see cro. |
-| `site-architecture` | When the user wants to plan or restructure a website, or asks which pages they need or where something belongs: hierarchy, navigation, URL structure, internal linking, website builders and migrations. Not XML sitemaps (see seo-audit). For structured data, see schema. |
-| `sms` | When the user wants SMS, MMS, or WhatsApp marketing, or asks whether texting is worth it or a message is allowed: abandoned cart, win-back, and promo texts, WhatsApp templates and windows, TCPA and A2P 10DLC compliance, SMS vs email. For email, see emails. For phone capture popups, see popups. |
-| `social` | When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook, or asks what to post, which format to favor, or from which account: posts, threads, carousels, short-form video scripts, calendars, build-in-public posts from commits, listening. No AI tells like 'it's not X, it's Y' or broetry. For content strategy, see content-strategy. For paid ads, see ad-creative. For press, see public-relations. |
-| `video` | When the user wants to create video with AI tools or code, or asks which approach to use (screen recording, AI avatar, generated, or templated) or how to make videos repeatably: product demos, AI generation (Veo, Sora, HeyGen), programmatic video with Remotion. For what to post, see social. For video ads, see ad-creative. |
+| `ab-testing` | A/B 테스트 설계·표본·유의성·중단 판단. 페이지 개선안 자체는 `cro` |
+| `ad-creative` | 광고 문구·훅·소재 변형 작성과 평가. 예산·채널 전략은 `ads` |
+| `ads` | Google·Meta·LinkedIn 유료 광고의 계획·예산·성과 판단. 광고 문구는 `ad-creative` |
+| `ai-seo` | ChatGPT·Perplexity·AI Overviews 답변에 인용되기. 일반 검색은 `seo-audit` |
+| `analytics` | 측정 계획, GA4·GTM 이벤트, UTM, 지표 계산 점검. 광고 매체로 보내는 전환은 `conversion-tracking` |
+| `aso` | App Store·Google Play 등록 정보의 제목·키워드·스크린샷 |
+| `attribution` | 어느 채널이 매출을 만들었는지 판단, 증분 실험. 이벤트 설치는 `analytics` |
+| `churn-prevention` | 해지 이유, 해지 화면, 유지 제안, 결제 실패 복구. 복귀 메일은 `emails` |
+| `co-marketing` | 제휴사 선정과 공동 캠페인·역할 분담. 추천 보상은 `referrals` |
+| `cold-email` | 모르는 B2B 고객에게 보내는 첫 영업 메일·후속·발송 도메인. 명단은 `prospecting`, 구독자 메일은 `emails` |
+| `community-marketing` | Discord·Slack·포럼 커뮤니티의 개설·참여·운영 |
+| `competitor-profiling` | 경쟁사의 가격·기능·포지션 조사. 공개 비교 페이지는 `competitors` |
+| `competitors` | "X vs Y"·"X 대안" 같은 공개 비교 페이지 작성. 조사는 `competitor-profiling` |
+| `content-strategy` | 어떤 주제를 어떤 순서로 쓸지, 주제 묶음·편집 일정. 글 작성은 `copywriting` |
+| `conversion-tracking` | 광고 픽셀·CAPI·전환 누락·중복 점검. 전체 측정 계획은 `analytics` |
+| `copy-editing` | 이미 있는 문구의 교정·축약. 새로 쓰기는 `copywriting` |
+| `copywriting` | 홈·랜딩·가격·기능 페이지 문구 새로 쓰기. 부분 교정은 `copy-editing` |
+| `cro` | 페이지·문의 폼의 전환율 진단과 개선. 가입 과정은 `signup`, 팝업은 `popups` |
+| `customer-research` | 인터뷰·설문·리뷰 조사와 해석, 고객 언어 수집 |
+| `directory-submissions` | Product Hunt·G2·MCP 등 디렉터리 등록. 그 밖의 링크 확보는 `link-building` |
+| `emails` | 구독자·가입자 자동 메일(환영·육성·복귀). 모르는 상대에게 보내는 메일은 `cold-email` |
+| `events` | 웨비나·콘퍼런스·부스·밋업의 기획, 참석률, 후속 |
+| `free-tools` | 계산기·진단기·생성기 등 써 보는 무료 도구. 내려받는 자료는 `lead-magnets` |
+| `image` | 마케팅 이미지·배너·OG 이미지 제작. 광고 소재는 `ad-creative` |
+| `influencer-marketing` | 크리에이터 선정·비용·계약·협찬 성과. 제휴 수수료는 `referrals` |
+| `launch` | 제품·기능 출시 계획, 베타·대기자 명단, 출시 점검 |
+| `lead-magnets` | 이메일을 받고 주는 체크리스트·템플릿·전자책. 써 보는 도구는 `free-tools` |
+| `link-building` | 백링크·언급 확보와 링크 방법의 안전성. 언론 보도는 `public-relations` |
+| `marketing-council` | 유명 마케터 여러 명의 관점으로 한 결정을 비교 |
+| `marketing-ideas` | 무엇을 해 볼지 모를 때 쓰는 성장 아이디어. 전체 계획은 `marketing-plan` |
+| `marketing-loops` | 주기적으로 돌릴 AI 마케팅 점검의 동작·기억·중단 조건 |
+| `marketing-plan` | 채널·예산·인력·목표를 묶은 전체 마케팅 계획. 포지셔닝이 먼저면 `product-marketing` |
+| `marketing-psychology` | 편향·앵커링·사회적 증거 등 구매 심리와 설득의 정직성 |
+| `offers` | 서비스·강의·고가 B2B의 제안 구성·보너스·보증. 가격 자체는 `pricing` |
+| `onboarding` | 가입한 뒤 첫 사용과 활성화. 가입 과정은 `signup`, 메일은 `emails` |
+| `paywalls` | 앱 안의 유료 전환·한도·체험 종료 화면. 가격 결정은 `pricing` |
+| `popups` | 팝업·모달·고정 배너의 문구와 노출 시점 |
+| `pricing` | 가격·요금제·과금 기준·인상. 앱 안의 결제 화면은 `paywalls` |
+| `product-marketing` | 제품·고객·포지셔닝을 정리한 공통 맥락 문서. 새 프로젝트에서 먼저 사용 |
+| `programmatic-seo` | 템플릿과 데이터로 검색용 페이지 대량 제작. 기존 사이트 진단은 `seo-audit` |
+| `prospecting` | 영업 대상 발굴·구매 신호·연락처 검증. 메일 작성은 `cold-email` |
+| `public-relations` | 언론 보도·보도자료·기자 응대·위기 대응 |
+| `referrals` | 추천 보상·제휴 수수료·입소문 장치. 크리에이터 계약은 `influencer-marketing` |
+| `reverse-engineer-marketing` | 다른 회사가 성장한 과정을 시간순으로 추적해 따라 할 것 찾기. 현재 모습은 `competitor-profiling` |
+| `revops` | 리드 단계·점수·배정·영업 인계·CRM 자동화 |
+| `sales-enablement` | 제안서·소개 자료·반론 대응·데모 대본·내부 경쟁 비교표 |
+| `schema` | JSON-LD 구조화 데이터 추가·오류 수정 |
+| `seo-audit` | 검색 순위·색인·기술 SEO 진단. SEO 문제의 원인을 모를 때 먼저 사용 |
+| `signup` | 회원가입·체험 시작 과정. 가입한 뒤는 `onboarding` |
+| `site-architecture` | 사이트 구조·메뉴·URL·내부 링크·이전 |
+| `sms` | 문자·WhatsApp 마케팅과 수신 동의 규정 |
+| `social` | SNS 게시물·스레드·캐러셀·짧은 영상 대본·게시 일정. 유료 소재는 `ad-creative` |
+| `video` | AI·코드로 마케팅 영상을 만드는 방법 선택과 제작. 무엇을 올릴지는 `social` |
 
 목록은 `external/marketingskills/skills/` 폴더와 같다. 패키지를 갱신해 스킬이 추가·삭제되면 이 표와 `~/.openclaw/openclaw.json`의 `skills.entries` 비활성 목록을 함께 갱신한다.

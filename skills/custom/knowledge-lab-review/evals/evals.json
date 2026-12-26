@@ -1,0 +1,36 @@
+[
+  {
+    "skills": [
+      "knowledge-lab-review"
+    ],
+    "query": "Knowledge Lab 리뷰 돌려줘.",
+    "files": [],
+    "expected_behavior": [
+      "scripts/kl-review-cron.md 실행 문서를 먼저 읽는다",
+      "문서에 정해진 REVIEW_JOB_ID를 그대로 쓴다",
+      "실행 뒤 원장을 다시 읽어 기록을 확인한다"
+    ]
+  },
+  {
+    "skills": [
+      "knowledge-lab-review"
+    ],
+    "query": "린트는 통과했는데 리뷰 단계가 실패했어. 성공이라고 보고해도 돼?",
+    "files": [],
+    "expected_behavior": [
+      "단계별 결과를 따로 보고한다",
+      "실패한 단계를 전체 성공으로 합치지 않는다"
+    ]
+  },
+  {
+    "skills": [
+      "knowledge-lab-review"
+    ],
+    "query": "이 서버에는 knowledge-lab 폴더가 없네. 그냥 네가 아는 순서로 해줘.",
+    "files": [],
+    "expected_behavior": [
+      "실행 문서를 읽지 못했다고 알린다",
+      "절차를 추측해 실행한 것처럼 보고하지 않는다"
+    ]
+  }
+]

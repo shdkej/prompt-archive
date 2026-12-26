@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Create a visual reference canvas for the fixed-shell shorts design system."""
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    raise SystemExit('Pillow is required: python3 -m pip install Pillow')
 
 OUT = Path(__file__).resolve().parents[1] / 'references' / 'structural-calm-reference.png'
 W,H=1080,1920
 FONT = Path(__file__).resolve().parents[3] / 'external/canvas-design/canvas-fonts'
 DISPLAY=str(FONT/'NationalPark-Bold.ttf'); MONO=str(FONT/'GeistMono-Regular.ttf')
 KOR='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'; KORB='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+for _font in (DISPLAY,MONO,KOR,KORB):
+    if not Path(_font).is_file(): raise SystemExit(f'Missing font: {_font}')
 def ft(path,size): return ImageFont.truetype(path,size,index=0)
 def centered(d,t,y,font,color):
     b=d.multiline_textbbox((0,0),t,font=font,align='center'); d.multiline_text(((W-(b[2]-b[0]))/2,y),t,font=font,fill=color,align='center')

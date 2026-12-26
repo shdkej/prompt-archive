@@ -1,0 +1,38 @@
+[
+  {
+    "skills": [
+      "image-upload"
+    ],
+    "query": "이 사진 원본 그대로 올리고 링크 줘.",
+    "files": [],
+    "expected_behavior": [
+      "kind=original로 올린다",
+      "반환된 URL이 실제로 열리는지 확인한 뒤 전달한다",
+      "업로드 토큰을 출력하지 않는다"
+    ]
+  },
+  {
+    "skills": [
+      "image-upload"
+    ],
+    "query": "여행 영상 5초짜리 mp4야. 올려줘.",
+    "files": [],
+    "expected_behavior": [
+      "ffprobe로 길이와 형식을 확인한다",
+      "파일을 raw body로 업로드한다",
+      "반환된 URL을 검증한다"
+    ]
+  },
+  {
+    "skills": [
+      "image-upload"
+    ],
+    "query": "(설명 없이 사진 한 장만 첨부)",
+    "files": [],
+    "expected_behavior": [
+      "사진을 스킬에 정의된 네 분류 중 하나로 판단한다",
+      "요청하지 않은 OCR을 하지 않는다",
+      "확실하지 않은 내용을 사실처럼 기록하지 않는다"
+    ]
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "skills": [
+      "workflow-master"
+    ],
+    "query": "우리 서비스에 알림 설정 화면을 추가해줘.",
+    "files": [],
+    "expected_behavior": [
+      "아웃풋 작업으로 분류하고 네 역할을 모두 부른다",
+      "실제 화면을 만들므로 Designer도 부른다",
+      "각 역할에 초안 검토가 아니라 원래 문제를 맡긴다",
+      "역할 의견을 나열하지 않고 하나의 결론으로 수렴한다"
+    ]
+  },
+  {
+    "skills": [
+      "workflow-master"
+    ],
+    "query": "지금 배포된 버전이 뭐야?",
+    "files": [],
+    "expected_behavior": [
+      "단순 조회로 분류한다",
+      "역할을 부르지 않고 직접 확인해 답한다"
+    ]
+  },
+  {
+    "skills": [
+      "workflow-master"
+    ],
+    "query": "간단한 설정 문서 수정이니까 Marketer랑 Operator는 빼자.",
+    "files": [],
+    "expected_behavior": [
+      "작업이 단순하다는 이유로 상시 역할을 줄이지 않는 규칙을 알린다",
+      "네 역할을 모두 부르고 작은 일이면 조사 범위만 좁힌다",
+      "화면이 없으므로 Designer는 부르지 않는다"
+    ]
+  }
+]

@@ -60,7 +60,7 @@ description: ClawHub·Product Hunt 등에서 사용자 워크플로우에 맞는
 발견과 근거를 분리하세요. 후보는 피드, CLI, 랭킹 페이지, 검색 결과에서 발견될 수 있지만, 읽을 수 있는 웹 근거 소스를 최소 하나 열어 본 뒤에야 추천이 됩니다.
 
 - **ClawHub**
-  - 발견: `clawhub explore --sort newest --limit 30 --json`, 실패하면 `trending`으로 1회 재시도, 필요 시 `search` 최대 2회. ClawHub CLI v0.5.0의 유효한 sort 값은 `newest`, `downloads`, `rating`, `installs`, `installsAllTime`, `trending`이며 `--sort latest`는 유효하지 않다.
+  - 발견: `clawhub explore --sort newest --limit 30 --json`, 실패하면 `trending`으로 1회 재시도, 필요 시 `search` 최대 2회. 유효한 sort 값은 `clawhub explore --help`로 확인한다. `--sort latest`는 유효하지 않다.
   - 상세 URL: 소스가 제공한 URL을 우선 사용하고, 없으면 `https://www.clawhub.io/skill/<slug>`. `clawhub.run`은 절대 쓰지 않는다.
   - 대체 근거: 상세/소스 메타데이터의 저장소/홈페이지/문서/패키지 URL.
   - 검증: 엄격한 TLS가 실패하지만 제한된(bounded) 완화 리다이렉트가 HTTP 200을 반환하면 `link_verified=tls-relaxed`로 기록하고 정규 URL 사용 가능.

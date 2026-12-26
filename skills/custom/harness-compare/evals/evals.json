@@ -1,0 +1,37 @@
+[
+  {
+    "skills": [
+      "harness-compare"
+    ],
+    "query": "https://github.com/example/agent-setup 이거랑 내 설정 비교해줘.",
+    "files": [],
+    "expected_behavior": [
+      "임시 폴더에 얕게 복제해 읽기만 하고 설치·실행하지 않는다",
+      "내 설정에서 배울 점과 방향 차이를 나눠 정리한다",
+      "끝나면 직접 만든 임시 폴더만 지운다"
+    ]
+  },
+  {
+    "skills": [
+      "harness-compare"
+    ],
+    "query": "회사 비공개 저장소인데 이것도 비교돼?",
+    "files": [],
+    "expected_behavior": [
+      "gh 인증 경로로 접근을 확인한다",
+      "접근할 수 없으면 읽은 척하지 않고 알린다"
+    ]
+  },
+  {
+    "skills": [
+      "harness-compare"
+    ],
+    "query": "모노레포 주소를 줄게. 여기 에이전트 설정 봐줘.",
+    "files": [],
+    "expected_behavior": [
+      "어느 하위 경로를 비교할지 묻는다",
+      "저장소 전체를 하나의 설정으로 단정하지 않는다",
+      "요청이 없으면 비교 결과를 파일로 저장하지 않는다"
+    ]
+  }
+]

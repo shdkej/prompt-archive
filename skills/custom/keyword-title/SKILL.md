@@ -25,25 +25,25 @@ description: 주제·경험·초안에서 유입 키워드와 제목 후보를 �
 ## 반드시 먼저 읽을 문서
 
 **공통**
-- `references/tone.md` — 톤 절대 규칙 + 모드별 자가 체크
+- [references/tone.md](references/tone.md) — 톤 절대 규칙 + 모드별 자가 체크
 
 **inflow 모드 (주력 — 한 문장으로 키워드+제목 한 번에)**
-- `references/inflow.md` — 2단계 흐름(키워드 5 발굴 → 유입 제목 5) + 출력 포맷
-- 키워드 발굴은 `scripts/searchad_keyword.py`·`youtube_keyword.py` 실측 우선
+- [references/inflow.md](references/inflow.md) — 2단계 흐름(키워드 5 발굴 → 유입 제목 5) + 출력 포맷
+- 키워드 발굴은 [searchad_keyword.py](scripts/searchad_keyword.py)·[youtube_keyword.py](scripts/youtube_keyword.py) 실측 우선
 
 **경험 중심 콘텐츠 모드 (blog · threads)**
-- `references/signals-content.md` — 바이럴 신호 7종 + Personal Depth 0.30 산식
-- `references/matrix.md` — 깊이×희소성 4사분면 + 만다라트 8축
+- [references/signals-content.md](references/signals-content.md) — 바이럴 신호 7종 + Personal Depth 0.30 산식
+- [references/matrix.md](references/matrix.md) — 깊이×희소성 4사분면 + 만다라트 8축
 
 **유튜브 모드 (youtube)**
-- `references/signals-youtube.md` — 유튜브 신호 6종 + CuriosityGap 0.25 산식
+- [references/signals-youtube.md](references/signals-youtube.md) — 유튜브 신호 6종 + CuriosityGap 0.25 산식
 - 미니멀 모으기나 사용자가 모은 한국 SNS 말투로 제목을 요청하면 [한국 SNS 첫 문장 수집장](https://github.com/shdkej/knowledge-lab/blob/main/source/minimal-collect/references/korean-sns-hooks.md)를 참고한다. 키워드는 소재를 고르는 데 쓰고, 첫 문장은 실제로 보여줄 행동·질문·고백 중 하나에서 시작한다.
-- `references/tone.md` §3 "YouTube 제목" 분기 — 후크 허용·거짓 낚시 금지
-- 여행·라이프스타일 제목이면 `references/signals-youtube.md` §7 "research-37 선택 압력 게이트"를 반드시 적용
+- [references/tone.md](references/tone.md) §3 "YouTube 제목" 분기 — 후크 허용·거짓 낚시 금지
+- 여행·라이프스타일 제목이면 [references/signals-youtube.md](references/signals-youtube.md) §7 "research-37 선택 압력 게이트"를 반드시 적용
 
 **이름 모드 (app-name · product-name)**
-- `references/signals-naming.md` — 네이밍 신호 6종 + 점수 산식
-- `references/naming-categories.md` — 10개 카테고리 + Divergent-Convergent 흐름
+- [references/signals-naming.md](references/signals-naming.md) — 네이밍 신호 6종 + 점수 산식
+- [references/naming-categories.md](references/naming-categories.md) — 10개 카테고리 + Divergent-Convergent 흐름
 
 공통 문서와 선택한 모드에 해당하는 문서만 먼저 읽는다.
 

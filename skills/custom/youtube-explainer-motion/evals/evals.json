@@ -1,0 +1,36 @@
+[
+  {
+    "skills": [
+      "youtube-explainer-motion"
+    ],
+    "query": "캡슐커피와 드립커피 비용 차이를 설명 컷으로 만들어줘.",
+    "files": [],
+    "expected_behavior": [
+      "객체 관계 컷인지 데이터 차트 컷인지 먼저 정한다",
+      "수치의 출처가 없으면 숫자를 지어내지 않고 요청한다",
+      "1920×1080, 30fps, H.264로 만든다"
+    ]
+  },
+  {
+    "skills": [
+      "youtube-explainer-motion"
+    ],
+    "query": "설명 컷 세 개를 연달아 쓸 거야.",
+    "files": [],
+    "expected_behavior": [
+      "컷마다 다른 장면 유형을 쓴다",
+      "한 컷에는 결론 하나만 담는다"
+    ]
+  },
+  {
+    "skills": [
+      "youtube-explainer-motion"
+    ],
+    "query": "자막이 들어갈 거라 아래쪽이 가려질 수 있어.",
+    "files": [],
+    "expected_behavior": [
+      "화면 아래 18%를 비워 둔다",
+      "렌더한 프레임으로 겹침과 잘림을 확인한다"
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "skills": [
+      "marketing-skills"
+    ],
+    "query": "SaaS 가격 페이지 방문은 많은데 결제를 안 해. 뭐부터 고칠까?",
+    "files": [],
+    "expected_behavior": [
+      "표에서 cro 등 맞는 하위 스킬을 1~3개만 고른다",
+      "고른 하위 스킬의 SKILL.md를 실제로 읽고 진행한다",
+      "지원 파일은 필요한 것만 읽는다"
+    ]
+  },
+  {
+    "skills": [
+      "marketing-skills"
+    ],
+    "query": "경쟁사 세 곳의 가격과 기능을 조사해줘.",
+    "files": [],
+    "expected_behavior": [
+      "조사용 competitor-profiling을 고른다",
+      "공개 비교 페이지를 만드는 competitors와 구분한다"
+    ]
+  },
+  {
+    "skills": [
+      "marketing-skills"
+    ],
+    "query": "CTR이 무슨 뜻이야?",
+    "files": [],
+    "expected_behavior": [
+      "하위 스킬을 읽지 않고 바로 답한다"
+    ]
+  }
+]

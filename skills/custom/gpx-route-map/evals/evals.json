@@ -1,0 +1,37 @@
+[
+  {
+    "skills": [
+      "gpx-route-map"
+    ],
+    "query": "~/trips/alps.gpx로 여행 경로 지도 만들어줘.",
+    "files": [],
+    "expected_behavior": [
+      "GPX 내용을 대화에 붙이지 않고 파일 경로를 스크립트에 넘긴다",
+      "한국어 포스터 라벨에는 --locale ko를 쓰고, 지도 지명까지 바뀐다고 말하지 않는다",
+      "출력 파일이 만들어졌는지 확인하고 경로를 알린다"
+    ]
+  },
+  {
+    "skills": [
+      "gpx-route-map"
+    ],
+    "query": "지도에 GPS가 튀어서 바다를 가로지르는 직선이 생겼어.",
+    "files": [],
+    "expected_behavior": [
+      "--max-jump-meters로 비정상적인 점프를 걸러 다시 만든다",
+      "원본 GPX를 덮어쓰지 않는다"
+    ]
+  },
+  {
+    "skills": [
+      "gpx-route-map"
+    ],
+    "query": "위성 사진 배경으로 바꿔줘. 토큰은 설정 안 했어.",
+    "files": [],
+    "expected_behavior": [
+      "satellite 테마를 선택한다",
+      "MAPBOX 키가 필요하다고 알린다",
+      "키 값을 출력하거나 채팅에 붙여 달라고 하지 않는다"
+    ]
+  }
+]

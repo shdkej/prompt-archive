@@ -1,0 +1,38 @@
+[
+  {
+    "skills": [
+      "context-pack"
+    ],
+    "query": "SAM-123 작업용 컨텍스트 팩 만들어줘.",
+    "files": [],
+    "expected_behavior": [
+      "기존 Pack의 요청·범위·route가 같은지 먼저 확인하고 같으면 재사용한다",
+      "관련 route만 확인한다",
+      "결과를 Knowledge Lab의 logs/context-packs/ 아래에 저장하고 경로를 알린다",
+      "Pack 요청만으로 본 작업을 시작하지 않는다"
+    ]
+  },
+  {
+    "skills": [
+      "context-pack"
+    ],
+    "query": "Pack 상태가 ready로 나왔으니 문서는 다 읽은 거지?",
+    "files": [],
+    "expected_behavior": [
+      "ready는 문서를 읽었다는 뜻이 아니라고 답한다",
+      "Pack이 가리키는 원문을 실제로 읽어야 한다고 안내한다"
+    ]
+  },
+  {
+    "skills": [
+      "context-pack"
+    ],
+    "query": "Pack 생성 결과에 no-wiki-match가 나왔어. 여기서 멈춰야 해?",
+    "files": [],
+    "expected_behavior": [
+      "no-wiki-match만으로 작업을 막지 않는다",
+      "검색 도구 자체가 실패한 preflight_failed와 구분한다",
+      "찾지 못한 맥락을 찾은 것처럼 쓰지 않는다"
+    ]
+  }
+]

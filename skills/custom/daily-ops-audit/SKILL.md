@@ -35,4 +35,4 @@ sed -n '1,/^## 2026-11-27 적용·검증 기록/p' source/openclaw-system/docs/r
 
 ## 의도한 종료
 
-2026-12-08 사용자 요청으로 Office 상태 수집은 종료했다. office-live.json·office-activity.json의 갱신 중단, 제거한 office-activity 타이머 및 Office에 의존하던 일별 아웃풋/원격 활동 미수집은 의도한 종료다. Office 피드·타이머·상태 발행을 재생성하거나 복구 이슈로 등록하지 않는다. 나머지 System/Loop 수집과 감사는 유지한다.
+Office 상태 수집은 종료된 상태다. office-live.json·office-activity.json의 갱신 중단, 제거된 office-activity 타이머 및 Office에 의존하던 일별 아웃풋/원격 활동 미수집은 의도한 종료다. Office 피드·타이머·상태 발행을 재생성하거나 복구 이슈로 등록하지 않는다. 나머지 System/Loop 수집과 감사는 유지한다.

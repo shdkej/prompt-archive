@@ -35,7 +35,7 @@ description: "상단 훅·하단 시리즈 표기는 고정하고 중앙 콘텐�
 
 ## 기준 편집 파일
 
-`/home/ubuntu/workspace/video-automation/remotion-map/designs/richard-sapper-carousel/richard-sapper-carousel.pen`은 이 스킬의 **고정 셸 릴스 기준 예시**입니다. 현재 기준 훅은 `좋은 디자인은 / 왜 말을 아낄까?`이며, 새 주제 작업은 이 `.pen`과 같은 폴더의 `index.html`을 함께 복제해 시작합니다. 상·하단 검은 여백, 두 줄 훅, 낮은 중앙 창, 설명컷의 흰 격자 도식은 유지하고 중앙 증거와 훅만 새 주제에 맞게 바꿉니다. `.pen`과 웹뷰는 문구·장면 순서·CTA를 항상 함께 수정합니다.
+`$WORKSPACE/video-automation/remotion-map/designs/richard-sapper-carousel/richard-sapper-carousel.pen`은 이 스킬의 **고정 셸 릴스 기준 예시**입니다. 현재 기준 훅은 `좋은 디자인은 / 왜 말을 아낄까?`이며, 새 주제 작업은 이 `.pen`과 같은 폴더의 `index.html`을 함께 복제해 시작합니다. 상·하단 검은 여백, 두 줄 훅, 낮은 중앙 창, 설명컷의 흰 격자 도식은 유지하고 중앙 증거와 훅만 새 주제에 맞게 바꿉니다. `.pen`과 웹뷰는 문구·장면 순서·CTA를 항상 함께 수정합니다. `$WORKSPACE`는 이 PC에서 `/home/sam/workspace`, OpenClaw 서버에서 `/home/ubuntu/workspace`입니다.
 
 ## 결과 계약
 
@@ -104,6 +104,8 @@ description: "상단 훅·하단 시리즈 표기는 고정하고 중앙 콘텐�
 
 ## 입력 예시
 
+이 스킬 폴더에서 실행한다. Python 3와 Pillow, `ffmpeg`, Noto Sans CJK 글꼴(`fonts-noto-cjk`)이 필요하다. 빠진 것이 있으면 스크립트가 이름을 알리고 멈춘다.
+
 ```bash
 python3 scripts/render_fixed_shell_short.py \
   --screens portrait.png,explainer-01.png,product.png,explainer-02.png,end.png \
@@ -113,6 +115,8 @@ python3 scripts/render_fixed_shell_short.py \
   --bottom-label '미니멀 모으기 1/100' \
   --output out/short.mp4
 ```
+
+참조 캔버스의 디자인을 바꿀 때만 [`scripts/render_structural_calm_reference.py`](scripts/render_structural_calm_reference.py)로 `references/structural-calm-reference.png`를 다시 만든다. 이 명령은 기존 PNG를 덮어쓴다.
 
 ## 검수
 

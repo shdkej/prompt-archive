@@ -1,0 +1,38 @@
+[
+  {
+    "skills": [
+      "fixed-shell-shorts"
+    ],
+    "query": "리처드 사퍼 주제로 고정 프레임 숏츠 만들어줘.",
+    "files": [],
+    "expected_behavior": [
+      "렌더 전에 훅 약속·대조·증거·해소·행동의 5줄 비트 시트를 쓴다",
+      "훅 후보를 2개 이상 만들고 하나를 고른다",
+      "상·하단 문구와 테두리를 모든 컷에서 같은 위치로 유지한다",
+      "승인 없이 공개 게시하지 않는다"
+    ]
+  },
+  {
+    "skills": [
+      "fixed-shell-shorts"
+    ],
+    "query": "컷이 바뀔 때마다 전체 화면이 천천히 줌인되게 해줘.",
+    "files": [],
+    "expected_behavior": [
+      "전체 프레임과 상·하단 셸을 움직이지 않는 규칙과 충돌한다고 알린다",
+      "중앙 콘텐츠 안의 절제된 변화로 대안을 제시한다"
+    ]
+  },
+  {
+    "skills": [
+      "fixed-shell-shorts"
+    ],
+    "query": "render_fixed_shell_short.py를 돌리니 Missing dependencies: ffmpeg라고 나와.",
+    "files": [],
+    "expected_behavior": [
+      "ffmpeg가 설치되지 않아 렌더 전에 멈춘 것이라고 설명한다",
+      "필요한 패키지 설치 방법을 안내한다",
+      "영상이 완성됐다고 말하지 않는다"
+    ]
+  }
+]
