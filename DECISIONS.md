@@ -228,7 +228,7 @@ UX에는 충분한 사고 시간을 쓴다. 사용자의 실제 상황과 대안
 | 이미지 업로드 | 사진·스크린샷·생성 이미지 업로드와 문서 이미지 링크는 [media-upload](skills/custom/media-upload/SKILL.md)를 따른다. 원본은 `original`, 가공 산출물은 `derived`로 보관하고 URL을 확인한 뒤 연결한다. |
 | 브랜드·UX | 새 프로젝트에서 Marketer는 [브랜드 기준](BRAND.md)을 먼저 적용한다. UI는 선택지를 줄이고 같은 동작에 같은 표현을 쓰며 의미가 드러나는지 확인한다. |
 | 문서 | 소유권은 역할 열에 적고 1인칭 절 제목은 피한다. 자원 목록에는 기준일과 정본 링크를 둔다. Obsidian 접기는 `> [!example]- 제목`을 쓴다. 집계용 TODO 표시는 원본 셀에만 둔다. |
-| 공용 스킬 | 파일 경로는 스킬 디렉터리 기준으로 해석하고 프로젝트 가상환경 밖에서도 의존성이 충족되는지 실행해 본다. 스킬을 작성할 때 [Claude 공식 작성 가이드](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)를 확인하고, 대표 요청으로 적용 전후 결과를 비교해 피드백을 반영한다. |
+| 공용 스킬 | 파일 경로는 스킬 디렉터리 기준으로 해석하고 프로젝트 가상환경 밖에서도 의존성이 충족되는지 실행해 본다. 스킬을 작성할 때 [Claude 공식 작성 가이드](https://platform.claude.com/docs/ko/agents-and-tools/agent-skills/best-practices)를 확인하고, 대표 요청으로 적용 전후 결과를 비교해 피드백을 반영한다. |
 | 리스크 대장 | 해소된 문제는 이력을 남기고 오탐은 목록에서 제거한다. |
 | Git 충돌 | 병합 후 양쪽 원본과 전체 diff를 대조해 의도한 변경이 모두 남았는지 확인한다. |
 | cmux | `ping`의 `PONG`과 출력의 `Error:`·`not_found:`를 확인한다. `read-screen`에는 `--surface`를 준다. 프롬프트가 미제출 입력처럼 보이면 새 입력을 보내 판별한다. OS 알림은 `osascript display notification`으로 보내고 필요하면 `trigger-flash`·`afplay`를 보조로 쓴다. |
