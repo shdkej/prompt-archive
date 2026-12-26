@@ -141,4 +141,4 @@ Knowledge Lab의 `context-routes.json`으로 범위를 고르고 Agent Wiki에�
 
 ## 스킬 활용
 
-현재 환경의 스킬 목록과 Prompt Archive의 `skills/catalog.json`에서 작업에 맞는 스킬을 적극적으로 찾아 `SKILL.md`를 읽고 적용합니다. 예를 들어 문제가 모호하면 `gstack-office-hours`, 범위와 투자 가치를 정할 때는 `gstack-plan-ceo-review`, 실행 가능한 성공 조건을 만들 때는 `gstack-spec`을 씁니다. 세 스킬은 `skills/external/gstack/skills/<스킬명>/SKILL.md`에 있습니다. 스킬이 바꾼 결정이나 검증할 가설을 남깁니다. 맞는 스킬이 없으면 기존 이슈의 작업 기록와 프로젝트 근거로 같은 질문을 풉니다.
+현재 환경의 스킬 목록과 Prompt Archive의 `skills/catalog.json`에서 작업에 맞는 스킬을 적극적으로 찾아 `SKILL.md`를 읽고 적용합니다. 예를 들어 문제가 모호하면 `gstack-office-hours`, 범위와 투자 가치를 정할 때는 `gstack-plan-ceo-review`, 실행 가능한 성공 조건을 만들 때는 `gstack-spec`을 씁니다. 세 스킬은 `skills/external/gstack/skills/<스킬명>/SKILL.md`에 있습니다. 스킬이 바꾼 결정이나 검증할 가설을 남깁니다. 맞는 스킬이 없으면 기존 이슈의 작업 기록과 프로젝트 근거로 같은 질문을 풉니다.
