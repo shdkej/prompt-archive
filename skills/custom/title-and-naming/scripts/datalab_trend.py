@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-네이버 데이터랩 검색어트렌드 → keyword-title 스킬용 Velocity/Direction 신호.
+네이버 데이터랩 검색어트렌드 → title-and-naming 스킬용 Velocity/Direction 신호.
 
-종속성 0 (표준 라이브러리만). keyword-title 스킬의 콘텐츠/유튜브 모드가
+종속성 0 (표준 라이브러리만). title-and-naming 스킬의 콘텐츠/유튜브 모드가
 Velocity·Direction을 LLM 추정 대신 실측으로 교체할 때 호출한다.
 
 키가 없으면 ok=false 를 반환하고, 스킬은 기존 LLM 추론으로 fallback 한다.
@@ -12,7 +12,7 @@ Velocity·Direction을 LLM 추정 대신 실측으로 교체할 때 호출한다
 
 키 위치 (우선순위):
   1) 환경변수 NAVER_CLIENT_ID / NAVER_CLIENT_SECRET
-  2) skills/custom/keyword-title/.env  (NAVER_CLIENT_ID=... / NAVER_CLIENT_SECRET=...)
+  2) skills/custom/title-and-naming/.env  (NAVER_CLIENT_ID=... / NAVER_CLIENT_SECRET=...)
 
 출력: JSON (stdout). 신호는 0.0~1.0 으로 정규화되어 signals-*.md 산식에 바로 투입.
 """
@@ -36,6 +36,9 @@ def load_keys():
         return cid, secret
     # .env fallback (스킬 디렉토리 기준)
     env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.exists():
+        # git pull은 Git에서 제외된 .env를 옮기지 않으므로 이전 폴더에 남은 키도 읽는다.
+        env_path = env_path.parent.parent / "keyword-title" / ".env"
     if env_path.exists():
         for line in env_path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
@@ -129,7 +132,7 @@ def main():
                 {
                     "ok": False,
                     "reason": "no_api_key",
-                    "hint": "NAVER_CLIENT_ID/SECRET 환경변수 또는 skills/custom/keyword-title/.env 필요. "
+                    "hint": "NAVER_CLIENT_ID/SECRET 환경변수 또는 skills/custom/title-and-naming/.env 필요. "
                     "키 없으면 스킬은 LLM 추론(signals 기본값)으로 진행.",
                 },
                 ensure_ascii=False,

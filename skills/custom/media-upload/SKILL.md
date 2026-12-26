@@ -1,9 +1,9 @@
 ---
-name: image-upload
+name: media-upload
 description: 사진·스크린샷·생성 이미지·짧은 여행 MP4를 Cloudflare에 업로드하고 공개 URL을 검증·기록한다. 설명 없이 올린 사진, 사진 분류(추억 기록·회고 관찰·반복 인사이트·적용 후보), 스크린타임·수면·지출·건강·습관 캡처 기록, 파일 링크화, 문서에 넣을 이미지 URL, 일일 트래킹용 여행 미디어 보존 요청에 사용한다.
 ---
 
-# Image Upload
+# Media Upload
 
 **목차**
 

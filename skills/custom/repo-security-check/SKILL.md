@@ -1,5 +1,5 @@
 ---
-name: download-check
+name: repo-security-check
 description: GitHub 저장소를 복제하거나 릴리스 파일을 받을 때, 외부 에이전트 스킬을 설치·갱신할 때 다운로드 전에 출처와 실행 경로의 큰 위험 신호를 확인한다.
 ---
 

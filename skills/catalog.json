@@ -28,15 +28,19 @@
       ]
     },
     {
-      "path": "skills/custom/download-check",
+      "path": "skills/custom/repo-security-check",
       "scope": "shared",
       "openclaw": [
-        "skills/download-check"
+        "skills/repo-security-check"
       ],
       "codex": [
         {
-          "name": "download-check",
-          "path": "skills/custom/download-check"
+          "name": "repo-security-check",
+          "path": "skills/custom/repo-security-check",
+          "previous_binding": {
+            "name": "download-check",
+            "path": "skills/custom/download-check"
+          }
         }
       ]
     },
@@ -78,28 +82,36 @@
       ]
     },
     {
-      "path": "skills/custom/image-upload",
+      "path": "skills/custom/media-upload",
       "scope": "shared",
       "openclaw": [
-        "skills/image-upload"
+        "skills/media-upload"
       ],
       "codex": [
         {
-          "name": "image-upload",
-          "path": "skills/custom/image-upload"
+          "name": "media-upload",
+          "path": "skills/custom/media-upload",
+          "previous_binding": {
+            "name": "image-upload",
+            "path": "skills/custom/image-upload"
+          }
         }
       ]
     },
     {
-      "path": "skills/custom/keyword-title",
+      "path": "skills/custom/title-and-naming",
       "scope": "shared",
       "openclaw": [
-        "skills/keyword-title"
+        "skills/title-and-naming"
       ],
       "codex": [
         {
-          "name": "keyword-title",
-          "path": "skills/custom/keyword-title"
+          "name": "title-and-naming",
+          "path": "skills/custom/title-and-naming",
+          "previous_binding": {
+            "name": "keyword-title",
+            "path": "skills/custom/keyword-title"
+          }
         }
       ]
     },
@@ -117,15 +129,19 @@
       ]
     },
     {
-      "path": "skills/custom/hook-check",
+      "path": "skills/custom/hooking-point-check",
       "scope": "shared",
       "openclaw": [
-        "skills/hook-check"
+        "skills/hooking-point-check"
       ],
       "codex": [
         {
-          "name": "hook-check",
-          "path": "skills/custom/hook-check"
+          "name": "hooking-point-check",
+          "path": "skills/custom/hooking-point-check",
+          "previous_binding": {
+            "name": "hook-check",
+            "path": "skills/custom/hook-check"
+          }
         }
       ]
     },

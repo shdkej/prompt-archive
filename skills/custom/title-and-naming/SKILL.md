@@ -1,9 +1,9 @@
 ---
-name: keyword-title
+name: title-and-naming
 description: 주제·경험·초안에서 유입 키워드와 제목 후보를 뽑는다. 블로그 제목, Threads 첫 줄, 유튜브 제목·썸네일 카피 또는 앱·제품·기능 이름 후보를 요청할 때 사용한다.
 ---
 
-# Keyword & Title
+# Title & Naming
 
 **목차**
 

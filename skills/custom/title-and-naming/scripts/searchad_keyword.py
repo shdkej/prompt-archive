@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-네이버 검색광고 키워드도구 API → keyword-title 콘텐츠 모드용 절대 검색량 + 연관 키워드.
+네이버 검색광고 키워드도구 API → title-and-naming 콘텐츠 모드용 절대 검색량 + 연관 키워드.
 
 데이터랩(상대값 0~100)과 달리 **월 절대 검색량 + 경쟁도(compIdx)**를 준다.
 콘텐츠 모드(blog·threads)의 Searchability·LongTail 신호를 절대값으로 보강하고,
@@ -11,7 +11,7 @@
 사용:
   python3 searchad_keyword.py --keywords "신혼여행,세계여행" [--related 10]
 
-키 위치 (우선순위): 환경변수 → skills/custom/keyword-title/.env
+키 위치 (우선순위): 환경변수 → skills/custom/title-and-naming/.env
   NAVER_SEARCH_ACCESS_LICENSE
   NAVER_SEARCH_SECRET_KEY
   NAVER_SEARCH_CUSTOMER_ID   ← 검색광고 > 도구 > API 사용관리 의 고객 ID(숫자)
@@ -40,6 +40,9 @@ def load_keys():
     if all(vals.values()):
         return vals
     env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.exists():
+        # git pull은 Git에서 제외된 .env를 옮기지 않으므로 이전 폴더에 남은 키도 읽는다.
+        env_path = env_path.parent.parent / "keyword-title" / ".env"
     if env_path.exists():
         for line in env_path.read_text(encoding="utf-8").splitlines():
             line = line.strip()

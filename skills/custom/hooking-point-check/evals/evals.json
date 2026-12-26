@@ -1,7 +1,7 @@
 [
   {
     "skills": [
-      "hook-check"
+      "hooking-point-check"
     ],
     "query": "이 릴스 첫 문장 봐줘: '물건을 줄이는 5가지 방법'",
     "files": [],
@@ -14,7 +14,7 @@
   },
   {
     "skills": [
-      "hook-check"
+      "hooking-point-check"
     ],
     "query": "이거 더 경험담처럼 바꿔줘: '미니멀하게 살면 편하다'",
     "files": [],
@@ -25,7 +25,7 @@
   },
   {
     "skills": [
-      "hook-check"
+      "hooking-point-check"
     ],
     "query": "Threads 첫 줄인데 잘 터진 Threads 글이랑 비교해줘.",
     "files": [],

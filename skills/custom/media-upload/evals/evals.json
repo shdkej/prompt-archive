@@ -1,7 +1,7 @@
 [
   {
     "skills": [
-      "image-upload"
+      "media-upload"
     ],
     "query": "이 사진 원본 그대로 올리고 링크 줘.",
     "files": [],
@@ -13,7 +13,7 @@
   },
   {
     "skills": [
-      "image-upload"
+      "media-upload"
     ],
     "query": "여행 영상 5초짜리 mp4야. 올려줘.",
     "files": [],
@@ -25,7 +25,7 @@
   },
   {
     "skills": [
-      "image-upload"
+      "media-upload"
     ],
     "query": "(설명 없이 사진 한 장만 첨부)",
     "files": [],

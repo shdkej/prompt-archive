@@ -8,7 +8,7 @@ gather
 .vibe-ready/
 .env
 **/.env
-skills/custom/keyword-title/outputs/
+skills/custom/title-and-naming/outputs/
 skills/custom/daily-news/output/
 __pycache__/
 *.pyc

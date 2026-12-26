@@ -259,7 +259,7 @@ Threads (가설)          블로그 (합)
 
 ## 키워드와 제목
 
-글을 쓸 때 다음 단계에서 [keyword-title 스킬](skills/custom/keyword-title/SKILL.md)을 사용한다.
+글을 쓸 때 다음 단계에서 [title-and-naming 스킬](skills/custom/title-and-naming/SKILL.md)을 사용한다.
 
 | 상황 | 호출 시점과 선택 기준 |
 | --- | --- |

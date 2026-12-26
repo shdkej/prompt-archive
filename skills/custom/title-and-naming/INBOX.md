@@ -1,4 +1,4 @@
-# keyword-title Inbox
+# title-and-naming Inbox
 
 **목차** · [Inbox](#inbox) · [Processing](#processing) · [Done](#done)
 

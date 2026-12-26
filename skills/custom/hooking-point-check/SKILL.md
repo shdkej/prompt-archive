@@ -1,5 +1,5 @@
 ---
-name: hook-check
+name: hooking-point-check
 description: 내 첫 문장(후킹)을 실제로 잘 터진 문구와 비교해 무엇이 다른지 알려주고 그렇게 고쳐 쓴다. 후킹 검사, 첫 줄 점검, 릴스·Threads·카드뉴스 도입 문구나 영상 제목 비교를 요청할 때 사용한다.
 ---
 
@@ -67,4 +67,4 @@ Threads는 조회수를 공개하지 않아 들어가지 않는다. Instagram은
 ## 관련
 
 - 유튜브 제목 사례 분석: [references/video-title-study.md](references/video-title-study.md)
-- 주제에서 제목 후보를 새로 뽑는 일은 `keyword-title`, 게시 후 지표 판독은 `content-feedback-loop`
+- 주제에서 제목 후보를 새로 뽑는 일은 `title-and-naming`, 게시 후 지표 판독은 `content-feedback-loop`

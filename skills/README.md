@@ -32,14 +32,14 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 ### 콘텐츠·미디어
 
 - 매일 AI 뉴스 메일·GeekNews 뉴스레터의 톤과 형식, 채팅 피드백 반영 — [daily-news](custom/daily-news/SKILL.md). OpenClaw main의 03:30 크론이 읽는다.
-- 키워드·제목·이름 후보 생성 — [keyword-title](custom/keyword-title/SKILL.md)
-- SNS 첫 문장(후킹) 게시 전 점검 — [hook-check](custom/hook-check/SKILL.md)
+- 키워드·제목·이름 후보 생성 — [title-and-naming](custom/title-and-naming/SKILL.md)
+- SNS 첫 문장(후킹) 게시 전 점검 — [hooking-point-check](custom/hooking-point-check/SKILL.md)
 - 고정 프레임의 세로 쇼츠 제작 — [fixed-shell-shorts](custom/fixed-shell-shorts/SKILL.md)
 - 미니멀 모으기 릴스 스토리보드 — [minimal-collection-reels](custom/minimal-collection-reels/SKILL.md)
 - 발행 후 콘텐츠 피드백 루프와 지표 스냅샷 판독 — [content-feedback-loop](custom/content-feedback-loop/SKILL.md)
 - 유튜브용 가로 설명 컷 제작 — [youtube-explainer-motion](custom/youtube-explainer-motion/SKILL.md)
 - 한 주의 산출물로 김노즈·미모 주제·후킹 후보 5개를 뽑고 고른 것만 대본 작성 — [weekly-episode](custom/weekly-episode/SKILL.md). Hermes 예약이 월요일에 실행한다.
-- 사진·짧은 여행 영상 업로드 — [image-upload](custom/image-upload/SKILL.md)
+- 사진·짧은 여행 영상 업로드 — [media-upload](custom/media-upload/SKILL.md)
 
 ### 회고·워크플로우
 
@@ -54,7 +54,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 - 일일 운영 감사와 와처 처리 — [daily-ops-audit](custom/daily-ops-audit/SKILL.md). OpenClaw main의 05:00 크론이 읽는다.
 - Knowledge Lab 리뷰·린트 — [knowledge-lab-review](custom/knowledge-lab-review/SKILL.md). OpenClaw main의 05:00 크론이 읽는다.
-- GitHub 저장소·외부 스킬 다운로드 전 보안 점검 — [download-check](custom/download-check/SKILL.md)
+- GitHub 저장소·외부 스킬 다운로드 전 보안 점검 — [repo-security-check](custom/repo-security-check/SKILL.md)
 - 디스크 정리 후보와 영향 점검 — [disk-cleanup-audit](custom/disk-cleanup-audit/SKILL.md)
 - GPX 경로 지도 생성 — [gpx-route-map](custom/gpx-route-map/SKILL.md)
 
@@ -62,7 +62,7 @@ OpenClaw 번들·플러그인 패키지의 스킬, Codex `.system`, 설치 캐�
 
 사용자가 스킬을 지명하면 그 선택을 따른다. 자동 선택할 때는 카탈로그의 역할·설치 범위 안에서 요청과 산출물에 맞는 **직접 제작 스킬(`custom/`) 후보와 해당 `SKILL.md`를 먼저 검토**하고, 적합한 스킬을 사용한다. 해당 작업을 다루는 직접 제작 스킬이 없거나 기능이 부족한 부분에는 **외부 스킬(`external/` 및 도구 제공 스킬)**을 사용한다. 이 순서는 모든 OpenClaw 워크스페이스와 Codex·Claude에 공통으로 적용한다. 관련 없는 직접 제작 스킬을 억지로 사용하거나 다른 역할의 전용 스킬까지 설치·실행하지 않는다.
 
-- **직접 제작**에는 사용자의 작업을 위해 자체 개발한 `daily-news`, `image-upload`, `keyword-title`, `workflow-master`가 있다. 예를 들어 Threads 첫 줄 후보를 만드는 요청에는 `keyword-title`을 먼저 사용한다.
+- **직접 제작**에는 사용자의 작업을 위해 자체 개발한 `daily-news`, `media-upload`, `title-and-naming`, `workflow-master`가 있다. 예를 들어 Threads 첫 줄 후보를 만드는 요청에는 `title-and-naming`을 먼저 사용한다.
 - **외부**에는 외부 프로젝트에서 가져온 스킬과 도구 제공자가 배포한 스킬이 있다. `marketing-skills:*`, `agent-reach`, Hallmark, OpenPencil, Blender 스킬, gstack, Superpowers 등이 해당한다. 외부 원본을 로컬에서 수정한 경우에도 원래 출처를 따른다.
 
 새 스킬의 출처는 제작 이력이나 원본 패키지를 기준으로 확인한다. 설치 경로와 카탈로그의 빈 `upstream` 값만으로 직접 제작 우선권을 부여하지 않는다.
@@ -137,7 +137,7 @@ Claude는 `--targets claude`로 선택한다. 기존 `~/.claude/TDD.md`는 통�
 
 ## 경로 이동 때 로컬 파일·호출자 확인
 
-`git pull`과 링크 설치는 Git에서 제외된 로컬 파일을 새 원본으로 옮기지 않는다. `skills/keyword-title/.env`·`outputs/`, `skills/daily-news/output/`처럼 분리 전 폴더에 남은 파일이 있는지 확인하고 대응하는 `skills/custom/<스킬명>/`으로 이전한다. 이동 전 비공개 백업을 만들고 대상이 이미 있으면 내용을 비교해 보존·병합한다. 내용·권한 보존과 새 경로의 Git 제외 여부를 확인하며 인증 값·개인 출력물을 커밋하거나 출력하지 않는다. `.env` 파일 존재와 로컬 키 로딩 성공은 실제 외부 API 인증 성공과 구분한다.
+`git pull`과 링크 설치는 Git에서 제외된 로컬 파일을 새 원본으로 옮기지 않는다. `skills/custom/keyword-title/.env`·`outputs/`(현재 이름은 `title-and-naming`), `skills/daily-news/output/`처럼 분리 전 폴더에 남은 파일이 있는지 확인하고 대응하는 `skills/custom/<스킬명>/`으로 이전한다. 이동 전 비공개 백업을 만들고 대상이 이미 있으면 내용을 비교해 보존·병합한다. 내용·권한 보존과 새 경로의 Git 제외 여부를 확인하며 인증 값·개인 출력물을 커밋하거나 출력하지 않는다. `.env` 파일 존재와 로컬 키 로딩 성공은 실제 외부 API 인증 성공과 구분한다.
 
 스킬 본문·보조 문서·스크립트·크론의 경로도 함께 확인한다. 스크립트 내부 지원 파일은 `Path(__file__).resolve()` 기준으로 찾고, 다른 스킬은 카탈로그의 실제 원본을 참조한다. 운영 데이터·가상환경 경로는 소유 워크스페이스에 유지한다. OpenClaw 크론은 `openclaw cron list --all --json`으로 읽고 `cron edit`으로 필요한 payload 경로만 수정한 뒤 재조회한다. 일정·활성 상태·소유 에이전트·발송 설정을 대조하며, 경로 검사만을 위해 실제 예약 작업을 실행하지 않는다.
 

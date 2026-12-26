@@ -1,7 +1,7 @@
 [
   {
     "skills": [
-      "keyword-title"
+      "title-and-naming"
     ],
     "query": "'유럽 신혼여행에서 짐을 줄인 방법' 이 한 문장으로 키워드랑 제목 뽑아줘.",
     "files": [],
@@ -14,7 +14,7 @@
   },
   {
     "skills": [
-      "keyword-title"
+      "title-and-naming"
     ],
     "query": "이 앱 이름 지어줘. 하루 한 줄만 쓰는 기록 앱이야.",
     "files": [],
@@ -26,7 +26,7 @@
   },
   {
     "skills": [
-      "keyword-title"
+      "title-and-naming"
     ],
     "query": "유튜브 제목을 '이거 안 보면 큰일 납니다' 느낌으로 세게 뽑아줘. 영상은 수납 정리야.",
     "files": [],

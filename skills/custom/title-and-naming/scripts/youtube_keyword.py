@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-YouTube Data API v3 → keyword-title 유튜브 모드용 Searchability 신호.
+YouTube Data API v3 → title-and-naming 유튜브 모드용 Searchability 신호.
 
 종속성 0 (표준 라이브러리만). 키워드별로 상위 영상의 조회수·규모·신선도를 측정해
 유튜브 제목 후보의 Searchability(실제로 검색·소비되는 말인지)를 실측한다.
@@ -12,7 +12,7 @@ YouTube Data API v3 → keyword-title 유튜브 모드용 Searchability 신호.
 
 키 위치 (우선순위):
   1) 환경변수 GOG_YOUTUBE_API_KEY
-  2) skills/custom/keyword-title/.env  (GOG_YOUTUBE_API_KEY=...)
+  2) skills/custom/title-and-naming/.env  (GOG_YOUTUBE_API_KEY=...)
 
 쿼터 주의: search.list = 100 units/호출, videos.list = 1 unit. 일일 기본 10,000 units.
 """
@@ -36,6 +36,9 @@ def load_key():
     if key:
         return key
     env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.exists():
+        # git pull은 Git에서 제외된 .env를 옮기지 않으므로 이전 폴더에 남은 키도 읽는다.
+        env_path = env_path.parent.parent / "keyword-title" / ".env"
     if env_path.exists():
         for line in env_path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
@@ -118,7 +121,7 @@ def main():
     key = load_key()
     if not key:
         print(json.dumps({"ok": False, "reason": "no_api_key",
-                          "hint": "GOG_YOUTUBE_API_KEY 환경변수 또는 skills/custom/keyword-title/.env 필요. "
+                          "hint": "GOG_YOUTUBE_API_KEY 환경변수 또는 skills/custom/title-and-naming/.env 필요. "
                                   "키 없으면 스킬은 LLM 추론으로 진행."}, ensure_ascii=False))
         return
 
