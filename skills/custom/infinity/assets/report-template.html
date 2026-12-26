@@ -8,6 +8,7 @@
   - <section class="page">는 하나뿐이고 A4 한 장(794x1123px)이다. 넘치면 문장과 행을 덜어낸다.
   - 결론 → 정할 것 하나 → 핵심 근거 → 사례·비교 → 내 일에 적용 → 바뀌는 조건·모르는 것 → 출처.
   - 초안·샘플·시안처럼 볼 결과물이 있으면 사례·비교 자리에 <div class="sample">로 싣는다.
+  - A4 아래 <section class="record">는 역할별 의견과 작업 기록이다. 이미지에는 나오지 않는다.
   - 쓰지 않는 블록은 지운다. 이 주석과 {{...}}는 남기지 않는다.
 -->
 <title>{{TITLE}}</title>
@@ -45,12 +46,19 @@
   .sample{border:1px solid var(--line); border-radius:12px; padding:13px 18px; white-space:pre-line;}
   .page img{max-width:100%; max-height:380px; object-fit:contain; display:block;}
   .src{margin-top:auto; padding-top:10px; border-top:1px solid var(--line); font-size:11.5px; line-height:1.5; color:var(--ink2);}
+  .record{width:794px; margin:0 auto 24px; padding:32px 44px; background:var(--canvas); font-size:14px; line-height:1.65;}
+  .record h2{font-size:18px; margin-bottom:10px;}
+  .record h3{font-size:15px; margin-top:16px;}
+  .record div+div{margin-top:32px;}
+  .record table{font-size:13px; line-height:1.55;}
+  .record tbody th{width:120px;}
   @media (max-width:700px){
+    .record{width:auto; padding:28px 20px;}
     .page{width:auto; min-height:0; margin:0 0 12px; padding:32px 20px;}
     h1{font-size:27px;} .opts,.cols{grid-template-columns:1fr;}
   }
   @page{size:A4; margin:0;}
-  @media print{body{background:#fff; print-color-adjust:exact; -webkit-print-color-adjust:exact;} .page{margin:0; break-after:page;} .page:last-child{break-after:auto;}}
+  @media print{.record{width:auto; margin:0;} body{background:#fff; print-color-adjust:exact; -webkit-print-color-adjust:exact;} .page{margin:0; break-after:page;} .page:last-child{break-after:auto;}}
 </style>
 </head>
 <body>
@@ -98,6 +106,32 @@
 
   <div class="src" data-part="sources"><p>출처: {{<a href="...">이름</a> · 무엇을 확인했는지}}</p></div>
 
+</section>
+
+<section class="record">
+  <div data-part="roles">
+    <h2>역할별 의견</h2>
+    <h3>Planner 관점</h3><p>{{문제를 어떻게 보고 따져서 어떤 결론을 냈는지 3~5줄}}</p>
+    <h3>Developer 관점</h3><p>{{...}}</p>
+    <h3>Marketer 관점</h3><p>{{...}}</p>
+    <h3>Operator 관점</h3><p>{{...}}</p>
+  </div>
+  <div data-part="log">
+    <h2>작업 기록</h2>
+    <table><tbody>
+      <tr><th>문제</th><td>{{무엇이 왜 안 됐는지, 확인된 원인}}</td></tr>
+      <tr><th>해결방안</th><td>{{고른 방법과 이유, 버린 대안}}</td></tr>
+      <tr><th>결과</th><td>{{숫자·사례, 확인하지 못한 것}}</td></tr>
+      <tr><th>산출물</th><td>{{final 경로}}</td></tr>
+      <tr><th>커밋·URL</th><td>{{repo@sha와 원격 확인, 라이브 위치}}</td></tr>
+      <tr><th>검증</th><td>{{검토 판정, 테스트·렌더·라이브 확인}}</td></tr>
+      <tr><th>승인</th><td>{{등급, 근거로 삼은 신호와 범위}}</td></tr>
+      <tr><th>지표</th><td>{{결과와 다음 판단. 근거가 없으면 보류와 이유}}</td></tr>
+      <tr><th>분류</th><td>{{프로젝트 · 작업 유형 · 주제}}</td></tr>
+      <tr><th>실행 방식</th><td>{{방식·복잡도·세션 ID, 교차 검토 여부와 이유, 사용한 스킬}}</td></tr>
+      <tr><th>남은 위험</th><td>{{...}}</td></tr>
+    </tbody></table>
+  </div>
 </section>
 
 </body>

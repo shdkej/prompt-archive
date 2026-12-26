@@ -18,7 +18,9 @@ from pathlib import Path
 VOID = {"meta", "img", "br", "hr", "link", "input", "col", "source", "wbr"}
 COMMON_PARTS = ("answer", "decide", "findings", "apply")
 RESEARCH_PARTS = ("cases", "unknown", "sources")
-# Bookkeeping the reader cannot use. It belongs in the issue's result comment.
+# Role opinions and the work log, kept in <section class="record"> below the A4 page.
+RECORD_PARTS = ("roles", "log")
+# Bookkeeping the reader cannot use on the A4 page. It belongs in the record section.
 INTERNAL = {
     "로컬 경로": r"/home/|/tmp/|\b(?:work|final|outputs)/\S+",
     "검증 기록": r"\bRed\b|\bPASS\b|validate_\w+|\.csv\b.*판정|matrix\.\w+",
@@ -33,6 +35,7 @@ class ReportParser(HTMLParser):
         self.version: str | None = None
         self.stack: list[tuple[str, str | None]] = []
         self.pages = 0
+        self.record_depth: int | None = None
         self.parts: dict[str, list[str]] = {}
         self.items: dict[str, int] = {}
         self.links: set[str] = set()
@@ -44,13 +47,15 @@ class ReportParser(HTMLParser):
             self.version = values.get("data-infinity-report")
         if tag == "section" and "page" in (values.get("class") or "").split():
             self.pages += 1
+        if tag == "section" and "record" in (values.get("class") or "").split() and self.record_depth is None:
+            self.record_depth = len(self.stack)
         part = values.get("data-part")
         if part:
             self.parts.setdefault(part, [])
         if tag in ("li", "tr"):
             for name in {p for _, p in self.stack if p}:
                 self.items[name] = self.items.get(name, 0) + 1
-        if tag == "a" and (values.get("href") or "").startswith("http"):
+        if tag == "a" and self.record_depth is None and (values.get("href") or "").startswith("http"):
             self.links.add(values["href"] or "")
         if tag not in VOID:
             self.stack.append((tag, part))
@@ -59,12 +64,15 @@ class ReportParser(HTMLParser):
         for index in range(len(self.stack) - 1, -1, -1):
             if self.stack[index][0] == tag:
                 del self.stack[index:]
+                if self.record_depth is not None and index <= self.record_depth:
+                    self.record_depth = None
                 break
 
     def handle_data(self, data: str) -> None:
         if any(tag in ("style", "script", "title") for tag, _ in self.stack):
             return
-        self.text.append(data)
+        if self.record_depth is None:
+            self.text.append(data)
         for name in {p for _, p in self.stack if p}:
             self.parts[name].append(data)
 
@@ -86,7 +94,7 @@ def check(html: str, kind: str = "research") -> list[str]:
     if re.search(r"{{.*?}}", html, flags=re.S):
         errors.append("채우지 않은 {{...}} 자리가 남음")
 
-    for name in COMMON_PARTS + (RESEARCH_PARTS if kind == "research" else ()):
+    for name in COMMON_PARTS + RECORD_PARTS + (RESEARCH_PARTS if kind == "research" else ()):
         if not squeeze(report.parts.get(name, [])):
             errors.append(f'빠진 내용: data-part="{name}"')
 
