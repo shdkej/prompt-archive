@@ -220,14 +220,14 @@ CMO와 프로젝트 오너가 책임 영역을 나누고, 한 산출물의 변�
 프로젝트별 브랜드는 **루트 브랜드**를 기반으로 파생됩니다.
 
 ```
-~/.claude/BRAND.md (루트 브랜드)
+prompt-archive/BRAND.md (루트 브랜드)
     ↓ 계승
 {project}/docs/product/BRAND.md (프로젝트 브랜드)
     ↓ 참조
 PRD.md, DESIGN_SYSTEM.md, MARKETING.md
 ```
 
-**루트 브랜드 위치:** `~/.claude/BRAND.md`
+**루트 브랜드 위치:** Prompt Archive의 [BRAND.md](../../BRAND.md)
 
 루트 브랜드가 없으면 프로젝트 시작 전 생성을 요청합니다.
 
