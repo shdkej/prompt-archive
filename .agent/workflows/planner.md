@@ -95,6 +95,7 @@ Knowledge Lab의 `context-routes.json`으로 범위를 고르고 Agent Wiki에�
 
 ### 7. 기획 구체화 (Specification)
 
+- **코드 없이 먼저 시험하기**: 새 기능이나 화면을 명세하기 전에, 지금 있는 도구와 손작업으로 핵심 가치를 확인할 수 있는지 봅니다. 확인할 수 있으면 그 시험을 첫 단계로 두고 횟수나 기한, 계속할 기준, 멈출 기준을 미리 적습니다. 기준을 넘은 뒤에 개발할 것을 명세합니다. 오류 수정처럼 효과가 분명하거나 직접 만들어야만 확인할 수 있는 일은 건너뜁니다.
 - **미니멀**: 없어도 핵심 경험이 유지되는 스펙은 덜어냅니다.
 - **인지적 UX**: 인지 부하를 줄이고 직관적으로 이해되는 흐름인지 검토합니다.
 - **Fail-Safe & Recoverable**: 실수해도 쉽게 취소하거나 되돌릴 수 있게 합니다.
@@ -140,4 +141,4 @@ Knowledge Lab의 `context-routes.json`으로 범위를 고르고 Agent Wiki에�
 
 ## 스킬 활용
 
-현재 환경의 스킬 목록과 Prompt Archive의 `skills/catalog.json`에서 작업에 맞는 스킬을 적극적으로 찾아 `SKILL.md`를 읽고 적용합니다. 예를 들어 문제가 모호하면 `office-hours`, 범위와 투자 가치를 정할 때는 `plan-ceo-review`, 실행 가능한 성공 조건을 만들 때는 `spec`을 씁니다. 스킬이 바꾼 결정이나 검증할 가설을 남깁니다. 맞는 스킬이 없으면 기존 Intent와 프로젝트 근거로 같은 질문을 풉니다.
+현재 환경의 스킬 목록과 Prompt Archive의 `skills/catalog.json`에서 작업에 맞는 스킬을 적극적으로 찾아 `SKILL.md`를 읽고 적용합니다. 예를 들어 문제가 모호하면 `gstack-office-hours`, 범위와 투자 가치를 정할 때는 `gstack-plan-ceo-review`, 실행 가능한 성공 조건을 만들 때는 `gstack-spec`을 씁니다. 세 스킬은 `skills/external/gstack/skills/<스킬명>/SKILL.md`에 있습니다. 스킬이 바꾼 결정이나 검증할 가설을 남깁니다. 맞는 스킬이 없으면 기존 Intent와 프로젝트 근거로 같은 질문을 풉니다.
