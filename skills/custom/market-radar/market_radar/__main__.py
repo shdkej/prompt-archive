@@ -1,4 +1,4 @@
-"""CLI: python -m market_radar <collect|verify|report|status> [options]
+"""CLI: python -m market_radar <collect|verify|report|status|phrases prepare|phrases verify> [options]
 
 Run from the skill folder (or set PYTHONPATH to it). Runtime data goes to --home
 (default $MARKET_RADAR_HOME or ~/workspace/market-radar-data), never into the skill repo.
@@ -17,13 +17,15 @@ from pathlib import Path
 
 import yaml
 
+from . import phrases
 from .common import Paths, iso_week, load_env_file, migrate_flat_layout
 from .pipeline import batch_dir, collect, load_manifest, previous_week_report, report, verify
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="market_radar")
-    ap.add_argument("command", choices=["collect", "verify", "report", "status"])
+    ap.add_argument("command", choices=["collect", "verify", "report", "status", "phrases"])
+    ap.add_argument("action", nargs="?", choices=["prepare", "verify"], help="for phrases only")
     ap.add_argument("--config", default=os.environ.get("MARKET_RADAR_CONFIG"),
                     help="targets.yaml (default: <home>/config/targets.yaml)")
     ap.add_argument("--home", default=os.environ.get("MARKET_RADAR_HOME", "~/workspace/market-radar-data"))
@@ -33,6 +35,8 @@ def main(argv=None) -> int:
     ap.add_argument("--force", action="store_true",
                     help="re-collect a week that already has a manifest (deletes its batch outputs)")
     a = ap.parse_args(argv)
+    if (a.command == "phrases") != (a.action is not None):
+        ap.error("phrases needs prepare|verify; other commands take no action")
 
     load_env_file(a.env_file)
     home = Path(a.home).expanduser().resolve()
@@ -64,6 +68,21 @@ def main(argv=None) -> int:
 
 
 def _run(a, cfg: dict, all_paths: list[Paths]) -> int:
+    if a.command == "phrases":
+        out, code = [], 0
+        for paths in all_paths:
+            if not paths.week_file("raw").exists():
+                out.append({"cluster": paths.cluster, "skipped": "not collected"})
+                code = code or phrases.EXIT_SHORT
+                continue
+            if a.action == "prepare":
+                out.append({"cluster": paths.cluster, **phrases.prepare(paths)})
+                continue
+            result, rc = phrases.verify(paths)
+            out.append({"cluster": paths.cluster, **result})
+            code = code or rc
+        print(json.dumps({"week": all_paths[0].week, "clusters": out}, ensure_ascii=False, indent=2))
+        return code
     if a.command == "collect":
         out, todo, refused = [], [], 0
         for paths in all_paths:

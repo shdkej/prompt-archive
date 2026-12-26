@@ -71,6 +71,25 @@ $MARKET_RADAR_HOME/           # 운영 데이터 (저장소 밖, 서버의 소�
 
 에이전트가 2~3단계를 못 마쳐도 4단계는 실행한다. 답하지 않은 재시도는 DLQ로 정리되고 리포트는 `DEGRADED`가 된다.
 
+## 고객 언어 모으기
+
+"고객이 좋다·힘들다고 말한 표현을 모아 달라"는 요청에 씁니다. `collect`로 모은 그 주 원문에서 문장을 고르고 코드가 원문과 대조합니다. `collect`가 만든 불편 추출용 `batches/`는 채우지 않아도 됩니다.
+
+```bash
+$PY -m market_radar collect --cluster minimal_routine
+$PY -m market_radar phrases prepare --cluster minimal_routine   # data/phrases/<주>/batch_NN.input.json
+# 배치를 번호 순으로 읽고 batch_NN.output.json을 씁니다
+$PY -m market_radar phrases verify --cluster minimal_routine    # bank.md, bank.jsonl
+```
+
+출력 형식은 `{"items":[{"source_id","polarity","exact_quote","gloss_ko"}]}`입니다.
+
+- `like`는 글쓴이가 좋았다·도움 됐다·편해졌다고 말한 문장, `struggle`은 힘들다·안 된다·반복해서 실패한다고 말한 문장입니다.
+- 홍보·판매·뉴스·농담·남 얘기는 빼고, 인용은 한 글자도 바꾸지 않습니다. 영어는 `gloss_ko`에 60자 안으로 옮깁니다. URL은 쓰지 않습니다.
+- 100개 이상이고 좋다·힘들다가 각 30개 이상이면 종료 코드 0, 아니면 10입니다. 모자라면 기준을 낮추지 말고 실제 개수를 보고합니다.
+- 코드가 거르는 것은 원문에 없는 문장, 중복, 출처 없는 행입니다. 좋다·힘들다 분류가 맞는지는 사람이 봅니다. 댓글의 `title`은 부모 글 제목이라 고객 말로 치지 않습니다.
+- 수집 원문과 목록은 저장소에 커밋하지 않습니다.
+
 ## 사람의 주간 검토
 
 - 리포트 항목의 `- [ ] keep`을 유용하면 `[x]`로 바꾼다. 다음 주 리포트가 소스별 keep 비율을 집계한다. 쓸모없는 소스를 줄이는 근거다.
