@@ -2,7 +2,7 @@
 
 **목차** · [Inbox](#inbox) · [Processing](#processing) · [Done](#done)
 
-> 더 이상 쓰지 않는 대기열이며 과거 처리 이력만 보관한다. 새 시드는 여기에 쌓지 않고 [SKILL.md](SKILL.md#infinity와의-관계)를 따른다.
+> 더 이상 쓰지 않는 대기열이며 과거 처리 이력만 보관한다. 새 시드는 여기에 쌓지 않는다.
 
 ## Inbox
 
