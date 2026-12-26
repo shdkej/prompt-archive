@@ -87,7 +87,7 @@
 | 프로젝트 구현·구조·테스트·배포 | 해당 저장소의 `AGENTS.md`·README. 구현 설계는 [TECH_SPEC.md](TECH_SPEC.md), 등록 프로젝트의 담당·이력 연결은 `/home/ubuntu/workspace/projects/PROJECTS.md`에서 해당 프로젝트 문서로 이동 |
 | 사용자 보고·에이전트 인계의 상세 형식이나 일일 운영 절차를 다룰 때 | [채팅·보고·인계 가이드](WRITING.md#채팅보고인계-가이드)의 해당 절. 일반 답변은 [핵심 행동 기준](#핵심-행동-기준)으로 시작 |
 
-사용자가 구매한 `minimalcollector.com`은 같은 소속의 앱에 서브도메인을 부여하는 대표 도메인입니다. 앱 주소를 정할 때는 Knowledge Lab의 [Minimal Collector 항목](https://github.com/shdkej/knowledge-lab/blob/main/source/openclaw-system/docs/SERVICE_REGISTRY.md#minimal-collector)을 확인합니다. 그 밖의 도메인 워크플로우·스킬·설계 가이드는 작업에 맞춰 [Prompt Archive 목차](README.md)에서 찾습니다.
+앱 주소를 정할 때는 Knowledge Lab의 [Minimal Collector 항목](../knowledge-lab/source/openclaw-system/docs/SERVICE_REGISTRY.md#minimal-collector)을 확인합니다. 표에 없는 가이드는 [Prompt Archive 목차](README.md)에서 찾습니다.
 
 ### 공용 스킬
 
