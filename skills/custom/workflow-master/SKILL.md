@@ -213,7 +213,8 @@ Linear SAM 팀 이슈로 처리하는 Infinity 작업은 [infinity 스킬](../in
 Infinity/Virtue 마케팅 작업(activation, onboarding, retention, monetization, positioning, AI value/proxy 등)을 처리할 때 workflow-master는 Marketer가 기존 마케팅 산출물을 먼저 학습하도록 지시합니다.
 
 - Marketer prompt에 반드시 관련 Linear 이슈의 결론 댓글, `outputs/managed/` 아래 선행 마케팅 산출물, 관련 Virtue `apps/web/docs/` 문서를 읽게 합니다.
-- 과거 이력 저장소 `shdkej/infinity`의 `artifacts/marketing-*`·`reports/marketing-*`는 필요한 선행 작업이 있을 때만 읽습니다. 그 저장소에 `MARKETING_LEARNINGS.md`가 있으면 Marketer가 이 파일을 1순위로 읽게 합니다. 이 파일은 report 원문보다 높은 우선순위의 현재 마케팅 판단 원장입니다.
+- 과거 이력 저장소 `shdkej/infinity`의 `artifacts/marketing-*`·`reports/marketing-*`는 필요한 선행 작업이 있을 때만 읽습니다.
+- Marketer는 OpenClaw 서버의 `/home/ubuntu/.openclaw/workspace-marketing/MARKETING_LEARNINGS.md`를 1순위로 읽습니다. CMO가 소유하는 이 파일은 report 원문보다 높은 우선순위의 현재 마케팅 판단 원장입니다. 접근할 수 없는 환경이면 읽지 못했다고 기록합니다.
 - 새 산출물은 선행 산출물의 기준을 "계승"하거나 "수정"하는 방식으로 작성하게 하고, 충돌/변경 지점은 따로 표시하게 합니다.
 - Marketer가 반복 기준을 발견하면 `MARKETING_LEARNINGS.md`, `~/.claude/DECISIONS.md`, 또는 프로젝트 운영 문서에 승격할 후보를 반환하게 합니다.
 - 마케팅 report에는 `계승한 기준`, `이번에 새로 배운 것`, `다음 작업에 넘길 규칙`, `MARKETING_LEARNINGS.md 승격 후보` 섹션을 포함하게 합니다.

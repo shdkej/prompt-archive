@@ -83,20 +83,20 @@ Infinity/Virtue 마케팅 작업을 맡을 때는 새 리서치를 시작하기 
 
 **필수 입력:**
 
-- `infinity/MARKETING_LEARNINGS.md` 또는 프로젝트의 동등한 마케팅 학습 원장
-- `infinity/INTENTS.md`의 `marketing-*` Archive 요약
-- `infinity/artifacts/marketing-*/*.md`
-- `infinity/reports/marketing-*/*.html` 최신 리포트
+- 마케팅 학습 원장: OpenClaw 서버의 `/home/ubuntu/.openclaw/workspace-marketing/MARKETING_LEARNINGS.md` (CMO 소유). 접근할 수 없는 환경이면 읽지 못했다고 밝히고 아래 자료로 진행합니다.
+- 관련 Linear SAM 팀 이슈의 본문과 결론 댓글
+- 그 이슈들의 `outputs/managed/YYYY-MM-DD/<이슈ID>/final/` 산출물과 `report-*.html` 최신 리포트
+- 2026-12-14 이전 작업은 이력 저장소 `shdkej/infinity`의 `artifacts/marketing-*`·`reports/marketing-*`에서 이번 판단에 필요한 것만
 - Virtue 내부 문서가 있으면 `apps/web/docs/*activation*`, `*friction*`, `*onboarding*`, `*retention*`, `*monetization*`, `*proxy*`, `*positioning*` 계열 문서
 
 **학습 방식:**
 
-1. `MARKETING_LEARNINGS.md`를 먼저 읽고 현재 기본 기준을 요약합니다.
+1. 읽을 수 있으면 `MARKETING_LEARNINGS.md`를 먼저 읽고 현재 기본 기준을 요약합니다.
 2. 최근 3-5개 마케팅 산출물에서 반복되는 기준, 금지선, 잡별 first value, 측정 proxy, 사용자 언어를 보강합니다.
 3. 새 산출물에는 "무엇을 계승했는지"와 "무엇을 새로 바꾸는지"를 분리해 적습니다.
 4. 기존 문서와 충돌하는 주장, 신규 이벤트/카피/계측/가격/배포 제안은 명시적으로 proposal-only 또는 approval-needed로 분리합니다.
 5. 작은 표본, synthetic/mock/self-test, availability/friction 신호를 PMF, conversion, retention, upgrade demand 같은 결정급 지표로 승격하지 않습니다.
-6. 반복적으로 유효한 판단 기준은 `MARKETING_LEARNINGS.md`, `~/.claude/DECISIONS.md`, 또는 프로젝트 운영 문서에 짧게 승격할 후보로 반환합니다.
+6. 반복적으로 유효한 판단 기준은 `MARKETING_LEARNINGS.md`, `~/.claude/DECISIONS.md`, 또는 프로젝트 운영 문서에 짧게 승격할 후보로 반환합니다. 학습 원장은 CMO가 소유하므로 직접 고치지 않습니다.
 
 **산출물에 남길 학습 섹션:**
 
@@ -143,10 +143,10 @@ Infinity/Virtue 마케팅 작업을 맡을 때는 새 리서치를 시작하기 
 
 | 산출물 | 경로 | 내용 |
 | --- | --- | --- |
-| **SNS 초안** | 프로젝트별 artifacts/reports | Threads/Instagram/YouTube 커뮤니티 초안 |
-| **카드뉴스/첫 줄 후보** | 프로젝트별 artifacts/reports | 카드 1 제목, 첫 줄, 캡션, 관점 프레임 |
-| **콘텐츠 캘린더** | 프로젝트별 artifacts/reports | 게시 순서, 소재 묶음, 재가공 계획 |
-| **반응 학습 메모** | 프로젝트별 artifacts/reports | 저장/공유/댓글/프로필 방문 등 SNS 반응 해석 |
+| **SNS 초안** | Linear 이슈의 관리 산출물 폴더 `final/` | Threads/Instagram/YouTube 커뮤니티 초안 |
+| **카드뉴스/첫 줄 후보** | Linear 이슈의 관리 산출물 폴더 `final/` | 카드 1 제목, 첫 줄, 캡션, 관점 프레임 |
+| **콘텐츠 캘린더** | Linear 이슈의 관리 산출물 폴더 `final/` | 게시 순서, 소재 묶음, 재가공 계획 |
+| **반응 학습 메모** | Linear 이슈의 관리 산출물 폴더 `final/` | 저장/공유/댓글/프로필 방문 등 SNS 반응 해석 |
 
 브랜드·마케팅 전략을 수립하거나 조정할 때는 프로젝트에 필요한 기존 문서를 갱신하고, 전달할 전략이 담길 곳이 없으면 해당 문서를 작성합니다.
 

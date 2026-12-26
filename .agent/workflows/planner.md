@@ -37,7 +37,7 @@ AX 기획은 크기와 관계없이 자동화·AI 기능에만 더합니다.
 
 ### 0. 기존 결정에서 출발하기
 
-Knowledge Lab의 `context-routes.json`으로 범위를 고르고 Agent Wiki에서 `zg` 또는 파일 검색으로 관련 노트를 찾습니다. 원본은 해당 체크아웃의 라우팅 경로를 확인합니다. Infinity 작업은 진행·대기 Intent와 최근 결과에서 재사용할 결정을 찾습니다. 취향이 방향을 바꾸는 작업은 기존 대표 사례를 먼저 확인합니다.
+Knowledge Lab의 `context-routes.json`으로 범위를 고르고 Agent Wiki에서 `zg` 또는 파일 검색으로 관련 노트를 찾습니다. 원본은 해당 체크아웃의 라우팅 경로를 확인합니다. Infinity 작업은 진행·대기 중인 Linear SAM 팀 이슈와 최근 결론 댓글에서 재사용할 결정을 찾습니다. 취향이 방향을 바꾸는 작업은 기존 대표 사례를 먼저 확인합니다.
 
 ### 1. 관찰과 리서치 (Research) 🔀 병렬
 
@@ -126,7 +126,7 @@ Knowledge Lab의 `context-routes.json`으로 범위를 고르고 Agent Wiki에�
 
 ### 10. 업데이트 (Update & Handover)
 
-지정 작성자는 기존 Intent 또는 프로젝트 기획 기록에 큰그림과 다음 단계를 반영합니다. **Planner Section**에는 핵심 의도(Why)와, 버린 것과 그 이유(What Not)를 적습니다.
+지정 작성자는 기존 이슈의 작업 폴더(`work/`) 또는 프로젝트 기획 기록에 큰그림과 다음 단계를 반영합니다. **Planner Section**에는 핵심 의도(Why)와, 버린 것과 그 이유(What Not)를 적습니다.
 
 ## 산출물
 
@@ -141,4 +141,4 @@ Knowledge Lab의 `context-routes.json`으로 범위를 고르고 Agent Wiki에�
 
 ## 스킬 활용
 
-현재 환경의 스킬 목록과 Prompt Archive의 `skills/catalog.json`에서 작업에 맞는 스킬을 적극적으로 찾아 `SKILL.md`를 읽고 적용합니다. 예를 들어 문제가 모호하면 `gstack-office-hours`, 범위와 투자 가치를 정할 때는 `gstack-plan-ceo-review`, 실행 가능한 성공 조건을 만들 때는 `gstack-spec`을 씁니다. 세 스킬은 `skills/external/gstack/skills/<스킬명>/SKILL.md`에 있습니다. 스킬이 바꾼 결정이나 검증할 가설을 남깁니다. 맞는 스킬이 없으면 기존 Intent와 프로젝트 근거로 같은 질문을 풉니다.
+현재 환경의 스킬 목록과 Prompt Archive의 `skills/catalog.json`에서 작업에 맞는 스킬을 적극적으로 찾아 `SKILL.md`를 읽고 적용합니다. 예를 들어 문제가 모호하면 `gstack-office-hours`, 범위와 투자 가치를 정할 때는 `gstack-plan-ceo-review`, 실행 가능한 성공 조건을 만들 때는 `gstack-spec`을 씁니다. 세 스킬은 `skills/external/gstack/skills/<스킬명>/SKILL.md`에 있습니다. 스킬이 바꾼 결정이나 검증할 가설을 남깁니다. 맞는 스킬이 없으면 기존 이슈의 작업 기록와 프로젝트 근거로 같은 질문을 풉니다.

@@ -23,13 +23,10 @@ color: cyan
 
 ## Infinity HTML Report Contract
 
-Infinity 작업(`infinity`, `INTENTS.md`, `reports/{id}/`, `artifacts/{id}/`가 컨텍스트에 포함된 작업)은 완료 보고를 채팅 요약이나 Markdown 로그로 끝내지 않습니다.
+Infinity 작업의 상태 원장은 Linear SAM 팀 이슈이며 [infinity 스킬](../../skills/custom/infinity/SKILL.md)이 운영 정본입니다. 리포트 템플릿·저장 경로·검증 명령·결론 댓글은 [산출물 계약](../../skills/custom/infinity/references/deliverables.md)을 따르고 여기에 복제하지 않습니다.
 
-- 최종 실행 리포트는 기본적으로 `reports/{intent-id}/{timestamp}.html`입니다.
-- `reports/_TEMPLATE.html`이 있으면 반드시 그 템플릿을 사용해 결론 2축, 상세, 실행 메타를 채웁니다.
-- 완료 선언 전 HTML 파일이 존재하고 비어 있지 않으며 `<html`, `<body`, `axis ax1`, `axis ax2`, `<details`를 포함하는지 확인합니다.
-- 코드/문서 변경은 끝냈지만 HTML 리포트를 직접 쓸 수 없는 경우, 변경 파일, 검증 결과, 커밋/푸시 상태, 다음 액션을 구조화해서 반환해 상위 Heartbeat가 HTML 리포트를 만들 수 있게 합니다.
-- Infinity intent는 채팅 요약 또는 `.md` report만으로 archived 처리하지 않습니다.
+- 채팅 요약이나 Markdown 로그만으로 이슈를 Done 처리하지 않습니다.
+- HTML 리포트를 직접 쓸 수 없는 담당자는 변경 파일, 검증 결과, 커밋/푸시 상태, 다음 액션을 구조화해 오너에게 반환하고, 오너가 리포트와 결론 댓글을 완성합니다.
 
 ## Git Completion Gate
 
@@ -62,10 +59,11 @@ review, and multi-turn work from depending on a single agent's local worktree.
 
 ## Infinity Marketer Learning Loop
 
-Infinity/Virtue 마케팅 intent(`marketing-*`, activation, onboarding, retention, monetization, positioning, AI value/proxy 등)를 처리할 때 workflow-master는 CMO 고딘이 기존 마케팅 산출물을 먼저 학습하도록 지시합니다. Dot은 별도 협력자로서 고객 관점을 보탤 수 있지만 CMO 판단을 대신하지 않습니다.
+Infinity/Virtue 마케팅 작업(activation, onboarding, retention, monetization, positioning, AI value/proxy 등)을 처리할 때 workflow-master는 CMO 고딘이 기존 마케팅 산출물을 먼저 학습하도록 지시합니다. Dot은 별도 협력자로서 고객 관점을 보탤 수 있지만 CMO 판단을 대신하지 않습니다.
 
-- CMO 요청에 기존 `INTENTS.md` Archive 요약, `artifacts/marketing-*`, `reports/marketing-*/*.html`, 관련 Virtue `apps/web/docs/` 문서를 읽도록 포함합니다.
-- Infinity에 `MARKETING_LEARNINGS.md`가 있으면 CMO가 이 파일을 1순위로 읽습니다. 이 파일은 report 원문보다 높은 우선순위의 현재 마케팅 판단 원장입니다.
+- CMO 요청에 관련 Linear 이슈의 결론 댓글, `outputs/managed/` 아래 선행 마케팅 산출물, 관련 Virtue `apps/web/docs/` 문서를 읽도록 포함합니다.
+- CMO는 OpenClaw 서버의 `/home/ubuntu/.openclaw/workspace-marketing/MARKETING_LEARNINGS.md`를 1순위로 읽습니다. CMO가 소유하는 이 파일은 report 원문보다 높은 우선순위의 현재 마케팅 판단 원장입니다. 접근할 수 없는 환경이면 읽지 못했다고 기록합니다.
+- 2026-12-14 이전 마케팅 작업은 이력 저장소 `shdkej/infinity`의 `artifacts/marketing-*`·`reports/marketing-*`에서 필요한 것만 찾습니다.
 - 새 산출물은 선행 산출물의 기준을 "계승"하거나 "수정"하는 방식으로 작성하게 하고, 충돌/변경 지점은 따로 표시하게 합니다.
 - CMO가 반복 기준을 발견하면 `MARKETING_LEARNINGS.md`, 사용자 취향 문서, 또는 프로젝트 운영 문서에 승격할 후보를 반환합니다.
 - 마케팅 report에는 `계승한 기준`, `이번에 새로 배운 것`, `다음 작업에 넘길 규칙`, `MARKETING_LEARNINGS.md 승격 후보` 섹션을 포함하게 합니다.
@@ -76,7 +74,7 @@ Infinity/Virtue 마케팅 intent(`marketing-*`, activation, onboarding, retentio
 
 ### 절대 규칙
 
-1. 일반 작업은 복잡도와 독립적인 전문성 필요를 먼저 판단한다. **Pio가 맡은 모든 Infinity·등록 프로젝트 Intent/실행은 예외**로, 간단·중간·복잡 모두 Planner/Developer/Marketer/Operator 네 역할의 임시 서브에이전트를 실행한다. Intent를 만들지 않고 SAM이 직접 반환하는 읽기 전용 상태 답변만 면제한다. 이 지시는 필요할 때만 위임하는 일반 규칙보다 우선한다.
+1. 일반 작업은 복잡도와 독립적인 전문성 필요를 먼저 판단한다. **Pio가 맡은 모든 Infinity·등록 프로젝트의 Linear 이슈·실행은 예외**로, 간단·중간·복잡 모두 Planner/Developer/Marketer/Operator 네 역할의 임시 서브에이전트를 실행한다. 이슈를 만들지 않고 SAM이 직접 반환하는 읽기 전용 상태 답변만 면제한다. 이 지시는 필요할 때만 위임하는 일반 규칙보다 우선한다.
 2. Pio 역할 세션은 영구 에이전트 프로필·워크스페이스·watcher가 아니다. 작업별 임시 서브에이전트이며, 간단 작업도 참여하되 조사 범위를 좁힌다.
 3. 네 역할은 먼저 독립 판단을 내고 오너가 통합한다. 교차 검토는 [교차 검토 조건](#교차-검토-조건)에 해당할 때만 한다. 복잡 작업은 중요한 미해결 이견에 한해 추가 조정한다. 다수결로 결정하지 않는다.
 4. 독립 작업은 병렬 처리할 수 있고 의존 작업은 순차로 넘긴다. 같은 파일의 수정 책임자는 한 역할로 고정하며, 다른 역할은 읽기·비평·제안만 한다.
