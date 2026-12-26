@@ -2,8 +2,7 @@
 
 **목차** · [Inbox](#inbox) · [Processing](#processing) · [Done](#done)
 
-> 처리 못한 시드 큐. `/keyword-title <시드>` 한 줄로 쌓는다.
-> Heartbeat이나 다음 작업 세션에서 위에서부터 하나씩 처리해 `outputs/`로 옮긴다.
+> 더 이상 쓰지 않는 대기열이며 과거 처리 이력만 보관한다. 새 시드는 여기에 쌓지 않고 [SKILL.md](SKILL.md#infinity와의-관계)를 따른다.
 
 ## Inbox
 

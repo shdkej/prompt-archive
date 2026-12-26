@@ -9,22 +9,28 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 
-ITEM_RE = re.compile(r"^\s*(?:#{1,3}\s*)?\d+\.\s+\S")
 SEPARATOR_RE = re.compile(r"^\s*---\s*$")
 ITEM_RE = re.compile(r"^\s*(?:#{1,3}\s*)?(\d+)\.\s+(\S.*)$")
-LINK_RE = re.compile(r"^\s*(?:링크|원문)\s*:\s*(https?://\S+)")
+MARKDOWN_LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)\s]*)\)")
+URL_RE = re.compile(r"https?://[^\s()<>\[\]]+")
+GEEKNEWS_HOSTS = {"news.hada.io", "www.news.hada.io"}
+
+
 def validate_geeknews_links(lines: list[str], errors: list[str]) -> None:
     for line_number, line in enumerate(lines, start=1):
-        link_match = LINK_RE.match(line)
-        if not link_match:
-            continue
-        url = link_match.group(1).rstrip(")],.")
-        parsed = urlparse(url)
-        if parsed.netloc.lower() not in {"news.hada.io", "www.news.hada.io"}:
-            continue
-        topic_id = parse_qs(parsed.query).get("id", [""])[0]
-        if not topic_id.isdigit():
-            errors.append(f"line {line_number}: GeekNews URL has no numeric topic id: {url}")
+        for label, url in MARKDOWN_LINK_RE.findall(line):
+            if label.strip().lower() == "geeknews" and urlparse(url).netloc.lower() not in GEEKNEWS_HOSTS:
+                errors.append(f"line {line_number}: GeekNews link does not point to news.hada.io: {url or '(empty)'}")
+
+        # 링크 표기 형식이 바뀌어도 검사를 건너뛰지 않도록 줄 안의 모든 URL을 본다.
+        for raw_url in URL_RE.findall(line):
+            url = raw_url.rstrip(".,")
+            parsed = urlparse(url)
+            if parsed.netloc.lower() not in GEEKNEWS_HOSTS:
+                continue
+            topic_id = parse_qs(parsed.query).get("id", [""])[0]
+            if not (topic_id.isascii() and topic_id.isdigit()):
+                errors.append(f"line {line_number}: GeekNews URL has no numeric topic id: {url}")
 
 
 def main() -> int:

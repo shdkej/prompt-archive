@@ -173,11 +173,12 @@ optional:
 ## 출력 후 자동 저장
 
 ```
-outputs/2026-05-14-{slug}.md
+outputs/YYYY-MM-DD-{slug}.md
 ```
 
 slug는 시드에서 핵심 명사 2~3개 추출 → kebab-case.
 같은 날 동일 slug면 `-2`, `-3` 자동 부여.
+Linear 이슈로 처리하는 작업은 위 경로 대신 [Infinity 산출물 경로](../infinity/references/deliverables.md#경로)에 저장한다.
 
 ---
 
@@ -197,16 +198,15 @@ slug는 시드에서 핵심 명사 2~3개 추출 → kebab-case.
 
 ## infinity와의 관계
 
-- 시드 처리 못하면 `INBOX.md`에 한 줄 추가하고 종료 (infinity 패턴).
-- Heartbeat이 깨어나면 `INBOX.md`에서 위에서부터 처리.
-- 처리 결과는 `outputs/`에 저장 + `INBOX.md`의 Done 섹션에 링크.
+- 시드를 처리하지 못하면 막힌 이유와 보강할 내용을 사용자에게 알리고 끝낸다. 별도 대기 파일에 쌓지 않는다.
+- 나중에 이어서 처리해 달라는 요청은 [infinity](../infinity/SKILL.md)로 Linear 이슈에 접수한다. 상태·결과 댓글·종료 기준도 그 스킬을 따른다.
 
 ---
 
 ## 측정 / 피드백 루프
 
 ### 콘텐츠 모드
-발행 후 사용자가 수동으로 `outputs/{slug}.md` 하단에 append:
+발행 후 사용자가 수동으로 `outputs/YYYY-MM-DD-{slug}.md` 하단에 append:
 - 발행일·매체·반응(좋아요/댓글/저장)·후속 인사이트
 
 ### 이름 모드 ★ 신규

@@ -1,6 +1,6 @@
 ---
 name: infinity
-description: Linear 기반 Infinity 작업 운영. 자유 형식 요청을 Linear 이슈로 접수(/infinity <요청>)하거나, 상태 조회(/infinity status)·승인(/infinity 승인)·실행(/infinity run)을 하거나, 지니가 Linear Todo 인박스를 처리·대기·종료할 때 사용한다. 접수 필드, 상태 대응, L0–L3 권한, 리서치 모드, 산출물·결론 댓글·종료 기준을 소유한다.
+description: Linear 기반 Infinity 작업을 접수·실행·대기·종료한다. 자유 형식 요청을 Linear 이슈로 접수(/infinity 요청 내용)하거나, 상태 조회(/infinity status)·승인(/infinity 승인)·실행(/infinity run)을 하거나, 지니가 Linear Todo 인박스를 처리할 때 사용한다. 접수 필드, 상태 대응, L0–L3 권한, 리서치 모드, 산출물·결론 댓글·종료 기준을 소유한다.
 ---
 
 # Infinity — Linear 기반 에이전트 작업 운영

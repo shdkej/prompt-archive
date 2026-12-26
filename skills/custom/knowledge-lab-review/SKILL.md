@@ -1,6 +1,6 @@
 ---
 name: knowledge-lab-review
-description: Use when Knowledge Lab 리뷰·놀리지랩 리뷰·KL 검토와 린트를 실행하거나 다시 돌리거나 고칠 때, 또는 05:00 KL 리뷰 크론이 실행될 때
+description: Knowledge Lab에 수집된 자료의 후보 선정·판정·링크·린트·게시 결과를 런북대로 검토하고 단계별로 보고한다. Knowledge Lab 리뷰·놀리지랩 리뷰·KL 검토와 린트를 실행하거나 다시 돌리거나 고칠 때, 05:00 KL 리뷰 크론이 실행될 때 사용한다.
 ---
 
 # Knowledge Lab 리뷰

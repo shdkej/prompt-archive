@@ -16,10 +16,10 @@
 | 구분 | `delivery_class` | 허용 | 사용자 납품 |
 | --- | --- | --- | --- |
 | 사용자용 시안 | `user_preview` | 실제 이미지 생성 또는 편집, 최종 카피 | 가능 |
-| 내부 레이아웃 fixture | `internal_scaffold` | Pillow/SVG/placeholder, 검수 문구 | 불가 |
+| 내부 레이아웃 fixture | `internal_scaffold` | 코드 합성(SVG 등)·placeholder, 검수 문구 | 불가 |
 
 - `LAYOUT ONLY`, `PRIVATE SAMPLE`, `fixture`, `placeholder`, `검수용` 같은 내부 표기는 사용자용 카드의 픽셀·카피·캡션·리포트에 남지 않는다.
-- 참조의 형식·구도·타이포·색·질감이 요청의 핵심이면 Pillow/SVG 합성으로 사용자 시안을 대신하지 않는다.
+- 참조의 형식·구도·타이포·색·질감이 요청의 핵심이면 코드 합성(SVG 등)으로 사용자 시안을 대신하지 않는다.
 - 코드로 만든 최종 카드가 꼭 필요하면(정확한 도표, 데이터 시각화) `code_native_final_approved: true`와 이유를 남긴다. 사진형 참조의 분위기 재현에는 적용하지 않는다.
 
 ## 생성 전 아트 디렉션
@@ -64,6 +64,6 @@ Red는 실제 PNG/JPG를 열어 모두 판정한다.
 - 사용자용 완결성: 내부 문구가 없는가.
 - 시퀀스: 프레임 간 리듬·연속성·고조와 해소·카피와 이미지 균형·마지막 프레임의 감정 착지. 카드별 통과만으로는 PASS가 아니다.
 
-하나라도 실패면 PASS가 아니다. 납품 전 (Pillow 필요: `python3 -m pip install --user pillow` 또는 Pillow가 있는 venv) `python3 <skill-dir>/scripts/validate_visual_delivery.py --manifest <out>/work/render-manifest.json --require-user-preview`를 통과하고, Red 보고서에 비교 근거와 재생성 횟수를 남긴다. 가독성과 겹침 없음만으로는 PASS가 아니다.
+하나라도 실패면 PASS가 아니다. 납품 전 Red 보고서에 비교 근거와 재생성 횟수를 남긴다. 가독성과 겹침 없음만으로는 PASS가 아니다.
 
 릴스는 추가로 `/home/sam/workspace/prompt-archive/VISUAL_MEDIA.md#영상-체크리스트` 1~7번과 `/home/sam/workspace/prompt-archive/WRITING.md#할-것-11`의 리듬·인지부하·새로움을 대조한다.

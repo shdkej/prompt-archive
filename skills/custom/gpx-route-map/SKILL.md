@@ -9,14 +9,16 @@ description: GPX 트랙이나 경로 XML을 Mapbox 지도 이미지로 렌더링
 
 사용자가 GPX/XML 경로 파일을 보내거나, 한 장짜리 경로 지도를 요청하거나, Mapbox로 경로를 렌더링할 수 있는지 묻거나, YouTube·Threads·일일 회고·세계 여행 추억용 여행 경로 비주얼을 원할 때 사용합니다.
 
-핵심 규칙: 큰 GPX XML을 채팅에 붙여넣거나 다시 읽지 마세요. `/home/ubuntu/.openclaw/media/inbound/` 아래의 로컬 파일 경로나 이미 저장된 GPX 경로를 우선 사용하고, 요약 수치와 출력 이미지만 보고합니다.
+핵심 규칙: 큰 GPX XML을 채팅에 붙여넣거나 다시 읽지 마세요. 첨부된 로컬 파일 경로(OpenClaw 서버는 `/home/ubuntu/.openclaw/media/inbound/`)나 이미 저장된 GPX 경로를 우선 사용하고, 요약 수치와 출력 이미지만 보고합니다.
 
 
 ## Canonical Files
 
-- Renderer: `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/content/render_gpx_mapbox_route.py`
-- Output root: `/home/sam/workspace/outputs/managed/YYYY-MM-DD/<이슈ID 또는 로컬 ID>/final/` (관리 산출물 규칙)
-- World travel ledger: `/home/ubuntu/workspace/knowledge-lab/source/openclaw-system/docs/projects/WORLD_TRAVEL_PROJECT.md`
+`$WORKSPACE`는 실행하는 곳의 작업 폴더다. 이 PC는 `/home/sam/workspace`, OpenClaw 서버는 `/home/ubuntu/workspace`다.
+
+- Renderer: `$WORKSPACE/knowledge-lab/source/openclaw-system/scripts/content/render_gpx_mapbox_route.py`
+- Output root: `$WORKSPACE/outputs/managed/YYYY-MM-DD/<이슈ID 또는 로컬 ID>/final/` (관리 산출물 규칙)
+- World travel ledger: `$WORKSPACE/knowledge-lab/source/openclaw-system/docs/projects/WORLD_TRAVEL_PROJECT.md`
 
 ## Workflow
 
@@ -26,9 +28,10 @@ description: GPX 트랙이나 경로 XML을 Mapbox 지도 이미지로 렌더링
 2. 스크립트로 렌더링합니다.
 
 ```bash
-python3 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/content/render_gpx_mapbox_route.py \
+WORKSPACE=/home/sam/workspace  # OpenClaw 서버: /home/ubuntu/workspace
+python3 "$WORKSPACE"/knowledge-lab/source/openclaw-system/scripts/content/render_gpx_mapbox_route.py \
   /path/to/source.gpx \
-  --out /home/sam/workspace/outputs/managed/YYYY-MM-DD/<id>/final/<slug>.png \
+  --out "$WORKSPACE"/outputs/managed/YYYY-MM-DD/<id>/final/<slug>.png \
   --theme atlas \
   --format poster \
   --locale ko \
@@ -50,6 +53,7 @@ python3 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/cont
 
 ## Notes
 
+- 렌더러는 Pillow를 쓴다. `python3 -c "import PIL"`이 실패하면 Pillow가 있는 가상환경의 Python으로 실행한다.
 - 로컬 환경에 `MAPBOX_API_KEY` 또는 `MAPBOX_ACCESS_TOKEN`이 필요합니다.
 - 스크립트는 중복/지터 포인트를 필터링하고, Mapbox URL 길이에 맞게 경로를 솎아내며, 거리를 계산하고, 이미지 옆에 `.txt` 메타데이터 파일을 작성합니다.
 - 포스터 출력은 기본적으로 더 큰 Mapbox 시작/끝 핀과 포스터 패널의 시작/끝 카드로 경로 종단점을 강조합니다.
