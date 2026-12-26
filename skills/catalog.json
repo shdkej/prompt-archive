@@ -604,17 +604,16 @@
     },
     {
       "path": "skills/external/grill-me",
-      "scope": "main",
+      "scope": "shared",
       "openclaw": [
-        "workspace/skills/grill-me"
+        "skills/grill-me"
       ],
       "codex": [
         {
           "name": "grill-me",
           "path": "skills/external/grill-me"
         }
-      ],
-      "agent": "main"
+      ]
     },
     {
       "path": "skills/custom/infinity",
