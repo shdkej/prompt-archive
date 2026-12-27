@@ -67,8 +67,10 @@ class DiaryTest(unittest.TestCase):
 
             def fake_run(output):
                 def _run(args, **kwargs):
-                    Path(args[args.index("-o") + 1]).write_text(output)
-                    return b""
+                    self.assertEqual(args[:2], ["claude", "-p"])
+                    self.assertEqual(args[args.index("--tools") + 1], "")
+                    self.assertIn("--no-session-persistence", args)
+                    return output.encode()
                 return _run
 
             valid = "- 06:00 — 상태 표시줄 수정 요청\n- 14:01~15:18 — 일지 동기화 주기 변경 요청\n- 16:00 (에이전트 ~16:40) — 점검 요청\n- 17:00~17:10 — [지니] SAM-1 점검 완료\n"
