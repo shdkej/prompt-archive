@@ -105,6 +105,7 @@ $PY -m market_radar phrases verify --cluster minimal_routine    # bank.md, bank.
 - 대상 변경은 `$MARKET_RADAR_HOME/config/targets.yaml`만 고친다. 형식은 `targets.example.yaml`을 따른다.
 - 에이전트가 한 번에 판정하는 양은 `max_llm_items_per_run`(기본 80)이다. 그중 `random_sample_share`(기본 0.3)는 층(서브레딧·게시판·검색어)별 무작위 표본이고, 나머지는 규칙 정규식 일치 글을 우선순위대로 채운다. 이번 주에 못 넣은 글은 본 것으로 기록하지 않아 다음 실행에서 다시 후보가 된다.
 - 클러스터에 `topic_required: true`를 두면 `description`이 판정 기준으로 들어가, 주제 밖 글은 불편이 있어도 "관련 없음"이 된다. 지금은 minimal_routine과 wellness에 켜 두었다(2026-12-28 사용자 요청).
+- 앱을 추가할 때는 `track_id`(App Store 앱 번호)를 함께 적는다. 이름 검색은 다른 앱을 첫 결과로 줄 수 있다(국내 "Strava"가 Nike Run Club으로 연결된 적이 있다). 앱이 많은 클러스터는 `app_store_reviews.max_items`로 리뷰 상한을 따로 둔다.
 - 테마 분류는 `theme_categories`로 고정한다. 키를 바꾸면 그 키의 주간 누적이 끊긴다.
 - 국내 커뮤니티는 `communities`에 둔다. 사이트는 `clien`, `svrforum`, `dcinside`, `disquiet`, 그리고 목록형 게시판인 `theqoo`, `instiz`, `ppomppu`, `ruliweb`, `dogdrip`, `bobaedream`, `inven`이다. 목록형 게시판은 `boards`에 게시판 id를 적는다. 루리웹은 `community/300147`처럼 구역과 번호를 함께 적는다. 댓글은 글 페이지 HTML에 들어 있는 사이트(인티, 뽐뿌, 루리웹, 개드립)에서만 같은 요청으로 함께 가져온다(`comments_per_post`, 기본 20, 10자 미만 제외). 더쿠, 보배드림, 인벤은 댓글을 다른 주소에서 스크립트로 불러오므로 본문만 가져온다. 날짜는 글 페이지에서 읽고, 기간 밖 글은 그때 버린다. 로그인해야 보이는 글은 건너뛴다. 더쿠 일상토크는 전부 로그인이 필요해서 대상이 아니다.
 - 수집기는 정직한 User-Agent를 쓰고, URL마다 robots.txt를 확인한다. 막힌 URL은 요청하지 않고 오류로 남긴다. 다음 사이트는 수집하지 않는다: 아이보스·퀘이사존(봇 확인 화면), 에펨코리아·네이트판·엠팍·네이버카페(robots.txt 차단). 차단을 우회하는 수집기(브라우저 위장, 헤드리스 브라우저)는 추가하지 않는다.

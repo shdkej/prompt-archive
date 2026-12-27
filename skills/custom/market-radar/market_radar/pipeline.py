@@ -72,7 +72,8 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
     if c.get("hacker_news"):
         results.append(F.fetch_hn(c["hacker_news"], http, per_cap))
     if c.get("app_store_reviews"):
-        results.append(F.fetch_app_store(c["app_store_reviews"], http, per_cap,
+        results.append(F.fetch_app_store(c["app_store_reviews"], http,
+                                         c["app_store_reviews"].get("max_items", per_cap),
                                          paths.state / "app_ids.json"))
     for feed in c.get("feeds", []):
         results.append(F.fetch_feed(feed, http, per_cap))

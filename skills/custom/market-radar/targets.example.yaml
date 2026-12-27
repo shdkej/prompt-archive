@@ -156,6 +156,7 @@ clusters:
     app_store_reviews:
       countries: ["kr", "us"]
       max_rating: 3
+      max_items: 300              # overrides max_raw_items_per_source for this source
       pages: 2
       targets:
         - { app_name: "Todoist" }
@@ -165,6 +166,18 @@ clusters:
         - { app_name: "one sec" }
         - { app_name: "투두메이트" }
         - { app_name: "마이루틴" }
+        - { app_name: "Goodnotes", track_id: 1444383602 }
+        - { app_name: "열품타", track_id: 1441909643 }
+        - { app_name: "Notion", track_id: 1232780281 }
+        - { app_name: "알라미", track_id: 1163786766 }
+        - { app_name: "네이버 캘린더", track_id: 592346243 }
+        - { app_name: "Obsidian", track_id: 1557175442 }
+        - { app_name: "Evernote", track_id: 281796108 }
+        - { app_name: "Brick", track_id: 6448794069 }
+        - { app_name: "Structured", track_id: 1499198946 }
+    feeds:                        # Discourse forums: latest topics (robots.txt checked 2026-12-28)
+      - { name: obsidian-forum, feed_url: "https://forum.obsidian.md/latest.rss" }
+      - { name: mac-power-users, feed_url: "https://talk.macpowerusers.com/latest.rss" }
     communities:
       - site: clien                 # 모두의공원: busy general board, the agent's random panel shows its yield
         boards: [park]
@@ -242,14 +255,28 @@ clusters:
     app_store_reviews:
       countries: ["kr", "us"]
       max_rating: 3
+      max_items: 300              # overrides max_raw_items_per_source for this source
       pages: 2
       targets:
         - { app_name: "AutoSleep" }
-        - { app_name: "Strava" }
         - { app_name: "Nike Run Club" }
         - { app_name: "Calm" }
         - { app_name: "코끼리 명상" }
         - { app_name: "인아웃 식단" }
+        - { app_name: "Oura", track_id: 1043837948 }
+        - { app_name: "MyFitnessPal", track_id: 341232718 }
+        - { app_name: "Garmin Connect", track_id: 583446403 }
+        - { app_name: "Lose It!", track_id: 297368629 }
+        - { app_name: "WHOOP", track_id: 933944389 }
+        - { app_name: "Cronometer", track_id: 1145935738 }
+        - { app_name: "Runna", track_id: 1594204443 }
+        - { app_name: "Sleep Cycle", track_id: 320606217 }
+        - { app_name: "플랜핏", track_id: 1511876936 }
+        - { app_name: "필라이즈", track_id: 1595472563 }
+        - { app_name: "번핏", track_id: 1503464984 }
+        - { app_name: "런데이", track_id: 1042937618 }
+    feeds:                        # Discourse forum: latest topics (robots.txt checked 2026-12-28)
+      - { name: intervals-icu, feed_url: "https://forum.intervals.icu/latest.rss" }
     communities:
       - site: clien
         boards: [park]
