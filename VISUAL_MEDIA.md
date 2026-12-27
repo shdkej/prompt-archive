@@ -67,7 +67,7 @@ Threads와 Instagram에서는 첫 이미지와 본문 첫 줄이 같은 선택�
 
 | 키 (`font` / `mood`) | 폰트 | 분위기·주 용도 | 제약·주의 |
 | --- | --- | --- | --- |
-| `chosun` / `serious` | 조선일보명조 (`ChosunNm.ttf`) | 진지한 서술·명조 강조 | 라이선스상 TTF 변환·수정 금지(웹 미리보기는 눈누 WOFF 사용) |
+| `chosun` / `serious` | 조선일보명조 (`ChosunNm.ttf`) | 진지한 서술·명조 강조 | 제목이든 부제든 길게 한 줄로만 쓴다. 짧은 문구나 여러 줄로 나눈 제목에는 쓰지 않는다(사용자 기준). 라이선스상 TTF 변환·수정 금지(웹 미리보기는 눈누 WOFF 사용) |
 | `grace` / `elegant` | 우아한세리프 (`GraceSerif-Regular/Bold`) | 우아한 세리프 제목·감성 컷 | 영문(A–Z, a–z)·`—` 없음. 스튜디오 렌더는 오류로 멈추고 썸네일 타이틀은 Pretendard로 폴백 |
 | `hippie` / `cute` | 히피체 (`Hippie-Regular`) | 귀여운·경쾌한 포인트 자막 | 기호 `·`·`—`·`₩` 없음. 빠진 글자 검사·폴백 동일 적용 |
 | `gamdasal` / `kitsch` | 감다살체 (`Gamdasal-Regular`) | 키치한·개성 강한 후킹 문구 | 한글 11,172자·영문·숫자·기본 기호 지원 |
