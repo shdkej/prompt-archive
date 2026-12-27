@@ -107,7 +107,7 @@
 
 ## 현재 예약 리마인더
 
-- 활성 작업: `Daily review reminder (KST 21:00)`, ID `0c2a1cd8-a108-4bbd-a978-9348a9b12152`, main·isolated, `0 21 * * *` / `Asia/Seoul`. 실제 설정은 `openclaw cron list --all --json`으로 재조회한다.
+- 활성 작업: `Daily review (21:00)`, ID `0c2a1cd8-a108-4bbd-a978-9348a9b12152`, main·isolated, `0 21 * * *` / `Asia/Seoul`. 실제 설정은 `openclaw cron list --all --json`으로 재조회한다.
 - Git의 KST 당일 메모를 사용자 잡상 입력으로 사용한다. 당일 메모가 있으면 마감 스킬의 회고·문서 연결, Spaced, 영수증 PNG, 회고 전용 캘린더(헤드라인·검증된 다음날 명언), 검수한 Threads 초안 전문을 별도 문서 없이 같은 Slack 스레드에 보내는 것까지 한 실행에서 처리한다. 이미 처리한 항목은 날짜·출처로 대조하고 누락만 보완한다. 당일 메모가 없거나 조회에 실패하면 짧은 리마인더만 보낸다. 일반 캘린더와 공개 발행은 제외한다.
 - 실행 전 Prompt Archive `LLM.md`, `DECISIONS.md`, `WRITING.md`의 「글과 댓글」·「회고」와 이 절을 읽는다. 카드 제작 전 `skills/custom/daily-review/references/card_layout.md` 전문을 읽는다.
 - 당일 구간은 Asia/Seoul 00:00부터 실행 시각까지다. 최근 24시간 활성 Slack·Telegram 세션 중 마지막 메시지가 당일인 대화만 읽으며 전체 목록·무작위 위키·다른 크론 상태를 탐색하지 않는다. 권한 오류·누락은 내부 근거로 남기고 없는 사실을 보충하지 않는다.
