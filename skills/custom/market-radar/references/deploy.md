@@ -62,7 +62,7 @@ $PY -m market_radar report
 
 - 일정: 매주 일요일 04:00, 시간대 `Asia/Seoul` (cron `0 4 * * 0`). 서버 기본 시간대가 UTC면 시간대 옵션을 반드시 지정한다.
 - 실행 에이전트: 공용 스킬을 읽을 수 있는 에이전트 하나. 영구 감시기를 따로 만들지 않는다.
-- 발송: 사용자가 승인한 채널 하나에 요약 줄과 A4 한 장 PNG를 보낸다. 마크다운 전문은 서버 파일 경로로 남긴다.
+- 발송: 사용자가 승인한 채널 하나에 요약 줄, A4 한 장 PNG, 판정한 글 전체 목록 PDF를 보낸다. 마크다운 전문은 서버 파일 경로로 남긴다.
 - 메시지(payload) 예시:
 
 ```text
@@ -72,7 +72,8 @@ MARKET_RADAR_HOME=/home/ubuntu/workspace/market-radar/data,
 MARKET_RADAR_ENV_FILE=/home/ubuntu/workspace/market-radar/.env,
 python은 /home/ubuntu/workspace/market-radar/venv/bin/python.
 SKILL.md의 "크론 실행 절차" 1~4단계를 순서대로 수행하고,
-report가 끝나면 클러스터마다 clusters/<클러스터>/reports/<주>.png(A4 한 장 요약 이미지)를
+report가 끝나면 클러스터마다 clusters/<클러스터>/reports/<주>.png(A4 한 장 요약 이미지)와
+<주>.posts.pdf(판정한 글 전체 목록)를
 승인된 Slack 채널에 message(action="upload-file")로 1회씩 올린다. 실패하면 그 사실을 답에 적는다.
 최종 답은 report가 출력한 요약 줄만 적는다. 설정 파일은 수정하지 않는다.
 ```

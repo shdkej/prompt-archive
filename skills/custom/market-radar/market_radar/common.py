@@ -75,6 +75,14 @@ class Paths:
         return self.reports / f"{self.week}.png"
 
     @property
+    def posts_html(self) -> Path:
+        return self.reports / f"{self.week}.posts.html"
+
+    @property
+    def posts_pdf(self) -> Path:
+        return self.reports / f"{self.week}.posts.pdf"
+
+    @property
     def summary(self) -> Path:
         return self.reports / f"{self.week}.summary.txt"
 

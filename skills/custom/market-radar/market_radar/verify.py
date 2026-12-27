@@ -40,6 +40,7 @@ def theme_categories(cluster_cfg: dict) -> list[dict]:
     return cats
 THEME_KEY = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+){0,7}$")
 SUMMARY_MAX = 120
+NOTE_MAX = 120
 QUOTE_MIN = {"ko": 10, "en": 20}
 QUOTE_MAX = 400
 CONTEXT_CHARS = 90
@@ -124,7 +125,11 @@ def verify_outputs(outputs: list[dict], inputs: dict[str, dict], wtp_patterns: l
         seen.add(sid)
         raw = inputs[sid]
         if not o["is_relevant"]:
-            irrelevant.append({"source_id": sid, "author_role": o["author_role"], **_sample(raw)})
+            row = {"source_id": sid, "author_role": o["author_role"], **_sample(raw)}
+            note = o.get("note_ko")  # optional: a missing or odd note never fails the row
+            if isinstance(note, str) and note.strip():
+                row["note_ko"] = " ".join(note.split())[:NOTE_MAX]
+            irrelevant.append(row)
             continue
         quote = o["exact_quote"]
         nq = normalize(quote)

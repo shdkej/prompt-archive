@@ -132,6 +132,8 @@ def _run(a, cfg: dict, all_paths: list[Paths]) -> int:
             elif r["png_detail"] != "ok":
                 print(f"{tag} PNG may be clipped (fit={r['png_detail']}); mention it when uploading",
                       file=sys.stderr)
+            if not r["posts_pdf"]:
+                print(f"{tag} posts PDF not produced: {r['posts_detail']}", file=sys.stderr)
         print("\n".join(parts), end="")
         return 0
     out = []

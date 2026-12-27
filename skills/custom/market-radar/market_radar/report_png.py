@@ -54,3 +54,20 @@ def render_png(html_path: Path, png_path: Path) -> tuple[bool, str]:
     if shot.returncode != 0 or not png_path.exists() or png_path.stat().st_size == 0:
         return False, f"chrome_screenshot_failed: {(shot.stderr or '')[:160]}"
     return True, fit
+
+
+def render_pdf(html_path: Path, pdf_path: Path) -> tuple[bool, str]:
+    """Print a multi-page HTML list to PDF (links stay clickable). -> (made, detail)."""
+    chrome = find_chrome()
+    if not chrome:
+        return False, "chrome_not_found (set MARKET_RADAR_CHROME)"
+    try:
+        pdf_path.parent.mkdir(parents=True, exist_ok=True)
+        pdf_path.unlink(missing_ok=True)
+        r = _run([chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer",
+                  f"--print-to-pdf={pdf_path.resolve()}", html_path.resolve().as_uri()])
+    except (subprocess.TimeoutExpired, OSError) as e:
+        return False, f"chrome_failed: {type(e).__name__}"
+    if r.returncode != 0 or not pdf_path.exists() or pdf_path.stat().st_size == 0:
+        return False, f"chrome_pdf_failed: {(r.stderr or '')[:160]}"
+    return True, "ok"
