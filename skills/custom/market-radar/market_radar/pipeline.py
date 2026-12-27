@@ -45,6 +45,11 @@ def load_manifest(paths: Paths) -> dict:
     return m
 
 
+def _topic(cluster_cfg: dict) -> dict:
+    """Clusters with `topic_required` hand their description to the agent as a relevance rule."""
+    return {"topic": cluster_cfg["description"]} if cluster_cfg.get("topic_required") else {}
+
+
 def _agent_item(it: dict) -> dict:
     return {"source_id": it["source_id"], "source": it["source"], "kind": it["kind"],
             "lang": it["lang"], "title": it["title"][:300], "text": it["text"][:TEXT_LIMIT],
@@ -123,7 +128,7 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
         write_json(bd / f"{bid}.input.json", {
             "batch_id": bid, "week": paths.week, "contract": "references/extract-contract.md",
             "output_file": f"{bid}.output.json", "theme_hints": hints,
-            "theme_categories": categories,
+            "theme_categories": categories, **_topic(c),
             "items": [_agent_item(it) for it in agent_queue[i:i + size]]})
         batches.append(bid)
 
@@ -234,6 +239,7 @@ def verify(cfg: dict, paths: Paths) -> dict:
             "batch_id": "retry_01", "week": paths.week, "contract": "references/extract-contract.md",
             "output_file": "retry_01.output.json", "theme_hints": active_theme_hints(paths),
             "theme_categories": theme_categories(cfg["clusters"][m["cluster"]]),
+            **_topic(cfg["clusters"][m["cluster"]]),
             "previous_errors": {sid: pending_retry[sid]["reasons"] for sid in retry_ids},
             "items": [_agent_item(by_id[sid]) for sid in retry_ids]})
         m["retry_round"] = 1

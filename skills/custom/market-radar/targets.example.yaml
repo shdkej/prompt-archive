@@ -134,6 +134,7 @@ clusters:
   # nate pann, mlbpark and naver cafe disallow us in robots.txt; theqoo `talk` needs a login.
   minimal_routine:
     description: "디지털 미니멀리즘, 집중력, 습관, 시간관리, 워라밸"
+    topic_required: true             # is_relevant needs a match with the description above
     theme_categories:
       - { key: distraction-phone,  label_ko: "스마트폰·SNS 중독·주의 분산" }
       - { key: focus-deep-work,    label_ko: "집중력·몰입" }
@@ -220,6 +221,7 @@ clusters:
 
   wellness:
     description: "수면, 러닝/운동 기록, 멘탈 케어, 식단/건강 관리"
+    topic_required: true             # is_relevant needs a match with the description above
     theme_categories:
       - { key: sleep,              label_ko: "수면" }
       - { key: exercise-tracking,  label_ko: "운동·러닝 기록" }

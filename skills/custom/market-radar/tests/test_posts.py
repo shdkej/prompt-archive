@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 from market_radar import report_png  # noqa: E402
 from market_radar.common import Paths, write_json, write_jsonl  # noqa: E402
-from market_radar.pipeline import batch_dir, write_posts  # noqa: E402
+from market_radar.pipeline import _topic, batch_dir, write_posts  # noqa: E402
 from market_radar.posts import judged_posts, render_posts, verdict_line  # noqa: E402
 from market_radar.verify import verify_outputs  # noqa: E402
 
@@ -47,6 +47,10 @@ class TestPosts(unittest.TestCase):
         self.assertNotIn("javascript:", html)
         self.assertIn("광고 글", html)
         self.assertIn("관련 없음 1", verdict_line(rows))
+
+    def test_topic_reaches_the_agent_only_when_required(self):
+        self.assertEqual(_topic({"description": "수면", "topic_required": True}), {"topic": "수면"})
+        self.assertEqual(_topic({"description": "수면"}), {})
 
     def test_optional_note_never_fails_a_row(self):
         raw = {"source": "s", "title": "t", "text": "x"}
