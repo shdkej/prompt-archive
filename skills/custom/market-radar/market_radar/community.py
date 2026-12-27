@@ -641,14 +641,16 @@ def fetch_board_site(cfg: dict, http: Http, robots: Robots, since: dt.datetime, 
 
 # ---------------------------------------------------------------- entry point
 
-SITES = {"clien": fetch_clien, "svrforum": fetch_svrforum, "dcinside": fetch_dcinside,
+from .forums import fetch_discourse, fetch_geeknews_ask, fetch_okky  # noqa: E402
+
+SITES = {"discourse": fetch_discourse, "geeknews_ask": fetch_geeknews_ask, "okky": fetch_okky, "clien": fetch_clien, "svrforum": fetch_svrforum, "dcinside": fetch_dcinside,
          "disquiet": fetch_disquiet, **{name: fetch_board_site for name in BOARD_SITES}}
 
 
 def fetch_community(cfg: dict, http: Http, cap: int, robots: Robots | None = None,
                     days: int = 7, now: dt.datetime | None = None) -> FetchResult:
     site = cfg["site"]
-    res = FetchResult(f"community/{site}")
+    res = FetchResult(f"community/{cfg.get('name', site)}")  # name: several forums on one engine
     fn = SITES.get(site)
     if not fn:
         res.errors.append(f"unknown community site {site!r} (known: {', '.join(SITES)})")

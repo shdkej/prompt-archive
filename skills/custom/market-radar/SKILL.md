@@ -108,6 +108,9 @@ $PY -m market_radar phrases verify --cluster minimal_routine    # bank.md, bank.
 - 앱을 추가할 때는 `track_id`(App Store 앱 번호)를 함께 적는다. 이름 검색은 다른 앱을 첫 결과로 줄 수 있다(국내 "Strava"가 Nike Run Club으로 연결된 적이 있다). 앱이 많은 클러스터는 `app_store_reviews.max_items`로 리뷰 상한을 따로 둔다.
 - 테마 분류는 `theme_categories`로 고정한다. 키를 바꾸면 그 키의 주간 누적이 끊긴다.
 - 국내 커뮤니티는 `communities`에 둔다. 사이트는 `clien`, `svrforum`, `dcinside`, `disquiet`, 그리고 목록형 게시판인 `theqoo`, `instiz`, `ppomppu`, `ruliweb`, `dogdrip`, `bobaedream`, `inven`이다. 목록형 게시판은 `boards`에 게시판 id를 적는다. 루리웹은 `community/300147`처럼 구역과 번호를 함께 적는다. 댓글은 글 페이지 HTML에 들어 있는 사이트(인티, 뽐뿌, 루리웹, 개드립)에서만 같은 요청으로 함께 가져온다(`comments_per_post`, 기본 20, 10자 미만 제외). 더쿠, 보배드림, 인벤은 댓글을 다른 주소에서 스크립트로 불러오므로 본문만 가져온다. 날짜는 글 페이지에서 읽고, 기간 밖 글은 그때 버린다. 로그인해야 보이는 글은 건너뛴다. 더쿠 일상토크는 전부 로그인이 필요해서 대상이 아니다.
+- 답글이 달리는 포럼도 `communities`에 둔다(`market_radar/forums.py`). `discourse`는 `host`와 `categories`(`슬러그/번호`), `okky`는 `boards`(`spaces/codex`처럼)를 적고, `geeknews_ask`는 글이 적어 `days: 30`을 쓴다. 답글 많은 글부터 `posts_per_run`개(Discourse)를 열고 댓글을 글마다 `comments_per_post`(기본 10)개까지 가져온다. 운영자 답변과 신고로 숨겨진 댓글은 뺀다. 같은 엔진을 쓰는 포럼은 `name`으로 출처를 구분한다.
+- 클러스터의 `reserved`(`items`, `sources`)는 판정 한도 중 포럼 몫이다. 앱 리뷰는 신호 정규식에 대부분 걸려 포럼 글을 밀어내므로 따로 남겨 둔다. 한도 자체는 늘지 않는다.
+- Product Hunt는 쓰지 않는다. 토론 페이지는 봇 확인으로 막혀 있고 RSS에는 출시 소개만 있으며, 공식 API는 사업 목적에 별도 허락이 필요하다(2026-12-28 확인).
 - 수집기는 정직한 User-Agent를 쓰고, URL마다 robots.txt를 확인한다. 막힌 URL은 요청하지 않고 오류로 남긴다. 다음 사이트는 수집하지 않는다: 아이보스·퀘이사존(봇 확인 화면), 에펨코리아·네이트판·엠팍·네이버카페(robots.txt 차단). 차단을 우회하는 수집기(브라우저 위장, 헤드리스 브라우저)는 추가하지 않는다.
 - 클러스터는 `clusters:` 아래에 추가하면 다음 실행부터 함께 돈다. 에이전트 예산(`max_llm_items_per_run`)은 클러스터마다 따로 적용된다. 클러스터 3개면 에이전트가 주당 최대 240건을 판정한다.
 - 정규식 필터(`filters`)는 모든 클러스터가 같이 쓴다. 필터는 순서만 정하고 거르지 않으므로, 클러스터 특유의 표현이 빠져도 무작위 표본으로 보완된다.

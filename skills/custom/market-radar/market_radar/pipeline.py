@@ -110,7 +110,8 @@ def collect(cfg: dict, paths: Paths, cluster: str) -> dict:
     # every fresh item is classified; the agent budget is spread across strata (subreddit,
     # board, query) with a random panel, so the regexes rank instead of gate
     queue, fstats = select_for_agent(fresh, filters, rt.get("max_llm_items_per_run", 80),
-                                     rt.get("random_sample_share", 0.3), seed=paths.week)
+                                     rt.get("random_sample_share", 0.3), seed=paths.week,
+                                     reserved=c.get("reserved"))
     page_diffs = [it for it in queue if it["kind"] == "page_diff"]
     agent_queue = [it for it in queue if it["kind"] != "page_diff"]
 

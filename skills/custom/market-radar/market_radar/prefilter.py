@@ -67,7 +67,7 @@ def _round_robin(groups: dict[str, list[dict]], n: int) -> list[dict]:
 
 
 def select_for_agent(items: list[dict], filters: dict, budget: int, random_share: float,
-                     seed: str) -> tuple[list[dict], dict]:
+                     seed: str, reserved: dict | None = None) -> tuple[list[dict], dict]:
     """Pick the items the agent classifies. Adds `filter` metadata to every item in place.
 
     The regexes rank items; they no longer decide alone what the agent sees.
@@ -77,6 +77,8 @@ def select_for_agent(items: list[dict], filters: dict, budget: int, random_share
       and how much the regexes miss;
     - the rest of the budget goes to regex matches by priority, then to unmatched items,
       again round-robin across strata so one large subreddit cannot fill the queue.
+    - `reserved` ({items, sources}) keeps part of the budget for discussion sources that rarely
+      match the regexes, so app reviews (which always match) cannot crowd them out;
     Page diffs are passed through outside the budget.
     """
     stats: dict[str, int] = {}
@@ -98,6 +100,15 @@ def select_for_agent(items: list[dict], filters: dict, budget: int, random_share
         it["filter"]["sample"] = "random"
         it["filter"]["audit_sample"] = True
     picked = {id(it) for it in panel}
+    held = []
+    if reserved:
+        pool = {src: sorted((it for v in eligible.values() for it in v if it["source"] == src and id(it) not in picked),
+                            key=lambda it: (it["filter"]["decision"] == "pass", it["kind"] == "post", it.get("score") or 0),
+                            reverse=True) for src in reserved.get("sources", [])}
+        held = _round_robin(pool, min(reserved.get("items", 0), max(0, budget - len(panel))))
+        for it in held:
+            it["filter"]["sample"] = "reserved"
+        picked |= {id(it) for it in held}
     ranked = {}
     for s, v in eligible.items():
         rest = [it for it in v if id(it) not in picked]
@@ -106,14 +117,15 @@ def select_for_agent(items: list[dict], filters: dict, budget: int, random_share
         misses = [it for it in rest if it["filter"]["decision"] != "pass"]
         ranked[s] = hits + rng.sample(misses, len(misses))
     # matched items first across all strata, then unmatched, each round-robin
-    room = max(0, budget - len(panel))
+    room = max(0, budget - len(panel) - len(held))
     first = _round_robin({s: [it for it in v if it["filter"]["decision"] == "pass"] for s, v in ranked.items()}, room)
     second = _round_robin({s: [it for it in v if it["filter"]["decision"] != "pass"] for s, v in ranked.items()},
                           room - len(first))
     for it in first + second:
         it["filter"]["sample"] = "ranked"
-    queue = panel + first + second
+    queue = panel + held + first + second
     stats["selected_random"] = len(panel)
+    stats["selected_reserved"] = len(held)
     stats["selected_ranked"] = len(first) + len(second)
     stats["not_selected"] = sum(map(len, eligible.values())) - len(queue)
     stats["strata"] = len(eligible)

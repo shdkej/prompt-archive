@@ -21,6 +21,9 @@ runtime:
 clusters:
   solo_agent:
     description: "1인 개발·사업자, 자동화, AI 에이전트, 웹 SaaS 운영"
+    reserved:                     # part of max_llm_items_per_run kept for discussion forums
+      items: 30
+      sources: [community/geeknews-ask, community/n8n-forum, community/make-forum, community/cursor-forum, community/okky]
 
     # Fixed top-level themes the agent must pick from (theme_category). Demand is counted per
     # category across the last 4 weeks. Keep the list short and stable; changing keys resets
@@ -61,6 +64,7 @@ clusters:
       queries: ["alternative to", "I'd pay for", "tired of subscription", "manually every", "solo founder"]
 
     app_store_reviews:            # 1-3 star reviews, last 14 days, iTunes RSS (ids looked up once)
+      max_items: 300
       countries: ["kr"]
       max_rating: 3
       pages: 2
@@ -69,6 +73,13 @@ clusters:
         - { app_name: "삼쩜삼" }
         - { app_name: "Notion" }
         - { app_name: "ChatGPT" }
+        # countries: overrides the list above for apps whose reviews are mostly English
+        - { app_name: "Claude", track_id: 6473753684, countries: ["kr", "us"] }
+        - { app_name: "Perplexity", track_id: 1668000334, countries: ["kr", "us"] }
+        - { app_name: "Shopify", track_id: 371294472, countries: ["us"] }
+        - { app_name: "Stripe Dashboard", track_id: 978516833, countries: ["us"] }
+        - { app_name: "QuickBooks Online", track_id: 584606479, countries: ["us"] }
+        - { app_name: "스마트스토어센터", track_id: 1527200611 }
 
     feeds:
       - { name: geeknews, feed_url: "https://news.hada.io/rss/news" }
@@ -104,6 +115,26 @@ clusters:
       - site: ruliweb
         boards: [community/300034]  # 앱 / 인디 추천 홍보: mostly makers (supply side)
         posts_per_run: 15
+      # Discussion forums (market_radar/forums.py): posts with their replies. robots.txt checked 2026-12-28.
+      - site: geeknews_ask          # 국내 1인 개발자 질문: few posts, so a longer window
+        name: geeknews-ask
+        days: 30
+      - site: discourse
+        name: n8n-forum
+        host: community.n8n.io
+        categories: [questions/12, help-me-build-my-workflow/36, feature-requests/5]
+      - site: discourse
+        name: make-forum
+        host: community.make.com
+        categories: [questions/66, beginner-questions/65]
+      - site: discourse
+        name: cursor-forum
+        host: forum.cursor.com
+        categories: [general/4, ideas/22]   # support is mostly bug reports
+      - site: okky
+        boards: [spaces/small-saas-lab, spaces/codex, spaces/freelancer-dev, spaces/hermes-agent]
+        days: 14
+        posts_per_run: 8            # per board
 
     competitor_diffs:             # main text hash; first run stores the baseline only
       - "https://n8n.io/pricing/"

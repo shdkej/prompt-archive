@@ -267,7 +267,7 @@ def fetch_app_store(cfg: dict, http: Http, cap: int, ids_path: Path, days: int =
     since = utcnow() - dt.timedelta(days=days)
     for t in cfg.get("targets", []):
         name = t["app_name"]
-        for country in cfg.get("countries", ["kr"]):
+        for country in t.get("countries") or cfg.get("countries", ["kr"]):
             key = f"{country}:{name}"
             app_id = t.get("track_id") if str(t.get("track_id", "")).isdigit() else cache.get(key)
             try:

@@ -191,8 +191,8 @@ def render_report(c: dict) -> str:
           f"| 과거 중복 제외 | {k['duplicate']} |",
           f"| 신규 | {k['fresh']} |",
           f"| 규칙 정규식 일치 | {k['filter'].get('pass', 0)} |",
-          f"| 에이전트 투입 (무작위 {k['filter'].get('selected_random', 0)} · 우선순위 "
-          f"{k['filter'].get('selected_ranked', 0)}) | {k['agent_items']} |",
+          f"| 에이전트 투입 (무작위 {k['filter'].get('selected_random', 0)} · 포럼 몫 "
+          f"{k['filter'].get('selected_reserved', 0)} · 우선순위 {k['filter'].get('selected_ranked', 0)}) | {k['agent_items']} |",
           f"| 이번 주 미투입 (다음 실행에서 다시 후보) | {k['filter'].get('not_selected', 0)} |",
           f"| 검증 통과 | {v['verified']} |",
           f"| 무관 판정 | {v['irrelevant']} |",
