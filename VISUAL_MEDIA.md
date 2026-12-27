@@ -63,7 +63,7 @@ Threads와 Instagram에서는 첫 이미지와 본문 첫 줄이 같은 선택�
 
 ## 릴스·스튜디오 추가 폰트
 
-릴스 썸네일 타이틀·스튜디오 자막·템플릿 분위기에 변주가 필요할 때는 `video-automation/assets/fonts/`에 동봉된 추가 폰트 6종을 골라 쓴다(WSL 시스템 폰트 경로: `~/.local/share/fonts/reels/`). 출처와 라이선스 정본은 `video-automation/assets/fonts/FONTS.md`에 둔다.
+릴스 썸네일 타이틀·스튜디오 자막·템플릿 분위기에 변주가 필요할 때는 `video-automation/assets/fonts/`에 동봉된 추가 폰트 5종을 골라 쓴다(WSL 시스템 폰트 경로: `~/.local/share/fonts/reels/`). 출처와 라이선스 정본은 `video-automation/assets/fonts/FONTS.md`에 둔다.
 
 | 키 (`font` / `mood`) | 폰트 | 분위기·주 용도 | 제약·주의 |
 | --- | --- | --- | --- |
@@ -71,10 +71,9 @@ Threads와 Instagram에서는 첫 이미지와 본문 첫 줄이 같은 선택�
 | `grace` / `elegant` | 우아한세리프 (`GraceSerif-Regular/Bold`) | 우아한 세리프 제목·감성 컷 | 영문(A–Z, a–z)·`—` 없음. 스튜디오 렌더는 오류로 멈추고 썸네일 타이틀은 Pretendard로 폴백 |
 | `bombaram` / `breezy` | HS봄바람체 3.0 (`HSBombaram3-Regular`) | 산뜻한 세리프 제목·포인트 자막. 히피체를 대신한다(사용자 결정) | 자주 쓰는 한글 2,350자만 있음(빠진 글자 검사·폴백 동일 적용). 유료인 4.0·5.0은 쓰지 않음 |
 | `gamdasal` / `kitsch` | 감다살체 (`Gamdasal-Regular`) | 키치한·개성 강한 후킹 문구 | 한글 11,172자·영문·숫자·기본 기호 지원 |
-| `jilju` / `speedy` | 질주체 (`Jilju-Regular`) | 속도감 있는 짧은 제목·마감·도전 문구 | 24pt 이상 제목 전용, 긴 자막·차분한 이야기에는 쓰지 않음. 한자·가나 없음(빠진 글자 검사·폴백 동일 적용). 속도선이 든 Stripe는 동봉하지 않고 WSL 시스템 폰트로만 설치 |
-| `tenada` / `sturdy` | 태나다체 (`Tenada`) | 묵직한 고딕 제목·굵은 블록 제목. 표지 제목 후보에서 Pretendard를 대신한다(사용자 결정) | 굵기 한 가지라 제목 전용, 긴 자막에는 쓰지 않음. 한자 없음(빠진 글자 검사·폴백 동일 적용) |
+| `tenada` / `sturdy` | 태나다체 (`Tenada`) | 묵직한 고딕 제목·굵은 블록 제목. 질주체와 표지 제목 후보의 Pretendard를 대신한다(사용자 결정) | 굵기 한 가지라 제목 전용, 긴 자막에는 쓰지 않음. 한자 없음(빠진 글자 검사·폴백 동일 적용) |
 
-- 기존 동봉 폰트(`pretendard`, `blackhan`/`blackhansans`, `dohyeon`, `jua`, `nanumpen`)와 함께 `video-automation`에서 선택하며, 재배포 금지 폰트는 공개 저장소에 넣지 않는다. 그래서 못 쓰던 군함이말문트였체 자리는 질주체가 대신한다.
+- 기존 동봉 폰트(`pretendard`, `blackhan`/`blackhansans`, `dohyeon`, `jua`, `nanumpen`)와 함께 `video-automation`에서 선택하며, 재배포 금지 폰트는 공개 저장소에 넣지 않는다.
 - 기본 브랜드 웹·앱·고정 프레임은 기존 Pretendard 기준을 유지한다.
 
 ## AI 멀티컷 1번 앵커와 반응형 카피
