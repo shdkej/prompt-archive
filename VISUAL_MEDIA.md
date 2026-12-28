@@ -65,16 +65,20 @@ Threads와 Instagram에서는 첫 이미지와 본문 첫 줄이 같은 선택�
 
 ## 릴스·스튜디오 추가 폰트
 
-릴스 썸네일 타이틀·스튜디오 자막·템플릿 분위기에 변주가 필요할 때는 아래 추가 폰트 5종을 골라 쓴다. 느림보고딕을 뺀 4종은 `video-automation/assets/fonts/`에 동봉되어 있다(WSL 시스템 폰트 경로: `~/.local/share/fonts/reels/`). 출처와 라이선스 정본은 `video-automation/assets/fonts/FONTS.md`에 둔다.
+릴스·카드뉴스의 표지 제목과 자막은 아래 7종에서 고른다(사용자 확정, 2026-12-29). 용도가 "제목"인 글꼴은 자막에, "자막"인 글꼴은 제목에 쓰지 않는다. "공용"은 둘 다 된다. 파일은 WSL 폰트 경로 `~/.local/share/fonts/reels/`에 있고, 프리텐다드만 `~/.local/share/fonts/Pretendard/`에 있다. 동봉 글꼴의 출처와 라이선스 정본은 `video-automation/assets/fonts/FONTS.md`에 둔다.
 
-| 키 (`font` / `mood`) | 폰트 | 분위기·주 용도 | 제약·주의 |
-| --- | --- | --- | --- |
-| `chosun` / `serious` | 조선일보명조 (`ChosunNm.ttf`) | 진지한 서술·명조 강조 | 제목이든 부제든 길게 한 줄로만 쓴다. 짧은 문구나 여러 줄로 나눈 제목에는 쓰지 않는다(사용자 기준). 라이선스상 TTF 변환·수정 금지(웹 미리보기는 눈누 WOFF 사용) |
-| `grace` / `elegant` | 우아한세리프 (`GraceSerif-Regular/Bold`) | 우아한 세리프 제목·감성 컷 | 영문(A–Z, a–z)·`—` 없음. 스튜디오 렌더는 오류로 멈추고 썸네일 타이틀은 Pretendard로 폴백 |
-| 없음 (스튜디오 미탑재) | 느림보고딕 (`NeurimboGothic-Regular.otf`) | 옆으로 넓은 고딕 제목·포인트 자막. HS봄바람체를 대신한다(사용자 결정, 2026-12-28) | 상업적 사용은 무료지만 수정·복사·재배포 금지. 원본 OTF 그대로 WSL 폰트 경로에서만 쓰고 공개 저장소·이미지에 넣지 않는다. 한글 2,780자. 출처: https://nyangmanfont.tistory.com/3 |
-| `gamdasal` / `kitsch` | 감다살체 (`Gamdasal-Regular`) | 키치한·개성 강한 후킹 문구 | 한글 11,172자·영문·숫자·기본 기호 지원 |
-| `tenada` / `sturdy` | 태나다체 (`Tenada`) | 묵직한 고딕 제목·굵은 블록 제목. 질주체와 표지 제목 후보의 Pretendard를 대신한다(사용자 결정) | 굵기 한 가지라 제목 전용, 긴 자막에는 쓰지 않음. 한자 없음(빠진 글자 검사·폴백 동일 적용) |
+| 분류 | 폰트 | 용도 | 스튜디오 키 (`font` / `mood`) | 제약·주의 |
+| --- | --- | --- | --- | --- |
+| 명조(진지) | [조선일보명조체](https://event.chosun.com/100/100font.html) (`ChosunNm.ttf`) | 자막 | `chosun` / `serious` | 길게 한 줄로만 쓴다. 짧은 문구나 여러 줄에는 쓰지 않는다. 라이선스상 TTF 변환·수정 금지(웹 미리보기는 눈누 WOFF 사용) |
+| 세리프(우아) | [우아한세리프체](https://www.peartype.kr/#font-grace) (`GraceSerif-Regular/Bold`) | 제목 | `grace` / `elegant` | 영문(A–Z, a–z)·`—` 없음. 스튜디오 렌더는 오류로 멈추고 썸네일 타이틀은 Pretendard로 폴백 |
+| 세리프(단정) | [흘돋체](https://noonnu.cc/font_page/1142) (`GabiaHeuldot.ttf`) | 공용 | 없음 | 획이 가늘어 사진 위 제목은 획을 더해 굵게 쓴다. 한글 2,781자. 수정·재배포 금지 |
+| 고딕(단정) | [리틱체](https://www.reaticindustry.com/reaticfont) (`REATIC-Regular.otf`) | 공용 | 없음 | 획 사이가 좁아 획 보강은 글자 높이의 1.6%까지만 한다. 더 굵히면 ㅁ과 ㅣ가 붙는다. 수정·재배포 금지 |
+| 고딕(제목용) | [느림보고딕](https://nyangmanfont.tistory.com/3) (`NeurimboGothic-Regular.otf`) | 제목 | 없음 | 한글 2,780자. 수정·재배포 금지 |
+| 고딕(키치함) | [감다살체](https://bydisset.com/fonts/gamdasal) (`Gamdasal-Regular`) | 자막 | `gamdasal` / `kitsch` | 한글 11,172자·영문·숫자·기본 기호 지원 |
+| 고딕(기본) | 프리텐다드 (`Pretendard`) | 자막 | `pretendard` / `clean` | 다른 글꼴에 없는 글자의 대체 글꼴도 맡는다 |
 
+- 흘돋체·리틱체·느림보고딕은 상업적으로 쓸 수 있지만 파일 재배포가 금지되어 스튜디오에 동봉하지 않는다. 원본 파일 그대로 WSL 폰트 경로에서만 쓰고 공개 저장소·컨테이너 이미지에 넣지 않는다.
+- 태나다체와 HS봄바람체는 스튜디오에 남아 있어도 새 작업의 제목·자막에는 고르지 않는다.
 - 기존 동봉 폰트(`pretendard`, `blackhan`/`blackhansans`, `dohyeon`, `jua`, `nanumpen`)와 함께 `video-automation`에서 선택하며, 재배포 금지 폰트는 공개 저장소에 넣지 않는다.
 - 기본 브랜드 웹·앱·고정 프레임은 기존 Pretendard 기준을 유지한다.
 
