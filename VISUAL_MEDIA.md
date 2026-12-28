@@ -63,13 +63,13 @@ Threads와 Instagram에서는 첫 이미지와 본문 첫 줄이 같은 선택�
 
 ## 릴스·스튜디오 추가 폰트
 
-릴스 썸네일 타이틀·스튜디오 자막·템플릿 분위기에 변주가 필요할 때는 `video-automation/assets/fonts/`에 동봉된 추가 폰트 5종을 골라 쓴다(WSL 시스템 폰트 경로: `~/.local/share/fonts/reels/`). 출처와 라이선스 정본은 `video-automation/assets/fonts/FONTS.md`에 둔다.
+릴스 썸네일 타이틀·스튜디오 자막·템플릿 분위기에 변주가 필요할 때는 아래 추가 폰트 5종을 골라 쓴다. 느림보고딕을 뺀 4종은 `video-automation/assets/fonts/`에 동봉되어 있다(WSL 시스템 폰트 경로: `~/.local/share/fonts/reels/`). 출처와 라이선스 정본은 `video-automation/assets/fonts/FONTS.md`에 둔다.
 
 | 키 (`font` / `mood`) | 폰트 | 분위기·주 용도 | 제약·주의 |
 | --- | --- | --- | --- |
 | `chosun` / `serious` | 조선일보명조 (`ChosunNm.ttf`) | 진지한 서술·명조 강조 | 제목이든 부제든 길게 한 줄로만 쓴다. 짧은 문구나 여러 줄로 나눈 제목에는 쓰지 않는다(사용자 기준). 라이선스상 TTF 변환·수정 금지(웹 미리보기는 눈누 WOFF 사용) |
 | `grace` / `elegant` | 우아한세리프 (`GraceSerif-Regular/Bold`) | 우아한 세리프 제목·감성 컷 | 영문(A–Z, a–z)·`—` 없음. 스튜디오 렌더는 오류로 멈추고 썸네일 타이틀은 Pretendard로 폴백 |
-| `bombaram` / `breezy` | HS봄바람체 3.0 (`HSBombaram3-Regular`) | 산뜻한 세리프 제목·포인트 자막. 히피체를 대신한다(사용자 결정) | 자주 쓰는 한글 2,350자만 있음(빠진 글자 검사·폴백 동일 적용). 유료인 4.0·5.0은 쓰지 않음 |
+| 없음 (스튜디오 미탑재) | 느림보고딕 (`NeurimboGothic-Regular.otf`) | 옆으로 넓은 고딕 제목·포인트 자막. HS봄바람체를 대신한다(사용자 결정, 2026-12-28) | 상업적 사용은 무료지만 수정·복사·재배포 금지. 원본 OTF 그대로 WSL 폰트 경로에서만 쓰고 공개 저장소·이미지에 넣지 않는다. 한글 2,780자. 출처: https://nyangmanfont.tistory.com/3 |
 | `gamdasal` / `kitsch` | 감다살체 (`Gamdasal-Regular`) | 키치한·개성 강한 후킹 문구 | 한글 11,172자·영문·숫자·기본 기호 지원 |
 | `tenada` / `sturdy` | 태나다체 (`Tenada`) | 묵직한 고딕 제목·굵은 블록 제목. 질주체와 표지 제목 후보의 Pretendard를 대신한다(사용자 결정) | 굵기 한 가지라 제목 전용, 긴 자막에는 쓰지 않음. 한자 없음(빠진 글자 검사·폴백 동일 적용) |
 
