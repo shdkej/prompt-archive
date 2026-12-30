@@ -408,7 +408,7 @@ def hook_material(warnings):
     titles = real_titles(warnings)
     try:
         patterns = git(WORKSPACE / "knowledge-lab", "show", f"origin/HEAD:{HOOK_PATTERNS}")
-        patterns = re.sub(r"(?m)^## ", "### ", patterns[patterns.index("## 고백 후킹"):])
+        patterns = re.sub(r"(?m)^## ", "### ", patterns[patterns.index("## 좋은 사례 패턴"):])
     except (subprocess.SubprocessError, ValueError) as error:
         warnings.append(f"문형 모음을 읽지 못함: {type(error).__name__}")
         patterns = "없음"
