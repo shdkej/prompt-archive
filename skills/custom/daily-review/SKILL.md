@@ -41,6 +41,7 @@ python3 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/revi
 | 4 | `회고` 캘린더에만 다음 날 21:00–23:59 명언(최근 30일 중복 금지, 출처 검증), 재조회 | `캘린더 재조회` 기록 |
 | 5 | Threads 후보 2개 — 기본형·라이트형(`WRITING.md` 「데일리 리뷰 초안: 에세이 형식」) → `threads_gate.py` 통과 또는 생략 사유. Slack 스레드 답글로만, 공개 발행 금지 | gate 기록 |
 | 6 | Slack 전달 — 원 스레드에 본문 텍스트, 같은 스레드에 PNG `upload-file` 한 번, 스레드 재조회로 PNG 1장 확인 | `마감 검증: PASS` |
+| 6-1 | 텔레그램 — Slack 확인 뒤 `send_receipt_telegram.py`로 사용자 DM에 영수증 PNG 한 장만 전송. 규칙은 details.md 「실행 조건과 Slack 전달 규칙」 | 카드 폴더 `telegram.json` |
 | 7 | KL 커밋 `Daily review closeout YYYY-MM-DD` → pull --rebase → push → HEAD=origin/main | origin/main에 커밋 |
 
 ## 본문 형식 (낮은 모델용 고정틀)
@@ -57,5 +58,5 @@ python3 /home/ubuntu/workspace/knowledge-lab/source/openclaw-system/scripts/revi
 
 ## 하지 않는 것
 
-기본·일반 캘린더 수정, 공개 위키·Threads 발행, Telegram 발송, 다른 날짜 산출물 덮어쓰기, force-push.
+기본·일반 캘린더 수정, 공개 위키·Threads 발행, Telegram 발송(6-1의 영수증 PNG 한 장 제외), 다른 날짜 산출물 덮어쓰기, force-push.
 카드만 요청받았으면 [card_layout.md](references/card_layout.md)만 적용하고 캘린더·Spaced·Threads·전달로 넓히지 않는다.
