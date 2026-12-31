@@ -1,0 +1,11 @@
+Reverse Alpha Blending reference alpha maps (`assets/bg_48.png`, `assets/bg_96.png`)
+and formula adapted from:
+
+- Allen Kuo — GeminiWatermarkTool (MIT License)
+  https://github.com/allenk/GeminiWatermarkTool
+- Abhin Krishna — gemini-watermark-remover (MIT declared in package.json, rev fd1bdeb)
+  https://github.com/dearabhin/gemini-watermark-remover
+
+Flow proportional preset (`x=1638.4, y=1638.4, size=135.5` at 2048x2048),
+gamma-adjusted edge calibration, and 2px boundary-ring harmonic seam interpolation
+were developed and verified locally for this skill.

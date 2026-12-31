@@ -185,6 +185,19 @@
       ]
     },
     {
+      "path": "skills/custom/gemini-watermark-remover",
+      "scope": "shared",
+      "openclaw": [
+        "skills/gemini-watermark-remover"
+      ],
+      "codex": [
+        {
+          "name": "gemini-watermark-remover",
+          "path": "skills/custom/gemini-watermark-remover"
+        }
+      ]
+    },
+    {
       "path": "skills/external/agent-reach",
       "scope": "shared",
       "openclaw": [
