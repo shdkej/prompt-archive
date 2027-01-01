@@ -40,3 +40,45 @@
 ```
 
 `EndCTA`의 `edit`를 켜면 흰 배경판만 출력한다. 편집기에서는 제목·본문을 `layout.cta`의 위치에 텍스트로 올린다. 일반 컷의 `hideCaption`은 본문·방백용이므로 제목과 회차까지 편집할 클린 영상은 미디어 레이어만 렌더한다.
+
+## MP4 인코딩·호환 표준
+
+인스타그램 릴스·틱톡·iOS 사진 앱에서 업로드가 거부되거나 중간 컷이 잘리지 않도록, 모든 최종 MP4는 아래 인코딩 계약을 지킨다.
+
+### 필수 인코딩 규격
+
+| 항목 | 기준 | 이유 |
+|---|---|---|
+| 해상도 · 프레임 | `1080×1920`, `30fps`, `SAR 1:1` (`DAR 9:16`) | 세로 9:16 표준, 비정수 프레임률(VFR) 방지 |
+| 비디오 코덱 | `H.264` (`libx264`, `-profile:v high -level:v 4.0`, `-tag:v avc1`) | iOS·인스타·틱톡 전 기기 하드웨어 디코더 호환 |
+| 색공간 · 범위 | `yuv420p`, **TV(limited) 범위 `bt709`** (`yuvj420p` 풀레인지 금지) | 색 틀어짐 및 모바일 업로더 거부 방지 |
+| 키프레임 · 비트레이트 | `-g 60 -keyint_min 30 -sc_threshold 0`, `-crf 18 -maxrate 8M -bufsize 16M` | 2초 키프레임 간격·플랫폼 상한 준수 |
+| 컨테이너 | `mp4`, `-movflags +faststart` | 스트리밍 재생 및 모바일 즉시 인식 |
+| **오디오 트랙 (필수)** | 내레이션·음원이 없어도 **무음 `AAC-LC 48kHz 스테레오` 트랙 포함** | 비디오 단독(`-an`) MP4는 인스타그램·iOS 업로더에서 거부될 수 있음. 0dB 무음 트랙을 넣으면 업로드가 통과되고 앱의 `사운드 추가`도 그대로 동작함 |
+
+### 세그먼트 병합 규칙
+
+Remotion 출력물·실사 클립·정지 사진 세그먼트를 하나로 합칠 때는 `-f concat` demuxer(`-c copy` 포함)를 쓰지 않는다. 세그먼트 간 타임베이스(`tbn`)·색범위(`yuvj420p` vs `yuv420p`)·오디오 유무가 다르면 첫 세그먼트 뒤가 잘린 채 성공 코드로 끝날 수 있다. 대신 `filter_complex`로 전 컷을 정규화해 병합한다.
+
+```bash
+ffmpeg -y \
+  -i seg_01.mp4 -i seg_02.mp4 ... \
+  -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 \
+  -filter_complex "[0:v]fps=30,scale=1080:1920,setsar=1,format=yuv420p[v0];[1:v]fps=30,scale=1080:1920,setsar=1,format=yuv420p[v1];[v0][v1]concat=n=2:v=1:a=0,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[vout]" \
+  -map "[vout]" -map "2:a" \
+  -c:v libx264 -profile:v high -level:v 4.0 -preset medium -crf 18 -maxrate 8M -bufsize 16M \
+  -g 60 -keyint_min 30 -sc_threshold 0 -pix_fmt yuv420p -tag:v avc1 -r 30 \
+  -c:a aac -b:a 128k -ar 48000 -ac 2 -shortest \
+  -movflags +faststart out.mp4
+```
+
+### 출고 전 6항목 검증 (`ffmpeg -i`)
+
+최종 MP4 전달 전 아래 6가지를 출력 문자열에서 직접 확인한다.
+
+1. `Duration`이 모든 컷 길이의 합과 일치하는가(±0.1초 이내)
+2. `Video: h264 (High) (avc1`인가
+3. `yuv420p(tv, bt709, progressive)`인가(`yuvj420p`·`unknown` 없음)
+4. `1080x1920 [SAR 1:1 DAR 9:16]`, `30 fps`인가
+5. `Audio: aac (LC) (mp4a`, `48000 Hz, stereo` 트랙이 존재하는가
+6. Tailscale 시사 URL에서 `Range: bytes=0-1023` 요청 시 `HTTP 206`으로 응답하는가
